@@ -11,7 +11,7 @@ import { EndGameButton } from "@/components/game/EndGameButton";
 import { GuessKeyboard, useTypedGuess } from "@/components/game/TypedGuess";
 import { BulbIcon, EyeIcon, PauseIcon } from "@/components/ui/icons";
 import { X } from "lucide-react";
-import { isSolo } from "@/lib/games/core/teams";
+import { STEAL_POINTS, isSolo } from "@/lib/games/core/teams";
 import { ReadyCard } from "@/components/game/ReadyCard";
 import { useClock } from "@/lib/games/core/useClock";
 import {
@@ -120,7 +120,7 @@ export function PlayScreen({ state, dispatch }) {
       {showBoard ? (
       <>
       <div className="mt-3 flex items-center justify-between gap-3 sm:mt-6">
-        <TurnIndicator solo={state.teams.length === 1} team={team} hint={state.steal ? "Steal! Half the time, half the points" : "Say it out loud, fast. Type what you hear."} />
+        <TurnIndicator solo={state.teams.length === 1} team={team} hint={state.steal ? `Steal! Half the time, ${STEAL_POINTS} points` : "Say it out loud, fast. Type what you hear."} />
         <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
       </div>
 
@@ -136,7 +136,7 @@ export function PlayScreen({ state, dispatch }) {
               <span className="font-semibold">{category.label}</span>
             </p>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-subtle sm:text-sm">
-              Worth <span className="tabular-nums text-accent-3">{state.steal ? "½ × (" : ""}{potentialBase(state.hintUsed)} + speed{state.steal ? ")" : ""}</span>
+              Worth <span className="tabular-nums text-accent-3">{state.steal ? STEAL_POINTS : `${potentialBase(state.hintUsed)} + speed`}</span>
             </p>
           </div>
 

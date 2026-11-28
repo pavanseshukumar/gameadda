@@ -1,5 +1,6 @@
 "use client";
 
+import { STEAL_POINTS } from "@/lib/games/core/teams";
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented } from "@/components/ui/Controls";
@@ -18,7 +19,7 @@ const RULES = [
     title: "Be quick",
     body: `Type as many guesses as you like. Naming it is worth ${START_POINTS} at the start, sliding to ${END_POINTS} as the clock runs. The clue (year and star) costs ${CLUE_COST}.`,
   },
-  { title: "Steal it", body: "Playing in teams? Out of time, and the next team gets one steal: half the time, half the points." },
+  { title: "Steal it", body: `Playing in teams? Out of time, and the next team gets one steal: half the time, and it’s worth ${STEAL_POINTS} points.` },
 ];
 
 export function SetupScreen({ initialTeams, initialSeconds, onStart }) {

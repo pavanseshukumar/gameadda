@@ -6,7 +6,7 @@ import { Confetti } from "@/components/game/Confetti";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
-import { teamText } from "@/lib/games/core/teams";
+import { STEAL_POINTS, teamText } from "@/lib/games/core/teams";
 import { ACTIONS, selectEmojiTiles, selectMovie, selectTeam } from "@/lib/games/emoji-talkies/engine";
 import { EmojiRow } from "./EmojiRow";
 
@@ -60,11 +60,16 @@ export function RoundCompleteScreen({ state, dispatch }) {
 
       {solved ? (
         <section className="anim-rise relative mt-6" style={{ animationDelay: "240ms" }} aria-label="Points this round">
-          <div className={`grid gap-2 text-center sm:gap-3 ${result.steal ? "grid-cols-3" : "grid-cols-2"}`}>
+          {result.steal ? (
+            <div className="grid grid-cols-1 gap-2 text-center">
+              <PointsCell label="Steal" value={`+${STEAL_POINTS}`} tone="accent" />
+            </div>
+          ) : (
+          <div className="grid grid-cols-2 gap-2 text-center sm:gap-3">
             <PointsCell label="Speed" value={`+${result.worth}`} />
             <PointsCell label="Clue" value={result.cluePenalty ? `−${result.cluePenalty}` : "0"} tone={result.cluePenalty ? "miss" : undefined} />
-            {result.steal ? <PointsCell label="Steal" value="×½" tone="accent" /> : null}
           </div>
+          )}
           <p className="mt-3 text-center font-display text-2xl font-extrabold tabular-nums">
             <span style={{ color: teamText(winner.color) }}>{winner.name}</span> +{result.points}
           </p>

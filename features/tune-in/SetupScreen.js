@@ -1,5 +1,6 @@
 "use client";
 
+import { STEAL_POINTS } from "@/lib/games/core/teams";
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented } from "@/components/ui/Controls";
@@ -12,7 +13,7 @@ const RULES = [
     title: "Name the movie",
     body: `Type the movie the song is from. Within the first ${first[0]}s of the clip it’s worth ${first[1]}, by ${second[0]}s it’s ${second[1]}, then less. A clue costs ${CLUE_COST}.`,
   },
-  { title: "Steal it", body: "Playing in teams? Out of time, and the next team gets one steal: half the time, half the points." },
+  { title: "Steal it", body: `Playing in teams? Out of time, and the next team gets one steal: half the time, and it’s worth ${STEAL_POINTS} points.` },
 ];
 
 /**
