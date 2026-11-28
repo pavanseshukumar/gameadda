@@ -9,7 +9,7 @@ import { CATEGORIES, PUZZLES } from "@/lib/games/frozen-brains/puzzles";
 const RULES = [
   { title: "Say it fast", body: "The card shows words that make no sense, like FRY DRY ICE. Say them out loud, faster and faster, until you hear it: Fried Rice!" },
   { title: "Type it in", body: `Guess as often as you like before time runs out. Get it for ${BASE_POINTS} plus 1 per second left. A hint costs ${HINT_COST}.` },
-  { title: "Steal it", body: "Pass or run out of time, and the next team gets one steal: half the time, half the points." },
+  { title: "Steal it", body: "Pass or run out of time, and the next team gets one steal: half the time, and its points start at half and drop as it goes." },
 ];
 
 const DIFFICULTY_LABELS = { mixed: "Mixed", easy: "Easy", medium: "Medium", hard: "Hard" };

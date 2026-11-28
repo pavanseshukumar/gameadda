@@ -162,6 +162,8 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
           <div className="lg:grid lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-center lg:gap-12">
             <div>
               <ClipPlayer
+                // A steal starts the clip again from the top for the stealing team.
+                key={state.steal ? "steal" : "first"}
                 src={song.preview}
                 running={running}
                 canStart={!running && !held}
