@@ -22,6 +22,7 @@ import {
   selectActiveTeam,
   selectTeam,
   selectWordCount,
+  scoreStageAt,
   stageAt,
   turnSecondsFor,
 } from "@/lib/games/pixel-poster/engine";
@@ -176,7 +177,7 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
                   <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                   <div className="min-w-0">
                     <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth right now</p>
-                    <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">{pointsAt(state, stage)}</p>
+                    <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">{pointsAt(state, running || paused || state.steal ? scoreStageAt(state, now) : 0)}</p>
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">

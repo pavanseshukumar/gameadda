@@ -18,6 +18,7 @@ import {
   HINT_COST,
   MAX_HINTS,
   TURN,
+  hintsCounted,
   potentialBase,
   remainingMs,
   turnSecondsFor,
@@ -171,7 +172,7 @@ export function PlayScreen({ state, dispatch }) {
                   <span className="hidden sm:inline">Unscramble · </span>
                   <span className="tabular-nums text-accent-3">
                     {state.steal ? "½ × (" : ""}
-                    {potentialBase(state.hintsUsed)} + speed{state.steal ? ")" : ""}
+                    {potentialBase(hintsCounted(state))} + speed{state.steal ? ")" : ""}
                   </span>
                 </p>
                 <div className="flex shrink-0 items-center gap-1.5">
