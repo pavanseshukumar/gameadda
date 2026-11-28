@@ -1,21 +1,21 @@
 "use client";
 
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { POINTS_PER_LETTER, POINTS_PER_VOWEL, SONG_COMPLETION_MULTIPLIER, STARTING_LIVES, TURN_SECONDS } from "@/lib/games/guess-the-song/engine";
+import { LETTER_COST, MIN_SONG_POINTS, SONG_POINTS, STARTING_LIVES, TURN_SECONDS } from "@/lib/games/guess-the-song/engine";
 import { SONGS } from "@/lib/games/guess-the-song/songs";
 
 const RULES = [
   {
     title: "Your own song",
-    body: `Each round, every team gets its own hidden Telugu song title and ${STARTING_LIVES} lives. The movie, year and music are your clues.`,
+    body: `Each round, every team gets its own hidden Telugu song title and ${STARTING_LIVES} lives, one turn each. The movie, year and music are your clues.`,
   },
   {
-    title: "Call letters",
-    body: `Each hit scores ${POINTS_PER_LETTER} points per occurrence (vowels ${POINTS_PER_VOWEL}). A miss, a wrong song guess or ${TURN_SECONDS}s without a call costs a life.`,
+    title: "Fewer letters, more points",
+    body: `Name the song with no letters for ${SONG_POINTS}. Every letter you call costs ${LETTER_COST}, vowels too (down to ${MIN_SONG_POINTS}). A miss, a wrong song guess or ${TURN_SECONDS}s without a call also costs a life.`,
   },
   {
     title: "Win the song",
-    body: `Name the song to add a ${SONG_COMPLETION_MULTIPLIER}× bonus to your letter points; revealing every letter keeps just the letter points. Lose all ${STARTING_LIVES} lives and you get one last guess at the song; miss it and you score 0.`,
+    body: `Name it (or reveal every letter) to score what it’s worth right then. Lose all ${STARTING_LIVES} lives and you get one last guess at the song; miss it and you score 0.`,
   },
 ];
 
