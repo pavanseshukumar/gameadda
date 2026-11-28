@@ -14,6 +14,7 @@ import { EndGameButton } from "@/components/game/EndGameButton";
 import { BulbIcon, EyeIcon } from "@/components/ui/icons";
 import {
   ACTIONS,
+  LETTER_COST,
   MAX_MISSES,
   PHASES,
   selectActiveTeam,
@@ -79,7 +80,7 @@ export function PlayScreen({ state, dispatch }) {
     >
       <FeedbackToast message={feedbackFromEvent(state, event)} />
 
-      <Scoreboard teams={state.teams} activeTeamId={team.id} roundPoints={{ [team.id]: state.wordPoints }} />
+      <Scoreboard teams={state.teams} activeTeamId={team.id} />
 
       {ready ? (
         <ReadyCard team={team} solo={state.teams.length === 1} eyebrow={`Round ${state.round} · Your word`} seconds={seconds} onStart={start}>
@@ -155,8 +156,8 @@ export function PlayScreen({ state, dispatch }) {
                 />
               </div>
               <p className="mt-3 text-center text-xs text-subtle sm:mt-5 sm:text-sm">
-                <span className="tabular-nums">+{state.wordPoints}</span> at stake, lost if hanged · solve now for{" "}
-                <span className="font-semibold tabular-nums text-accent-3">+{solveValue}</span>
+                Solve now for <span key={solveValue} className="anim-pop inline-block font-semibold tabular-nums text-accent-3">+{solveValue}</span>
+                <span className="hidden sm:inline"> · every letter you call costs {LETTER_COST}</span>
               </p>
             </section>
           </div>
@@ -175,7 +176,7 @@ export function PlayScreen({ state, dispatch }) {
       <WordGuessDialog
         open={dialog === "guess"}
         team={team}
-        hint={`Right banks +${solveValue}. Wrong counts as a miss.`}
+        hint={`Right scores +${solveValue}. Wrong counts as a miss.`}
         onClose={() => setDialog(null)}
         onSubmit={(guess) => {
           setDialog(null);
@@ -196,7 +197,7 @@ export function PlayScreen({ state, dispatch }) {
       <ConfirmDialog
         open={dialog === "end"}
         title="End the game?"
-        body="We’ll skip to the final standings. Points at stake on this word are lost."
+        body="We’ll skip to the final standings. This word won’t score."
         confirmLabel="End game"
         tone="danger"
         onCancel={() => setDialog(null)}

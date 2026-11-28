@@ -10,9 +10,9 @@ import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
 import { isSolo, teamText } from "@/lib/games/core/teams";
 import {
   ACTIONS,
-  HIDDEN_LETTER_POINTS,
+  LETTER_COST,
   MAX_MISSES,
-  SOLVE_BONUS,
+  WORD_POINTS,
   selectNextTeam,
   selectRoundResults,
   selectTeam,
@@ -29,14 +29,14 @@ export function RoundCompleteScreen({ state, dispatch }) {
   const nextTeam = selectNextTeam(state);
   const solo = isSolo(state.teams);
   const roundResults = selectRoundResults(state);
-  const hiddenLetters = (result.bonus - SOLVE_BONUS) / HIDDEN_LETTER_POINTS;
+  const letters = result.lettersCalled ?? 0;
 
   const detail = solved
-    ? result.method === "word" && hiddenLetters > 0
-      ? `Solved with ${hiddenLetters} ${hiddenLetters === 1 ? "letter" : "letters"} still hidden.`
-      : `Finished with ${result.misses} ${result.misses === 1 ? "miss" : "misses"}.`
+    ? letters === 0
+      ? "Solved without calling a single letter!"
+      : `Solved after ${letters} ${letters === 1 ? "letter" : "letters"}, with ${result.misses} ${result.misses === 1 ? "miss" : "misses"}.`
     : result.outcome === "hanged"
-      ? `${MAX_MISSES} misses. The points at stake are lost.`
+      ? `${MAX_MISSES} misses. No points this time.`
       : "The host revealed the word. No points this time.";
 
   return (
@@ -76,8 +76,8 @@ export function RoundCompleteScreen({ state, dispatch }) {
         </div>
         {solved ? (
           <div className="mt-6 grid grid-cols-3 gap-2 text-center sm:gap-3">
-            <PointsCell label="Letters" value={`+${result.letterPoints}`} />
-            <PointsCell label="Solve" value={`+${result.bonus}`} tone="hit" />
+            <PointsCell label="Word" value={`${WORD_POINTS}`} />
+            <PointsCell label={`Letters ×${LETTER_COST}`} value={letters ? `−${WORD_POINTS - result.total}` : "0"} tone={letters ? "miss" : undefined} />
             <PointsCell label="Total" value={`+${result.total}`} tone="accent" />
           </div>
         ) : null}
@@ -156,7 +156,7 @@ function PointsCell({ label, value, tone }) {
   return (
     <div className="rounded-2xl bg-surface px-2 py-3">
       <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle">{label}</p>
-      <p className={`mt-1 font-display text-2xl font-bold tabular-nums ${tone === "hit" ? "text-hit" : tone === "accent" ? "text-accent-3" : ""}`}>
+      <p className={`mt-1 font-display text-2xl font-bold tabular-nums ${tone === "hit" ? "text-hit" : tone === "miss" ? "text-miss" : tone === "accent" ? "text-accent-3" : ""}`}>
         {value}
       </p>
     </div>
