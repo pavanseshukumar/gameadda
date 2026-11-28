@@ -7,7 +7,7 @@ import { CLUE_COST, DEFAULT_TURN_SECONDS, LISTEN_TIERS, TURN_SECONDS_OPTIONS } f
 
 const [first, second] = LISTEN_TIERS;
 const RULES = [
-  { title: "Listen", body: "Each round plays a 30-second clip of a Telugu film song. Play and pause it as often as you like during your turn." },
+  { title: "Listen", body: "Each round plays a 30-second clip of a Telugu film song. Your clock starts when you press play; pause and replay it as often as you like." },
   {
     title: "Name the movie",
     body: `Type the movie the song is from. Within the first ${first[0]}s of the clip it’s worth ${first[1]}, by ${second[0]}s it’s ${second[1]}, then less. A clue costs ${CLUE_COST}.`,

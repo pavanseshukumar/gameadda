@@ -4,7 +4,6 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
 import { Countdown } from "@/components/game/Countdown";
-import { ReadyCard } from "@/components/game/ReadyCard";
 import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
@@ -31,16 +30,16 @@ import { feedbackFromEvent } from "./feedback";
  */
 export function PlayScreen({ state, dispatch, onSkip, skipping }) {
   const [dialog, setDialog] = useState(null); // "giveUp" | "end" | null
-  // True while a confirm sheet has the clock stopped mid-turn: the player stays on
-  // screen behind the sheet, and Cancel picks the turn straight back up.
+  // True while a confirm sheet has the clock stopped mid-turn: Cancel picks the turn straight back up.
   const [held, setHeld] = useState(false);
   const [guess, setGuess] = useState("");
   const inputRef = useRef(null);
+  // The clip player's "start": the clock starts when the song does, never before.
+  const startRef = useRef(null);
   const team = selectActiveTeam(state);
   const song = state.song;
   const running = state.turn.status === TURN.RUNNING;
-  const paused = state.turn.status === TURN.PAUSED;
-  const showBoard = running || (held && paused);
+  const notStarted = state.turn.status === TURN.READY;
   const now = useClock(running);
   const left = remainingMs(state, now);
   const totalMs = turnSecondsFor(state) * 1000;
@@ -98,11 +97,11 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
     };
   }, []);
 
-  // Enter starts or resumes a turn (typing happens in the guess box).
+  // Enter plays the song and starts (or resumes) the clock, like pressing play.
   const onKeyDown = useEffectEvent((e) => {
     if (dialog || running || e.key !== "Enter") return;
     if (e.target instanceof HTMLElement && e.target.closest("input, textarea, button, [contenteditable]")) return;
-    startTurn();
+    startRef.current?.();
   });
   useEffect(() => {
     const handler = (e) => onKeyDown(e);
@@ -142,22 +141,47 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
 
       <Scoreboard teams={state.teams} activeTeamId={team.id} />
 
-      {showBoard ? (
       <>
       <div className="mt-3 sm:mt-6">
         <TurnIndicator solo={state.teams.length === 1} team={team} hint={state.steal ? "Steal! Half time, half points" : "Play, pause, and guess the movie"} />
       </div>
 
+      {/* Before the song starts (and while paused): the clock waits for the music. */}
+      {!running && !held ? (
+        <p role="status" className="anim-rise mt-3 rounded-2xl border border-accent-3/30 bg-accent-3/10 px-4 py-2.5 text-center text-sm font-semibold sm:mt-5">
+          {notStarted
+            ? state.steal
+              ? `Steal chance! Press play: the clock starts with the song (${Math.ceil(left / 1000)}s).`
+              : "Press play: the clock starts with the song."
+            : `Paused with ${Math.ceil(left / 1000)}s left. Press play to carry on.`}
+        </p>
+      ) : null}
+
       <section aria-label="Song clip" className="card mt-3 rounded-[1.5rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-8">
         <div className="min-w-0">
           <div className="lg:grid lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-center lg:gap-12">
-            <ClipPlayer
-              src={song.preview}
-              enabled={running}
-              heardSeconds={state.heardSeconds}
-              color={team.color}
-              onHeard={(seconds) => act(ACTIONS.HEARD, { seconds })}
-            />
+            <div>
+              <ClipPlayer
+                src={song.preview}
+                running={running}
+                canStart={!running && !held}
+                onStart={startTurn}
+                startRef={startRef}
+                heardSeconds={state.heardSeconds}
+                color={team.color}
+                onHeard={(seconds) => act(ACTIONS.HEARD, { seconds })}
+              />
+              {notStarted && !state.steal ? (
+                <button
+                  type="button"
+                  className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
+                  onClick={onSkip}
+                  disabled={skipping}
+                >
+                  <RefreshIcon size={13} /> {skipping ? "Finding another…" : "Swap for another song"}
+                </button>
+              ) : null}
+            </div>
 
             <div className="mt-6 lg:mt-0">
               <div className="flex items-center justify-between gap-2 px-0.5">
@@ -247,39 +271,6 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
 
       </section>
       </>
-      ) : (
-        <ReadyCard
-          team={team}
-          solo={state.teams.length === 1}
-          eyebrow={state.steal ? "Steal chance" : `Round ${state.round}`}
-          paused={paused}
-          pausedNote="The music stops while paused."
-          seconds={Math.ceil(left / 1000)}
-          onStart={startTurn}
-        >
-          {/* A still equaliser: the clip is waiting. */}
-          <div className="mx-auto mt-5 flex h-12 items-end justify-center gap-1.5" aria-hidden="true">
-            {[45, 80, 60, 100, 70, 90, 50, 75, 40].map((h, i) => (
-              <span key={i} className="w-2.5 rounded-full" style={{ height: `${h}%`, background: `color-mix(in oklab, ${team.color} ${55 + (i % 3) * 15}%, transparent)` }} />
-            ))}
-          </div>
-          {state.steal ? (
-            <p className="mt-4 text-sm font-semibold text-accent-3">Half time, half points · play the clip as much as you like</p>
-          ) : (
-            <>
-              <p className="mt-4 text-sm text-muted">Press play when you’re ready. The less you hear, the more it’s worth.</p>
-              <button
-                type="button"
-                className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
-                onClick={onSkip}
-                disabled={skipping}
-              >
-                <RefreshIcon size={13} /> {skipping ? "Finding another…" : "Swap for another song"}
-              </button>
-            </>
-          )}
-        </ReadyCard>
-      )}
 
       <ConfirmDialog
         open={dialog === "giveUp"}
