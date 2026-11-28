@@ -10,7 +10,8 @@ import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
 import { teamInk, teamText } from "@/lib/games/core/teams";
 import {
   ACTIONS,
-  SONG_COMPLETION_MULTIPLIER,
+  LETTER_COST,
+  SONG_POINTS,
   selectNextTeam,
   selectRoundBreakdown,
   selectSong,
@@ -29,7 +30,6 @@ export function RoundCompleteScreen({ state, dispatch }) {
   const nextTeam = selectNextTeam(state);
   const solved = result?.outcome === "solved";
   const byLetters = solved && result.method === "letters";
-  const multiplier = result?.multiplier || SONG_COMPLETION_MULTIPLIER;
   const breakdown = selectRoundBreakdown(state);
   const roundTotals = Object.fromEntries(breakdown.map((row) => [row.team.id, row.total]));
   const roundDone = nextTeam === null;
@@ -65,7 +65,7 @@ export function RoundCompleteScreen({ state, dispatch }) {
         <p className="anim-rise mx-auto mt-3 max-w-md text-muted">
           {solved
             ? byLetters
-              ? `Revealed every letter: ${result.letterPoints} letter points. The ${SONG_COMPLETION_MULTIPLIER}× bonus is for naming the song.`
+              ? `Revealed every letter, using ${result.lettersCalled} ${result.lettersCalled === 1 ? "letter" : "letters"}.`
               : state.lives === 0
                 ? "Named it on the last chance!"
                 : `Named the song with ${state.lives} ${state.lives === 1 ? "life" : "lives"} to spare.`
@@ -73,9 +73,7 @@ export function RoundCompleteScreen({ state, dispatch }) {
               ? "The last-chance guess missed. No points for this song."
               : "The host revealed the song. No points for this song."}
         </p>
-        {solved && !byLetters ? (
-          <BonusBurst alphabetPoints={result.letterPoints} multiplier={multiplier} bonus={result.bonus} />
-        ) : null}
+        {solved ? <ScoreBurst letters={result.lettersCalled} total={result.total} /> : null}
       </section>
 
       <section className="card anim-rise relative mt-8 rounded-[2rem] p-5 sm:p-8" style={{ animationDelay: "120ms" }}>
@@ -100,7 +98,7 @@ export function RoundCompleteScreen({ state, dispatch }) {
         <h2 id="round-points-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
           {roundDone ? `Round ${state.round} results` : "This round so far"}
         </h2>
-        <RoundBreakdown rows={breakdown} multiplier={SONG_COMPLETION_MULTIPLIER} />
+        <RoundBreakdown rows={breakdown} />
       </section>
 
       <section className="relative mt-8" aria-labelledby="standings-heading">
@@ -140,26 +138,16 @@ export function RoundCompleteScreen({ state, dispatch }) {
 }
 
 /** Animated "letters × 5 = bonus" reveal for the solving team. */
-function BonusBurst({ alphabetPoints, multiplier, bonus }) {
+/** How the song's points were worked out: 100, minus 10 for each letter called. */
+function ScoreBurst({ letters, total }) {
+  const sum = `${SONG_POINTS} − ${letters} × ${LETTER_COST}`;
   return (
-    <div className="mt-7 flex flex-col items-center gap-3" aria-label={`Completion bonus: ${alphabetPoints} times ${multiplier} equals ${bonus}`}>
-      <div className="flex items-center gap-3 font-display font-extrabold tabular-nums">
-        <span className="anim-rise card rounded-2xl px-4 py-2 text-2xl sm:text-3xl" style={{ animationDelay: "250ms" }}>
-          {alphabetPoints}
-          <span className="ml-1 text-sm font-semibold text-subtle">pts</span>
-        </span>
-        <span
-          className="clay-color anim-bonus grid size-16 place-items-center rounded-[1.25rem] text-3xl text-[var(--accent-3-ink)] sm:size-20 sm:text-4xl"
-          style={{ background: "var(--accent-3)", "--tint": "var(--accent-3)", animationDelay: "450ms" }}
-        >
-          {multiplier}×
-        </span>
-        <span className="anim-pop text-3xl text-accent-3 sm:text-4xl" style={{ animationDelay: "800ms" }}>
-          +{bonus}
-        </span>
-      </div>
-      <p className="anim-rise text-sm text-muted" style={{ animationDelay: "900ms" }}>
-        Song completion bonus{alphabetPoints === 0 ? ". No letter points yet, so nothing to multiply" : ""}
+    <div className="mt-7 flex flex-col items-center gap-3" aria-label={letters ? `${sum}: ${total} points` : `Named with no letters: ${total} points`}>
+      <span className="clay-color anim-pop rounded-[1.5rem] bg-accent-3 px-6 py-3 font-display text-4xl font-extrabold tabular-nums text-[var(--accent-3-ink)] sm:text-5xl" style={{ "--tint": "var(--accent-3)" }}>
+        +{total}
+      </span>
+      <p className="text-sm text-muted">
+        {letters === 0 ? "Named with no letters: full marks!" : `${sum} = ${total}${total === SONG_POINTS - letters * LETTER_COST ? "" : " (the minimum)"}`}
       </p>
     </div>
   );

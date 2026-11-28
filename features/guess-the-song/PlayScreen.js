@@ -13,11 +13,11 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EyeIcon, FlagIcon, MusicIcon } from "@/components/ui/icons";
 import {
   ACTIONS,
+  LETTER_COST,
   PHASES,
-  SONG_COMPLETION_MULTIPLIER,
   STARTING_LIVES,
   TURN_SECONDS,
-  completionBonusFor,
+  selectSongWorth,
   selectActiveTeam,
   selectLetterStates,
   selectSong,
@@ -43,7 +43,8 @@ export function PlayScreen({ state, dispatch }) {
 
   const totalLetters = lettersIn(lines).size;
   const foundLetters = Object.values(letterStates).filter((s) => s === "hit").length;
-  const bonus = completionBonusFor(state);
+  // What naming the song is worth right now: fewer letters called, more points.
+  const worth = selectSongWorth(state);
   const ready = state.phase === PHASES.READY;
   const lastChance = state.lastChance;
   const lostLife = event?.type === "song-miss" || event?.type === "turn-timeout";
@@ -84,7 +85,7 @@ export function PlayScreen({ state, dispatch }) {
     >
       <FeedbackToast message={feedbackFromEvent(state, event)} />
 
-      <Scoreboard teams={state.teams} activeTeamId={team.id} roundPoints={{ [team.id]: state.songPoints }} />
+      <Scoreboard teams={state.teams} activeTeamId={team.id} />
 
       {ready ? (
         <ReadyCard
@@ -128,9 +129,7 @@ export function PlayScreen({ state, dispatch }) {
           <MusicIcon size={20} />
           <span className="sm:hidden">Guess</span>
           <span className="hidden sm:inline">Guess the Song</span>
-          <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-xs font-extrabold tabular-nums">
-            {SONG_COMPLETION_MULTIPLIER}×
-          </span>
+          <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-xs font-extrabold tabular-nums">+{worth}</span>
         </button>
       </div>
 
@@ -155,13 +154,9 @@ export function PlayScreen({ state, dispatch }) {
           freshLetter={event?.type === "letter-hit" ? event.letter : null}
         />
         <p className="mt-3 text-center text-xs text-subtle sm:mt-7 sm:text-sm">
-          <span className="sm:hidden">Name the song early: </span>
-          <span className="hidden sm:inline">
-            Name the song before the letters run out to win{" "}
-          </span>
-          <span className="font-semibold text-accent-3 tabular-nums">
-            {SONG_COMPLETION_MULTIPLIER}×<span className="hidden sm:inline"> your letter points</span> (+{bonus})
-          </span>
+          <span>Name it now for </span>
+          <span key={worth} className="anim-pop inline-block font-semibold text-accent-3 tabular-nums">+{worth}</span>
+          <span className="hidden sm:inline"> · every letter you call costs {LETTER_COST}</span>
         </p>
         <div className="absolute inset-x-0 bottom-0 h-1 bg-surface-strong" aria-hidden="true">
           <div
@@ -201,8 +196,8 @@ export function PlayScreen({ state, dispatch }) {
         team={team}
         hint={
           lastChance
-            ? `Last chance. Correct still earns the ${SONG_COMPLETION_MULTIPLIER}× bonus (+${bonus}). Wrong ends the song with 0.`
-            : `Correct adds a ${SONG_COMPLETION_MULTIPLIER}× bonus on your letter points (+${bonus}). Wrong costs a life.`
+            ? `Last chance. Correct still scores ${worth}. Wrong ends the song with 0.`
+            : `Correct scores ${worth}. Wrong costs a life.`
         }
         onClose={() => setDialog(null)}
         onSubmit={(title) => {

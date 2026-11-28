@@ -5,18 +5,18 @@ import { TeamSetup } from "@/components/game/TeamSetup";
 import { MultiSelect, Segmented } from "@/components/ui/Controls";
 import {
   DIFFICULTY_OPTIONS,
-  HIDDEN_LETTER_POINTS,
-  LETTER_POINTS,
+  LETTER_COST,
   MAX_MISSES,
-  SOLVE_BONUS,
+  MIN_WORD_POINTS,
+  WORD_POINTS,
   TURN_SECONDS_OPTIONS,
 } from "@/lib/games/hangman/engine";
 import { HANGMAN_CATEGORIES, HANGMAN_DIFFICULTIES, HANGMAN_WORDS } from "@/lib/games/hangman/words";
 
 const RULES = [
-  { title: "Your own word", body: `Each team gets its own hidden word, one team after another. Every letter you find puts ${LETTER_POINTS} per copy at stake.` },
-  { title: "Dodge misses", body: `A wrong letter, a wrong guess or running out of time draws another part. ${MAX_MISSES} misses and you’re hanged: the points at stake are lost.` },
-  { title: "Solve it", body: `Finish the word to bank your points plus ${SOLVE_BONUS}. Type it early for +${HIDDEN_LETTER_POINTS} per letter still hidden.` },
+  { title: "Your own word", body: "Each team gets its own hidden word, one turn each, always in the same order. The category is your clue." },
+  { title: "Fewer letters, more points", body: `Solve it with no letters for ${WORD_POINTS}. Every letter you call costs ${LETTER_COST}, vowels too (down to ${MIN_WORD_POINTS}).` },
+  { title: "Dodge misses", body: `A wrong letter, a wrong guess or running out of time draws another part. ${MAX_MISSES} misses and you’re hanged: no points.` },
 ];
 
 const DIFFICULTY_LABELS = { mixed: "Mixed", ...Object.fromEntries(HANGMAN_DIFFICULTIES.map((d) => [d.id, d.label])) };

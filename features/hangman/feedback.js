@@ -11,9 +11,9 @@ export function feedbackFromEvent(state, event) {
 
   switch (event.type) {
     case "letter-hit":
-      return { id: event.seq, tone: "hit", title: `${L} ×${event.count}  +${event.points}`, detail: "Keep going" };
+      return { id: event.seq, tone: "hit", title: `${L} ×${event.count}`, detail: `Word now worth ${event.worth}` };
     case "letter-miss":
-      return { id: event.seq, tone: "miss", title: `No ${L}`, detail: left(event) };
+      return { id: event.seq, tone: "miss", title: `No ${L}`, detail: `${left(event)} · worth ${event.worth}` };
     case "word-miss":
       return { id: event.seq, tone: "miss", title: `“${event.guess}” isn’t it`, detail: left(event) };
     case "timeout":
