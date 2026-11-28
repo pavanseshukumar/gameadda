@@ -1,6 +1,5 @@
 "use client";
 
-import { STEAL_POINTS } from "@/lib/games/core/teams";
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented } from "@/components/ui/Controls";
@@ -14,7 +13,7 @@ import {
 const RULES = [
   { title: "Unscramble", body: "A Telugu movie title is jumbled into letter tiles. Tap them into the slots in order." },
   { title: "Beat the clock", body: `Solve it for ${BASE_POINTS} points plus 1 per second left. Hints cost ${HINT_COST} each.` },
-  { title: "Steal it", body: `Playing in teams? Wrong or out of time, and the next team gets one steal: half the time, and it’s worth ${STEAL_POINTS} points.` },
+  { title: "Steal it", body: "Playing in teams? Wrong or out of time, and the next team gets one steal: half the time, half the points." },
 ];
 
 /** @param {{ pool: import("@/lib/games/jumble-rumble/moviePool").MoviePool | null }} props */

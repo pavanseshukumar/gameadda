@@ -1,6 +1,5 @@
 "use client";
 
-import { STEAL_POINTS } from "@/lib/games/core/teams";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
@@ -144,7 +143,7 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
 
       <>
       <div className="mt-3 sm:mt-6">
-        <TurnIndicator solo={state.teams.length === 1} team={team} hint={state.steal ? `Steal! Half the time, ${STEAL_POINTS} points` : "Play, pause, and guess the movie"} />
+        <TurnIndicator solo={state.teams.length === 1} team={team} hint={state.steal ? "Steal! Half time, half points" : "Play, pause, and guess the movie"} />
       </div>
 
       {/* Before the song starts (and while paused): the clock waits for the music. */}

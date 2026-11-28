@@ -1,6 +1,5 @@
 "use client";
 
-import { STEAL_POINTS } from "@/lib/games/core/teams";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
@@ -158,7 +157,7 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
         {solo ? (
           <SoloScore score={team.score} />
         ) : (
-          <TurnIndicator team={team} hint={state.steal ? `Steal! Half the time, ${STEAL_POINTS} points` : "Guess as often as you like"} />
+          <TurnIndicator team={team} hint={state.steal ? "Steal! Half time, half points" : "Guess as often as you like"} />
         )}
       </div>
 
@@ -273,7 +272,7 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
             <div className="grid aspect-[2/3] place-items-center rounded-lg bg-[#3a1e14] font-display text-4xl font-bold text-[#ffe7a3]">?</div>
           </div>
           {state.steal ? (
-            <p className="mt-4 text-sm font-semibold text-accent-3">Sharpest poster · half the time, {STEAL_POINTS} points</p>
+            <p className="mt-4 text-sm font-semibold text-accent-3">Sharpest poster · half the time, half the points</p>
           ) : (
             <>
               <p className="mt-4 text-sm text-muted">

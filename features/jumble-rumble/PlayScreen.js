@@ -1,6 +1,5 @@
 "use client";
 
-import { STEAL_POINTS } from "@/lib/games/core/teams";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
@@ -153,7 +152,7 @@ export function PlayScreen({ state, dispatch }) {
             {solo ? (
               <SoloScore score={team.score} />
             ) : (
-              <TurnIndicator team={team} hint={state.steal ? `Steal! Half the time, ${STEAL_POINTS} points` : "First try, full points"} />
+              <TurnIndicator team={team} hint={state.steal ? "Steal! Half time, half points" : "First try, full points"} />
             )}
             <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
           </div>
@@ -171,7 +170,8 @@ export function PlayScreen({ state, dispatch }) {
                 <p className="min-w-0 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">
                   <span className="hidden sm:inline">Unscramble · </span>
                   <span className="tabular-nums text-accent-3">
-                    {state.steal ? STEAL_POINTS : `${potentialBase(state.hintsUsed)} + speed`}
+                    {state.steal ? "½ × (" : ""}
+                    {potentialBase(state.hintsUsed)} + speed{state.steal ? ")" : ""}
                   </span>
                 </p>
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -246,7 +246,7 @@ export function PlayScreen({ state, dispatch }) {
           <p className="mt-3 text-sm text-muted">
             {wordLengths.length === 1 ? "One word" : `${wordLengths.length} words`} · {state.tiles.length} letters
           </p>
-          {state.steal ? <p className="mt-1 text-sm font-semibold text-accent-3">Half the time, {STEAL_POINTS} points</p> : null}
+          {state.steal ? <p className="mt-1 text-sm font-semibold text-accent-3">Half the time, half the points</p> : null}
         </ReadyCard>
       )}
 
