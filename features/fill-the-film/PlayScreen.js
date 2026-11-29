@@ -19,6 +19,7 @@ import {
   canRevealLetter,
   currentIndex,
   pointsFor,
+  titleLetters,
   selectActiveTeam,
   selectDoneCount,
   selectList,
@@ -177,6 +178,8 @@ export function PlayScreen({ state, dispatch }) {
                     ? `Fill all ${blanks} blanks, then Guess`
                     : entry.wrongGuesses?.length
                       ? `Tried: ${entry.wrongGuesses.join(", ")}`
+                      : index > 0
+                        ? `Starts with ${titleLetters(entry)[0]}, the last letter of movie ${index}`
                       : solo
                         ? "Fill the blanks, then Guess"
                         : "Wrong guess, letter, clue or give up: the turn passes"}
