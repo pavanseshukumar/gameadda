@@ -1900,3 +1900,33 @@ dialog.sheet > .sheet-panel::before {
 @media (prefers-reduced-motion: reduce) {
   .won-card { animation: none; }
 }
+
+/* Fill the Film: typing into the current movie's tiles. */
+.film-tile[data-state="typed"] {
+  color: var(--foreground);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--team, var(--accent)) 60%, transparent);
+}
+/* The next blank to fill. */
+.film-tile[data-state="cursor"] {
+  background: var(--tile-hidden);
+  box-shadow: inset 0 -3px 0 var(--team, var(--accent)), inset 0 0 0 2px color-mix(in oklab, var(--team, var(--accent)) 35%, transparent);
+  animation: film-cursor 1s ease-in-out infinite;
+}
+@keyframes film-cursor {
+  50% { box-shadow: inset 0 -3px 0 transparent, inset 0 0 0 2px color-mix(in oklab, var(--team, var(--accent)) 15%, transparent); }
+}
+/* Picking which letter to reveal: blanks become buttons. */
+.film-tile-pick {
+  color: var(--accent);
+  border: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  animation: pulse-ring 1.4s ease-in-out infinite;
+  transition: transform 120ms ease;
+}
+.film-tile-pick:hover { transform: translateY(-2px); }
+.film-tile-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .film-tile[data-state="cursor"], .film-tile-pick { animation: none; }
+}

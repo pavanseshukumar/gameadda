@@ -7,7 +7,7 @@ import { FIRST_FINISH_BONUS, LIST_SIZE_OPTIONS, POINTS_PER_HIDDEN, TURN_SECONDS_
 
 const RULES = [
   { title: "Your own list", body: "Every team gets its own list of Telugu movies as blanks, played top to bottom. The first letter and one more are already showing." },
-  { title: "Guess or ask", body: "Type the movie you’re on, spelled exactly as the tiles show. Right, and you go on to the next. Wrong, a letter, a clue or giving up, and the turn passes." },
+  { title: "Guess or ask", body: "Type the movie you’re on straight into its blanks. Right, and you go on to the next. Wrong, a letter (you pick which blank), a clue or giving up, and the turn passes." },
   {
     title: "Score",
     body: `A movie is worth ${POINTS_PER_HIDDEN} for every letter still hidden when you solve it. First team to clear its list gets +${FIRST_FINISH_BONUS}.`,

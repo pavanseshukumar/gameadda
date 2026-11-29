@@ -9,7 +9,8 @@ import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
 
-import { Clapperboard, Eye, Flag, Lightbulb } from "lucide-react";
+import { Eye, Flag, Lightbulb, X } from "lucide-react";
+import { Keyboard } from "@/components/game/Keyboard";
 import { isSolo, teamText } from "@/lib/games/core/teams";
 import {
   ACTIONS,
@@ -24,12 +25,17 @@ import {
   selectTeamAfterReveal,
 } from "@/lib/games/fill-the-film/engine";
 import { CLUE_LABEL, MovieRow } from "./MovieRow";
-import { GuessDialog } from "./GuessDialog";
+import { TitleInput, blankCount, composeGuess } from "./TitleInput";
 import { RevealDialog } from "./RevealDialog";
 import { feedbackFromEvent } from "./feedback";
 
 export function PlayScreen({ state, dispatch }) {
-  const [dialog, setDialog] = useState(null); // "guess" | "give-up" | "end" | null
+  const [dialog, setDialog] = useState(null); // "give-up" | "end" | null
+  // What the team has typed into the current movie's blanks, left to right.
+  const [typed, setTyped] = useState([]);
+  // Asking for a letter: the blanks become buttons to pick from.
+  const [picking, setPicking] = useState(false);
+  const [needsAll, setNeedsAll] = useState(0); // bumps to shake the tiles when Guess is pressed too early
   const team = selectActiveTeam(state);
   const list = selectList(state, team.id);
   const solo = isSolo(state.teams);
@@ -46,13 +52,44 @@ export function PlayScreen({ state, dispatch }) {
   const act = (type, extra) => dispatch({ type, ...extra });
   const statusOf = (item, i) => (item.solved ? "solved" : item.gaveUp ? "gave-up" : i === currentIndex(list) ? "current" : "upcoming");
 
-  // Laptop: Enter opens the guess box.
+  // A new movie, a new turn or anything that changes the tiles clears what was typed.
+  const tryKey = `${team.id}-${entry?.id}-${eventSeq}`;
+  const [lastTry, setLastTry] = useState(tryKey);
+  if (lastTry !== tryKey) {
+    setLastTry(tryKey);
+    setTyped([]);
+    setPicking(false);
+  }
+
+  const blanks = entry ? blankCount(entry) : 0;
+  const full = typed.length === blanks && blanks > 0;
+  const canType = live && !dialog && !picking && entry;
+  const type = (letter) => canType && setTyped((t) => (t.length < blanks ? [...t, letter.toUpperCase()] : t));
+  const backspace = () => canType && setTyped((t) => t.slice(0, -1));
+  const submit = () => {
+    if (!canType) return;
+    if (!full) {
+      setNeedsAll((n) => n + 1);
+      return;
+    }
+    act(ACTIONS.GUESS, { guess: composeGuess(entry, typed) });
+  };
+  const pickLetter = (letterIndex) => {
+    setPicking(false);
+    act(ACTIONS.REVEAL_LETTER, { letterIndex });
+  };
+
+  // Laptop: type straight into the tiles; Backspace, Enter to guess, Esc to stop picking.
   const onKeyDown = useEffectEvent((e) => {
     if (dialog || reveal || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable], button")) return;
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    setDialog("guess");
+    if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable]")) return;
+    if (e.key === "Escape" && picking) setPicking(false);
+    else if (/^[a-z]$/i.test(e.key)) type(e.key);
+    else if (e.key === "Backspace") backspace();
+    else if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement && !e.target.classList.contains("key"))) {
+      e.preventDefault();
+      submit();
+    }
   });
   useEffect(() => {
     const handler = (e) => onKeyDown(e);
@@ -79,7 +116,7 @@ export function PlayScreen({ state, dispatch }) {
       <Scoreboard teams={state.teams} activeTeamId={team.id} />
 
       <div className="mt-3 flex items-center justify-between gap-3 sm:mt-6">
-        <TurnIndicator solo={state.teams.length === 1} team={team} hint={solo ? "Work down your list, top to bottom." : "Top to bottom. Guess right and keep going; anything else passes the turn."} />
+        <TurnIndicator solo={state.teams.length === 1} team={team} hint={solo ? "Work down your list, top to bottom. Type the title into its blanks." : "Type the title into its blanks. Right, and keep going; anything else passes the turn."} />
         {seconds && live ? (
           // Starts with the turn and restarts on every event (new turn, right answer). Held while a confirm box is open.
           <TurnTimer
@@ -127,19 +164,43 @@ export function PlayScreen({ state, dispatch }) {
               </p>
             </div>
 
-            <button type="button" className="btn btn-primary mt-3 h-12 w-full text-base lg:h-14" onClick={() => setDialog("guess")}>
-              <Clapperboard size={19} /> Guess the movie
-            </button>
+            {/* Type the answer straight into the tiles, or pick a blank to reveal. */}
+            <div className="mt-3 rounded-2xl bg-[var(--well)] px-2 py-3">
+              <TitleInput entry={entry} typed={typed} picking={picking} onPick={pickLetter} shake={needsAll > 0} key={`shake-${needsAll}`} />
+              <p className="mt-2 min-h-4 text-center text-xs text-subtle" aria-live="polite">
+                {picking
+                  ? "Tap the blank you want to see"
+                  : needsAll > 0 && !full
+                    ? `Fill all ${blanks} blanks, then Guess`
+                    : entry.wrongGuesses?.length
+                      ? `Tried: ${entry.wrongGuesses.join(", ")}`
+                      : `Right: +${pointsFor(entry)}${solo ? "" : " and you keep going"}. Wrong: ${solo ? "no points" : "the turn passes"}.`}
+              </p>
+            </div>
+            {picking ? null : (
+              <div className="mt-3">
+                <Keyboard
+                  letterStates={{}}
+                  reusable
+                  onKey={type}
+                  onBackspace={backspace}
+                  onEnter={submit}
+                  enterLabel="Guess"
+                  enterDisabled={!full}
+                />
+              </div>
+            )}
 
             <p className="mt-3 px-1 text-xs text-subtle lg:mt-4">{solo ? "Need help?" : "Need help? Each of these ends your turn."}</p>
             <div className="mt-1.5 grid grid-cols-3 gap-2 lg:grid-cols-1">
               <HelpButton
-                icon={<Eye size={18} />}
-                label="Reveal a letter"
-                short="Letter"
-                detail={canRevealLetter(entry) ? "next blank" : "last one’s yours"}
-                disabled={!canRevealLetter(entry)}
-                onClick={() => act(ACTIONS.REVEAL_LETTER)}
+                icon={picking ? <X size={18} /> : <Eye size={18} />}
+                label={picking ? "Cancel" : "Reveal a letter"}
+                short={picking ? "Cancel" : "Letter"}
+                detail={picking ? "keep typing" : canRevealLetter(entry) ? "you pick which" : "last one’s yours"}
+                disabled={!picking && !canRevealLetter(entry)}
+                pressed={picking}
+                onClick={() => setPicking((p) => !p)}
               />
               <HelpButton
                 icon={<Lightbulb size={18} />}
@@ -162,18 +223,6 @@ export function PlayScreen({ state, dispatch }) {
         nextTeam={selectTeamAfterReveal(state)}
         solo={solo}
         onContinue={() => act(ACTIONS.CONTINUE)}
-      />
-      <GuessDialog
-        open={dialog === "guess"}
-        team={team}
-        title={`Name movie ${index + 1}`}
-        tried={entry?.wrongGuesses ?? []}
-        hint={`Right: +${entry ? pointsFor(entry) : 0}, and you go on to the next movie. Wrong${solo ? ": no points." : ": the turn passes."}`}
-        onClose={() => setDialog(null)}
-        onSubmit={(guess) => {
-          setDialog(null);
-          act(ACTIONS.GUESS, { guess });
-        }}
       />
       <ConfirmDialog
         open={dialog === "give-up"}
@@ -207,12 +256,13 @@ export function PlayScreen({ state, dispatch }) {
  * A help action. Phones: icon over a short label, three across.
  * Laptop side panel: a full-width row, label on the left and what it gives on the right.
  */
-function HelpButton({ icon, label, short, detail, disabled = false, onClick }) {
+function HelpButton({ icon, label, short, detail, disabled = false, pressed, onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-pressed={pressed}
       className="btn btn-secondary h-14 flex-col gap-0.5 px-1 text-[0.8rem] leading-none lg:h-12 lg:flex-row lg:justify-between lg:gap-3 lg:px-4 lg:text-sm"
     >
       <span className="flex flex-col items-center gap-1 lg:flex-row lg:gap-2.5">
