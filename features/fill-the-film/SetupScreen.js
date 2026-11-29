@@ -6,7 +6,7 @@ import { Segmented } from "@/components/ui/Controls";
 import { FIRST_FINISH_BONUS, LIST_SIZE_OPTIONS, POINTS_PER_HIDDEN, TURN_SECONDS_OPTIONS } from "@/lib/games/fill-the-film/engine";
 
 const RULES = [
-  { title: "Your own list", body: "Every team gets its own list of Telugu movies as blanks, played top to bottom. The first letter and one more are already showing." },
+  { title: "A chain of movies", body: "Every team gets its own list of Telugu movies (2000 onwards) as blanks, played top to bottom. Each movie starts with the last letter of the one above it." },
   { title: "Guess or ask", body: "Type the movie you’re on straight into its blanks. Right, and you go on to the next. Wrong, a letter (you pick which blank), a clue or giving up, and the turn passes." },
   {
     title: "Score",
