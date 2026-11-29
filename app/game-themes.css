@@ -713,6 +713,86 @@
   --felt-ink: #ecf7ef;
 }
 
+/* ── Song Story · "Cassette": cream tape label, teal ink, a tangerine button ── */
+.theme-cassette {
+  color-scheme: light;
+  --background: #f3eadb;
+  --foreground: #1d2b2a;
+  --panel: #fffaf1;
+  --well: #e9dcc5;
+  --shade: #5b4a33;
+  --fg-muted: #45524f;
+  --fg-subtle: #5a6461;
+
+  --accent: #0f6e68;
+  --accent-2: #c2410c;
+  --accent-2-ink: #fff;
+  --accent-3: #8a5200;
+  --accent-3-ink: #fff;
+  --hit: #1f9555;
+  --hit-deep: #137a3f;
+  --miss: #d23545;
+  --miss-deep: #a11f2f;
+
+  --select-bg: #0f6e68;
+  --select-fg: #fff;
+  --select-mark: #f59e0b;
+  --btn-primary-bg: #f59e0b;
+  --btn-primary-fg: #2a1600;
+  --btn-primary-depth: #c27803;
+  --key-bg: #fffdf8;
+  --key-fg: #1d2b2a;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #1d2b2a;
+  --blob-a: #f8d3a8;
+  --blob-b: #b8e1dc;
+  --stage-glow: 22%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-boxoffice), system-ui, sans-serif;
+  font-synthesis-weight: none;
+}
+
+/* ── Meme Dialogue · "Meme": newsprint white, black outlines, meme-caption yellow ── */
+.theme-meme {
+  color-scheme: light;
+  --background: #f4f1e8;
+  --foreground: #121212;
+  --panel: #ffffff;
+  --well: #e9e4d6;
+  --shade: #2a2a2a;
+  --fg-muted: #3f3f3f;
+  --fg-subtle: #575757;
+
+  --accent: #1d4ed8;
+  --accent-2: #d61f69;
+  --accent-2-ink: #fff;
+  --accent-3: #8a5a00;
+  --accent-3-ink: #fff;
+  --hit: #1f9555;
+  --hit-deep: #137a3f;
+  --miss: #d23545;
+  --miss-deep: #a11f2f;
+
+  --select-bg: #121212;
+  --select-fg: #ffe14d;
+  --select-mark: #ffe14d;
+  --btn-primary-bg: #ffe14d;
+  --btn-primary-fg: #121212;
+  --btn-primary-depth: #d6b400;
+  --key-bg: #ffffff;
+  --key-fg: #121212;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #121212;
+  --blob-a: #fff1a3;
+  --blob-b: #ffc7dd;
+  --stage-glow: 20%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-meme), Impact, sans-serif;
+  font-synthesis-weight: none;
+}
+
 /* ── Pictionary Party · its colours, for its card on the hub ──────────────── */
 .theme-paper {
   color-scheme: light;
@@ -769,3 +849,7 @@ html[data-page="candy"],
 html[data-page="candy"] body { background: #fdeef4; }
 html[data-page="felt"],
 html[data-page="felt"] body { background: #e8f1ea; }
+html[data-page="cassette"],
+html[data-page="cassette"] body { background: #f3eadb; }
+html[data-page="meme"],
+html[data-page="meme"] body { background: #f4f1e8; }
