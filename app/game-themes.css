@@ -793,6 +793,85 @@
   font-synthesis-weight: none;
 }
 
+/* ── Music Director · "Studio": lavender mixing desk, deep indigo, a gold fader ── */
+.theme-studio {
+  color-scheme: light;
+  --background: #efeaf7;
+  --foreground: #1c1838;
+  --panel: #fbf9ff;
+  --well: #e2dbf0;
+  --shade: #43386e;
+  --fg-muted: #4a4568;
+  --fg-subtle: #5d587a;
+
+  --accent: #4c3bc9;
+  --accent-2: #4c3bc9;
+  --accent-2-ink: #fff;
+  --accent-3: #8a5a00;
+  --accent-3-ink: #fff;
+  --hit: #1f9555;
+  --hit-deep: #137a3f;
+  --miss: #d23545;
+  --miss-deep: #a11f2f;
+
+  --select-bg: #4c3bc9;
+  --select-fg: #fff;
+  --select-mark: #f2c14e;
+  --btn-primary-bg: #f2c14e;
+  --btn-primary-fg: #241a00;
+  --btn-primary-depth: #c99a1e;
+  --key-bg: #ffffff;
+  --key-fg: #1c1838;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #1c1838;
+  --blob-a: #d6ccff;
+  --blob-b: #ffe6a8;
+  --stage-glow: 22%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-dial), system-ui, sans-serif;
+}
+
+/* ── Name the Singer · "Mic": warm coral stage light, plum ink, a mint button ── */
+.theme-mic {
+  color-scheme: light;
+  --background: #fbeee6;
+  --foreground: #2b1424;
+  --panel: #fffaf6;
+  --well: #f3ddd1;
+  --shade: #7a3e45;
+  --fg-muted: #57404d;
+  --fg-subtle: #6c5462;
+
+  --accent: #b8325a;
+  --accent-2: #b8325a;
+  --accent-2-ink: #fff;
+  --accent-3: #8a5300;
+  --accent-3-ink: #fff;
+  --hit: #1f9555;
+  --hit-deep: #137a3f;
+  --miss: #d23545;
+  --miss-deep: #a11f2f;
+
+  --select-bg: #b8325a;
+  --select-fg: #fff;
+  --select-mark: #5ee0b4;
+  --btn-primary-bg: #5ee0b4;
+  --btn-primary-fg: #0c2a20;
+  --btn-primary-depth: #2fb88a;
+  --key-bg: #fffdfb;
+  --key-fg: #2b1424;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #2b1424;
+  --blob-a: #ffc7b8;
+  --blob-b: #c9f2e3;
+  --stage-glow: 22%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-carnival), system-ui, sans-serif;
+  font-synthesis-weight: none;
+}
+
 /* ── Pictionary Party · its colours, for its card on the hub ──────────────── */
 .theme-paper {
   color-scheme: light;
@@ -853,3 +932,7 @@ html[data-page="cassette"],
 html[data-page="cassette"] body { background: #f3eadb; }
 html[data-page="meme"],
 html[data-page="meme"] body { background: #f4f1e8; }
+html[data-page="studio"],
+html[data-page="studio"] body { background: #efeaf7; }
+html[data-page="mic"],
+html[data-page="mic"] body { background: #fbeee6; }
