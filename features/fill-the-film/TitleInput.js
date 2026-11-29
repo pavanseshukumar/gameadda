@@ -1,7 +1,7 @@
 "use client";
 
 import { titleLetters } from "@/lib/games/fill-the-film/engine";
-import { wordIndexes } from "./MovieRow";
+import { fitTiles, wordIndexes } from "./MovieRow";
 
 /**
  * The current movie's tiles, big, as the place you type the answer: letters already
@@ -26,14 +26,15 @@ export function TitleInput({ entry, typed, picking, onPick, shake = false }) {
   const cursor = picking ? -1 : blanks[typed.length] ?? -1;
 
   return (
+    <div className="film-fit w-full">
     <div
-      className={`flex flex-wrap justify-center gap-x-[0.55em] gap-y-2 ${shake ? "anim-shake" : ""}`}
-      style={{ "--film-tile": "clamp(1.55rem, 7.4vw, 2.4rem)" }}
+      className={`flex flex-wrap justify-center gap-x-3 gap-y-2 ${shake ? "anim-shake" : ""}`}
+      style={fitTiles(entry, "2.6rem")}
       role="group"
       aria-label={picking ? "Pick a blank to reveal" : "Your answer"}
     >
       {wordIndexes(entry).map((word, w) => (
-        <span key={w} className="flex gap-[0.18em]">
+        <span key={w} className="film-word">
           {word.map((i) => {
             if (shown.has(i)) {
               return (
@@ -66,6 +67,7 @@ export function TitleInput({ entry, typed, picking, onPick, shake = false }) {
           })}
         </span>
       ))}
+    </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { TurnIndicator } from "@/components/game/TurnIndicator";
 import { TurnTimer } from "@/components/game/TurnTimer";
 import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
-import { ConfirmDialog } from "@/components/ui/Dialog";
+import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
 
 import { Eye, Flag, Lightbulb, X } from "lucide-react";
@@ -115,14 +115,15 @@ export function PlayScreen({ state, dispatch }) {
 
       <Scoreboard teams={state.teams} activeTeamId={team.id} />
 
-      <div className="mt-3 flex items-center justify-between gap-3 sm:mt-6">
-        <TurnIndicator solo={state.teams.length === 1} team={team} hint={solo ? "Work down your list, top to bottom. Type the title into its blanks." : "Type the title into its blanks. Right, and keep going; anything else passes the turn."} />
+      {/* Who's playing, and the clock. */}
+      <div className="mt-2 flex items-center justify-between gap-3 sm:mt-5">
+        <TurnIndicator solo={solo} team={team} hint="Type the title into its blanks. Right, and you keep going." />
         {seconds && live ? (
           // Starts with the turn and restarts on every event (new turn, right answer). Held while a confirm box is open.
           <TurnTimer
             key={eventSeq}
             seconds={seconds}
-            paused={dialog === "give-up" || dialog === "end"}
+            paused={dialog !== null}
             onExpire={() => {
               setDialog(null);
               act(ACTIONS.TIME_UP, { eventSeq });
@@ -131,90 +132,103 @@ export function PlayScreen({ state, dispatch }) {
         ) : null}
       </div>
 
-      <div className="mt-3 sm:mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
-        <section aria-label={`${team.name}’s movies`} className="card rounded-[1.5rem] p-1.5 sm:rounded-[2rem] sm:p-3">
-          <ol key={team.id} className="anim-rise flex flex-col gap-1">
-            {list.map((item, i) => (
-              <MovieRow
-                key={item.id}
-                entry={item}
-                number={i + 1}
-                status={statusOf(item, i)}
-                freshLetter={reveal?.kind === "letter" && reveal.movieIndex === i ? reveal.letterIndex : null}
-                freshClue={reveal?.kind === "clue" && reveal.movieIndex === i ? reveal.clue : null}
-              />
-            ))}
-          </ol>
+      <div className="mt-3 flex flex-1 flex-col sm:mt-5 lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(24rem,28rem)] lg:items-start lg:gap-8">
+        {/* Laptop: the whole list, always visible. */}
+        <section aria-label={`${team.name}’s movies`} className="card hidden rounded-[2rem] p-3 lg:block">
+          <MovieList list={list} statusOf={statusOf} reveal={reveal} teamId={team.id} />
         </section>
 
-        {entry && !reveal ? (
-          <section aria-label={`Movie ${index + 1}`} className="sheet-panel sticky bottom-3 z-20 mt-3 rounded-[1.5rem] p-3 sm:p-4 lg:top-6 lg:mt-0 lg:p-5">
-            <div className="flex items-end justify-between gap-3 px-1">
-              <div>
-                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em]" style={{ color: teamText(team.color) }}>
-                  Now playing
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Phones: a slim progress strip instead of the list; tap it for the full list. */}
+          <ProgressStrip list={list} statusOf={statusOf} onOpen={() => setDialog("list")} />
+
+          {entry ? (
+            <section aria-label={`Movie ${index + 1} of ${list.length}`} className="card mt-3 rounded-[1.75rem] px-3 pb-3 pt-3.5 lg:mt-0 lg:p-5">
+              <div className="flex items-start justify-between gap-3 px-1">
+                <p className="font-display text-lg font-bold leading-tight sm:text-xl">
+                  Movie {index + 1} <span className="text-sm font-medium text-subtle sm:text-base">of {list.length}</span>
                 </p>
-                <p className="font-display text-xl font-bold leading-tight">
-                  Movie {index + 1} <span className="text-base font-medium text-subtle">of {list.length}</span>
+                <p className="shrink-0 text-right leading-none">
+                  <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">Worth</span>
+                  <span key={pointsFor(entry)} className="anim-pop inline-block font-display text-2xl font-bold tabular-nums text-accent-3">
+                    {pointsFor(entry)}
+                  </span>
                 </p>
               </div>
-              <p className="text-right leading-none">
-                <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-subtle">Worth</span>
-                <span className="font-display text-2xl font-bold tabular-nums text-accent-3">{pointsFor(entry)}</span>
-              </p>
-            </div>
 
-            {/* Type the answer straight into the tiles, or pick a blank to reveal. */}
-            <div className="mt-3 rounded-2xl bg-[var(--well)] px-2 py-3">
-              <TitleInput entry={entry} typed={typed} picking={picking} onPick={pickLetter} shake={needsAll > 0} key={`shake-${needsAll}`} />
-              <p className="mt-2 min-h-4 text-center text-xs text-subtle" aria-live="polite">
+              <div className="mt-3">
+                <TitleInput entry={entry} typed={typed} picking={picking} onPick={pickLetter} shake={needsAll > 0} key={`shake-${needsAll}`} />
+              </div>
+
+              {entry.clues.length ? (
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  {entry.clues.map((clue) => (
+                    <span key={clue} className="chip px-2.5 py-0.5 text-xs">
+                      <span className="text-subtle">{CLUE_LABEL[clue]}</span> <span className="font-semibold">{entry[clue]}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+
+              <p className="mt-2.5 min-h-4 text-center text-xs text-subtle" aria-live="polite">
                 {picking
                   ? "Tap the blank you want to see"
                   : needsAll > 0 && !full
                     ? `Fill all ${blanks} blanks, then Guess`
                     : entry.wrongGuesses?.length
                       ? `Tried: ${entry.wrongGuesses.join(", ")}`
-                      : `Right: +${pointsFor(entry)}${solo ? "" : " and you keep going"}. Wrong: ${solo ? "no points" : "the turn passes"}.`}
+                      : solo
+                        ? "Fill the blanks, then Guess"
+                        : "Wrong guess, letter, clue or give up: the turn passes"}
               </p>
-            </div>
-            {picking ? null : (
-              <div className="mt-3">
-                <Keyboard
-                  letterStates={{}}
-                  reusable
-                  onKey={type}
-                  onBackspace={backspace}
-                  onEnter={submit}
-                  enterLabel="Guess"
-                  enterDisabled={!full}
-                />
-              </div>
-            )}
 
-            <p className="mt-3 px-1 text-xs text-subtle lg:mt-4">{solo ? "Need help?" : "Need help? Each of these ends your turn."}</p>
-            <div className="mt-1.5 grid grid-cols-3 gap-2 lg:grid-cols-1">
-              <HelpButton
-                icon={picking ? <X size={18} /> : <Eye size={18} />}
-                label={picking ? "Cancel" : "Reveal a letter"}
-                short={picking ? "Cancel" : "Letter"}
-                detail={picking ? "keep typing" : canRevealLetter(entry) ? "you pick which" : "last one’s yours"}
-                disabled={!picking && !canRevealLetter(entry)}
-                pressed={picking}
-                onClick={() => setPicking((p) => !p)}
-              />
-              <HelpButton
-                icon={<Lightbulb size={18} />}
-                label="Get a clue"
-                short="Clue"
-                detail={nextClue ? CLUE_LABEL[nextClue].toLowerCase() : "none left"}
-                disabled={!canRevealClue(entry)}
-                onClick={() => act(ACTIONS.REVEAL_CLUE)}
-              />
-              <HelpButton icon={<Flag size={17} />} label="Give up" short="Give up" detail="0 points" onClick={() => setDialog("give-up")} />
-            </div>
-          </section>
-        ) : null}
+              {/* Help, as small pills: each one passes the turn. */}
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <HelpPill
+                  icon={picking ? <X size={15} /> : <Eye size={15} />}
+                  label={picking ? "Cancel" : "Letter"}
+                  pressed={picking}
+                  disabled={!live || (!picking && !canRevealLetter(entry))}
+                  onClick={() => setPicking((p) => !p)}
+                />
+                <HelpPill
+                  icon={<Lightbulb size={15} />}
+                  label={nextClue ? CLUE_LABEL[nextClue] : "Clue"}
+                  disabled={!live || picking || !canRevealClue(entry)}
+                  onClick={() => act(ACTIONS.REVEAL_CLUE)}
+                />
+                <HelpPill icon={<Flag size={14} />} label="Give up" disabled={!live || picking} onClick={() => setDialog("give-up")} />
+              </div>
+            </section>
+          ) : null}
+
+          {/* The keyboard, docked at the bottom on phones. */}
+          {entry && !picking ? (
+            <section aria-label="Keyboard" className="dock lg:static lg:mx-0 lg:mt-4 lg:bg-none lg:p-0">
+              <Keyboard letterStates={{}} reusable disabled={!live} onKey={type} onBackspace={backspace} onEnter={submit} enterLabel="Guess" enterDisabled={!full} />
+              <p className="mt-3 hidden text-center text-xs text-subtle lg:block">Type on your keyboard too · Enter to guess</p>
+            </section>
+          ) : null}
+        </div>
       </div>
+
+      {/* Phones: the full list, in a sheet. */}
+      <Dialog open={dialog === "list"} onClose={() => setDialog(null)} labelledBy="film-list-title" accent={team.color}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="film-list-title" className="font-display text-xl font-bold tracking-tight">
+            {solo ? "Your list" : `${team.name}’s list`}
+          </h2>
+          <span className="chip px-2.5 py-1 text-xs font-semibold tabular-nums">
+            {done}/{list.length} done
+          </span>
+        </div>
+        <div className="mt-4 max-h-[60dvh] overflow-y-auto">
+          <MovieList list={list} statusOf={statusOf} reveal={reveal} teamId={team.id} />
+        </div>
+        <button type="button" className="btn btn-secondary mt-4 h-12 w-full" onClick={() => setDialog(null)}>
+          Back to the game
+        </button>
+      </Dialog>
 
       <RevealDialog
         reveal={reveal}
@@ -252,25 +266,45 @@ export function PlayScreen({ state, dispatch }) {
   );
 }
 
-/**
- * A help action. Phones: icon over a short label, three across.
- * Laptop side panel: a full-width row, label on the left and what it gives on the right.
- */
-function HelpButton({ icon, label, short, detail, disabled = false, pressed, onClick }) {
+/** A small help action: icon and label, one of three in a row. */
+function HelpPill({ icon, label, disabled = false, pressed, onClick }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={pressed}
-      className="btn btn-secondary h-14 flex-col gap-0.5 px-1 text-[0.8rem] leading-none lg:h-12 lg:flex-row lg:justify-between lg:gap-3 lg:px-4 lg:text-sm"
-    >
-      <span className="flex flex-col items-center gap-1 lg:flex-row lg:gap-2.5">
-        {icon}
-        <span className="lg:hidden">{short}</span>
-        <span className="hidden lg:inline">{label}</span>
-      </span>
-      <span className="hidden text-xs font-medium text-subtle lg:inline">{detail}</span>
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={pressed} className="btn btn-secondary h-10 gap-1.5 px-2 text-sm">
+      {icon}
+      <span className="truncate">{label}</span>
     </button>
+  );
+}
+
+/** The team's list as a slim bar of numbered segments (phones). Tap it to open the full list. */
+function ProgressStrip({ list, statusOf, onOpen }) {
+  return (
+    <button type="button" onClick={onOpen} className="flex w-full items-center gap-2 rounded-2xl px-1 py-1 text-left lg:hidden" aria-label="Show the full list">
+      <ol className="flex min-w-0 flex-1 gap-1" aria-hidden="true">
+        {list.map((item, i) => (
+          <li key={item.id} className="film-seg" data-status={statusOf(item, i)}>
+            {statusOf(item, i) === "solved" ? "✓" : statusOf(item, i) === "gave-up" ? "–" : i + 1}
+          </li>
+        ))}
+      </ol>
+      <span className="shrink-0 text-xs font-semibold text-subtle underline underline-offset-2">List</span>
+    </button>
+  );
+}
+
+function MovieList({ list, statusOf, reveal, teamId }) {
+  return (
+    <ol key={teamId} className="anim-rise flex flex-col gap-1">
+      {list.map((item, i) => (
+        <MovieRow
+          key={item.id}
+          entry={item}
+          number={i + 1}
+          status={statusOf(item, i)}
+          freshLetter={reveal?.kind === "letter" && reveal.movieIndex === i ? reveal.letterIndex : null}
+          freshClue={reveal?.kind === "clue" && reveal.movieIndex === i ? reveal.clue : null}
+        />
+      ))}
+    </ol>
   );
 }

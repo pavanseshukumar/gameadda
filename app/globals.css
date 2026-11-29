@@ -1930,3 +1930,23 @@ dialog.sheet > .sheet-panel::before {
 @media (prefers-reduced-motion: reduce) {
   .film-tile[data-state="cursor"], .film-tile-pick { animation: none; }
 }
+
+/* Fill the Film: tiles sized to fit their row (see fitTiles in MovieRow.js). */
+.film-fit { container-type: inline-size; }
+.film-word { display: flex; gap: 3px; }
+/* Progress strip (phones): one segment per movie. */
+.film-seg {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 1.65rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fg-subtle);
+  background: var(--tile-hidden);
+}
+.film-seg[data-status="solved"] { color: #fff; background: var(--hit); }
+.film-seg[data-status="gave-up"] { color: var(--fg-subtle); background: var(--surface-strong); }
+.film-seg[data-status="current"] { color: #fff; background: var(--team); box-shadow: 0 0 0 2px color-mix(in oklab, var(--team) 35%, transparent); }

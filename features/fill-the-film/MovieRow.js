@@ -9,6 +9,19 @@ export function wordIndexes(entry) {
   return titleWordLengths(entry).map((length) => Array.from({ length }, () => index++));
 }
 
+/** Gap between tiles in a word, in px (matches `.film-word`). */
+const TILE_GAP = 3;
+
+/**
+ * Tile size that always fits: a word can't wrap mid-word, so the longest word has
+ * to fit the row's width. Put this on an element INSIDE a `.film-fit` container
+ * (container units measure the container, not the element itself).
+ */
+export function fitTiles(entry, max) {
+  const longest = Math.max(1, ...titleWordLengths(entry));
+  return { "--film-tile": `min(${max}, calc((100cqw - ${(longest - 1) * TILE_GAP}px) / ${longest}))` };
+}
+
 /**
  * One movie on a team's list. Lists are played in order, so a row is
  * "current" (being played), "upcoming" (locked until the ones above are done),
@@ -38,10 +51,10 @@ export function MovieRow({ entry, number, status, freshLetter = null, freshClue 
       <span className="film-row-num grid size-7 shrink-0 place-items-center rounded-full font-display text-sm font-bold tabular-nums sm:size-8" aria-hidden="true">
         {status === "solved" ? <Check size={16} strokeWidth={3} /> : status === "gave-up" ? <Flag size={14} strokeWidth={2.5} /> : number}
       </span>
-      <span className="min-w-0 flex-1" aria-hidden="true">
-        <span className="flex flex-wrap gap-x-[0.6em] gap-y-1.5">
+      <span className="film-fit min-w-0 flex-1" aria-hidden="true">
+        <span className="flex flex-wrap gap-x-[0.6em] gap-y-1.5" style={fitTiles(entry, "1.45rem")}>
           {wordIndexes(entry).map((word, w) => (
-            <span key={w} className="flex gap-[0.18em]">
+            <span key={w} className="film-word">
               {word.map((i) => {
                 const state =
                   status === "solved" ? "solved" : status === "gave-up" ? "given" : !shown.has(i) ? "blank" : i === freshLetter ? "fresh" : "shown";
