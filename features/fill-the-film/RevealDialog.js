@@ -4,7 +4,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { teamText } from "@/lib/games/core/teams";
 import { pointsFor, titleLetters } from "@/lib/games/fill-the-film/engine";
-import { CLUE_LABEL, wordIndexes } from "./MovieRow";
+import { CLUE_LABEL, fitTiles, wordIndexes } from "./MovieRow";
 
 const ORDINALS = ["1st", "2nd", "3rd"];
 const ordinal = (n) => ORDINALS[n - 1] ?? `${n}th`;
@@ -72,9 +72,10 @@ function RevealBody({ reveal, entry, team, nextTeam, solo, onContinue }) {
       )}
 
       {/* The title as it now stands, with the new letter highlighted. */}
-      <div className="mt-6 flex flex-wrap justify-center gap-x-[0.6em] gap-y-1.5" style={{ "--film-tile": "clamp(1.3rem, 6vw, 2.1rem)" }} aria-hidden="true">
+      <div className="film-fit mt-6" aria-hidden="true">
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-1.5" style={fitTiles(entry, "2.1rem")}>
         {wordIndexes(entry).map((word, w) => (
-          <span key={w} className="flex gap-[0.18em]">
+          <span key={w} className="film-word">
             {word.map((i) => {
               const state = reveal.kind === "gave-up" ? "given" : !entry.revealed.includes(i) ? "blank" : i === reveal.letterIndex ? "fresh" : "shown";
               return (
@@ -85,6 +86,7 @@ function RevealBody({ reveal, entry, team, nextTeam, solo, onContinue }) {
             })}
           </span>
         ))}
+      </div>
       </div>
 
       <p className="mt-4 text-sm text-muted">
