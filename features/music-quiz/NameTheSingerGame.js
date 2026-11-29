@@ -12,7 +12,7 @@ const COPY = {
       <span className="text-accent-2">Singer</span>
     </>
   ),
-  intro: "Hear a Telugu film song and name the voice. Sid Sriram, Shreya Ghoshal or Anurag Kulkarni?",
+  intro: "Just listen: no song name, no movie. Whose voice is it? Sid Sriram, Shreya Ghoshal or Anurag Kulkarni?",
   question: "Who’s singing?",
   answerLabel: "Singer",
   noun: "singer",

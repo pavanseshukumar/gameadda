@@ -26,7 +26,7 @@ import { Confetti } from "@/components/game/Confetti";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Segmented } from "@/components/ui/Controls";
-import { ArrowRightIcon, FlagIcon, PlayIcon, RefreshIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, FlagIcon, RefreshIcon } from "@/components/ui/icons";
 import { ClipPlayer } from "@/features/tune-in/ClipPlayer";
 
 /**
@@ -168,7 +168,7 @@ function Play({ state, dispatch, copy, busy, error, onNext, onSkip }) {
   const onKeyDown = useEffectEvent((e) => {
     if (confirmEnd || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable], button")) return;
-    if (state.phase === PHASES.READY && e.key === "Enter") (q.preview ? startRef.current?.() : start());
+    if (state.phase === PHASES.READY && e.key === "Enter") startRef.current?.();
     else if (playing && /^[1-4]$/.test(e.key) && q.options[Number(e.key) - 1]) choose(q.options[Number(e.key) - 1]);
     else if (answered && e.key === "Enter" && !busy) onNext();
   });
@@ -215,12 +215,18 @@ function Play({ state, dispatch, copy, busy, error, onNext, onSkip }) {
       </div>
 
       <section aria-label="The song" className="card mt-3 rounded-[1.75rem] p-4 sm:mt-5 sm:p-7">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{copy.question}</p>
-        <h2 className="mt-1 text-center font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{q.songTitle}</h2>
-        <p className="mt-0.5 text-center text-sm text-muted">
-          {q.movie}
-          {q.year ? ` · ${q.year}` : ""}
-        </p>
+        {/* Just listen: the song is only named once the team has answered. */}
+        <h2 className="text-center font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{copy.question}</h2>
+        <p className="mt-1 text-center text-sm text-muted">{answered ? "The song was" : "Listen and pick an answer"}</p>
+        {answered ? (
+          <p className="anim-pop mt-1 text-center">
+            <span className="font-display text-xl font-bold">{q.songTitle}</span>
+            <span className="block text-sm text-muted">
+              {q.movie}
+              {q.year ? ` · ${q.year}` : ""}
+            </span>
+          </p>
+        ) : null}
 
         <div className="mt-5">
           {q.preview ? (
@@ -235,19 +241,12 @@ function Play({ state, dispatch, copy, busy, error, onNext, onSkip }) {
               color={team.color}
               onHeard={(s) => setHeard((h) => Math.max(h, s))}
             />
-          ) : state.phase === PHASES.READY ? (
-            <div className="text-center">
-              <p className="text-sm text-muted">No clip for this one, so go on the title and movie.</p>
-              <button type="button" className="btn btn-primary mx-auto mt-3 h-14 px-8 text-base" onClick={start}>
-                <PlayIcon size={18} /> Start the clock
-              </button>
-            </div>
           ) : null}
         </div>
 
         {state.phase === PHASES.READY ? (
           <div className="mt-4 text-center">
-            <p className="text-sm font-semibold">{q.preview ? "Press play: the clock starts with the song." : null}</p>
+            <p className="text-sm font-semibold">Press play: the clock starts with the song.</p>
             <button
               type="button"
               className="mx-auto mt-2 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
@@ -325,7 +324,7 @@ function Play({ state, dispatch, copy, busy, error, onNext, onSkip }) {
 }
 
 export const RULES = (copy) => [
-  { title: "Listen", body: `Press play: the clock starts with the song. The title and movie are on screen.` },
+  { title: "Just listen", body: "Press play and listen: no song name, no movie. The clock starts with the song." },
   { title: "Pick one", body: `Four ${copy.noun}s, one guess. Right is worth ${START_POINTS} at the start, sliding to ${END_POINTS} by the end.` },
   { title: "Take turns", body: "Every team gets one song per round, in the same order. Wrong or out of time scores 0." },
 ];
