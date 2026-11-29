@@ -1,0 +1,331 @@
+"use client";
+
+import { useEffect, useEffectEvent, useState } from "react";
+import { useGameStore } from "@/lib/games/core/useGameStore";
+import { useClock } from "@/lib/games/core/useClock";
+import { teamText } from "@/lib/games/core/teams";
+import { ACTIONS, CLUE_POINTS, PHASES, TURN_SECONDS_OPTIONS, pointsFor } from "@/lib/games/clue-cards/engine";
+import { TeamSetup } from "@/components/game/TeamSetup";
+import { GameShell } from "@/components/game/GameShell";
+import { Scoreboard } from "@/components/game/Scoreboard";
+import { TurnIndicator } from "@/components/game/TurnIndicator";
+import { ReadyCard } from "@/components/game/ReadyCard";
+import { Countdown } from "@/components/game/Countdown";
+import { FinalResults } from "@/components/game/FinalResults";
+import { Confetti } from "@/components/game/Confetti";
+import { EndGameButton } from "@/components/game/EndGameButton";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import { Segmented } from "@/components/ui/Controls";
+import { ArrowRightIcon, EyeIcon, FlagIcon, RefreshIcon } from "@/components/ui/icons";
+
+/**
+ * A "three clues, say it out loud" game (Song Story, Meme Dialogue): one shared
+ * screen set, with the deck and the words coming from `game` and `copy`.
+ *
+ * @param {{
+ *   game: ReturnType<typeof import("@/lib/games/clue-cards/engine").createClueGame> & { store: any },
+ *   copy: {
+ *     eyebrow: string, title: React.ReactNode, intro: string,
+ *     thing: string,          what's being guessed: "song", "dialogue"
+ *     answerLabel: string,    "The song was", "The dialogue"
+ *     cardIcon: string,       emoji on the card
+ *     sayIt: string,          prompt while the clues are up
+ *     rules: { title: string, body: string }[],
+ *   },
+ * }} props
+ */
+export function ClueCardsGame({ game, copy }) {
+  const [state, dispatch] = useGameStore(game.store);
+
+  if (!state) {
+    return (
+      <div className="stage grid min-h-dvh place-items-center" aria-busy="true">
+        <span className="sr-only">Loading game…</span>
+        <span className="size-10 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
+      </div>
+    );
+  }
+  if (state.phase === PHASES.SETUP) {
+    return <Setup state={state} copy={copy} count={game.cardCount} onStart={(teams, settings) => dispatch({ type: ACTIONS.START_GAME, teams, settings, seed: Math.random() })} />;
+  }
+  if (state.phase === PHASES.FINISHED) {
+    return <FinalResults teams={state.teams} rounds={state.round} onPlayAgain={() => dispatch({ type: ACTIONS.NEW_GAME })} />;
+  }
+  return <Play state={state} dispatch={dispatch} game={game} copy={copy} />;
+}
+
+/* ------------------------------------------------------------------ */
+
+function Setup({ state, copy, count, onStart }) {
+  const [turnSeconds, setTurnSeconds] = useState(state.settings.turnSeconds);
+  return (
+    <TeamSetup
+      eyebrow={`${copy.eyebrow} · ${count} cards`}
+      title={copy.title}
+      intro={copy.intro}
+      rules={copy.rules}
+      initialTeams={state.teams}
+      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+    >
+      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div>
+            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+              Time per card
+            </h2>
+            <p className="text-sm text-muted">Out of time counts as a miss.</p>
+          </div>
+          <Segmented
+            labelledBy="timer-heading"
+            value={turnSeconds}
+            onChange={setTurnSeconds}
+            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: s ? `${s}s` : "Off" }))}
+            className="w-full sm:w-auto sm:min-w-72"
+          />
+        </div>
+      </section>
+    </TeamSetup>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function Play({ state, dispatch, game, copy }) {
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const team = game.selectActiveTeam(state);
+  const card = game.selectCard(state);
+  const solo = state.teams.length === 1;
+  const playing = state.phase === PHASES.PLAYING;
+  const timed = playing && state.endsAt != null;
+  const now = useClock(timed);
+  const left = timed ? Math.max(0, state.endsAt - now) : 0;
+  const worth = pointsFor(state.cluesShown);
+  const act = (type, extra) => dispatch({ type, ...extra });
+
+  const timedOut = timed && left <= 0;
+  useEffect(() => {
+    if (timedOut) dispatch({ type: ACTIONS.TIME_UP, now: Date.now() });
+  }, [timedOut, dispatch]);
+
+  // Laptop keys: Enter starts / shows the answer / moves on; C for another clue; Y / N to judge.
+  const onKeyDown = useEffectEvent((e) => {
+    if (confirmEnd || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable], button")) return;
+    const k = e.key.toLowerCase();
+    if (state.phase === PHASES.READY && k === "enter") act(ACTIONS.START_TURN, { now: Date.now() });
+    else if (playing && k === "c") act(ACTIONS.MORE_CLUE);
+    else if (playing && k === "enter") act(ACTIONS.SHOW_ANSWER);
+    else if (state.phase === PHASES.JUDGING && (k === "y" || k === "n")) act(ACTIONS.JUDGE, { got: k === "y" });
+    else if (state.phase === PHASES.RESULT && k === "enter") act(ACTIONS.NEXT_TURN, { seed: Math.random() });
+  });
+  useEffect(() => {
+    const handler = (e) => onKeyDown(e);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
+  const roundPoints = state.phase === PHASES.RESULT && state.result?.points ? { [state.result.teamId]: state.result.points } : {};
+
+  return (
+    <GameShell
+      teamColor={team.color}
+      right={
+        <>
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+            <span className="hidden min-[360px]:inline">Round </span>
+            {state.round}
+          </span>
+          <EndGameButton onClick={() => setConfirmEnd(true)} />
+        </>
+      }
+    >
+      <Scoreboard teams={state.teams} activeTeamId={state.phase === PHASES.RESULT ? null : team.id} roundPoints={roundPoints} />
+
+      {state.phase === PHASES.READY ? (
+        <ReadyCard team={team} solo={solo} eyebrow={`Round ${state.round}`} seconds={state.settings.turnSeconds} onStart={() => act(ACTIONS.START_TURN, { now: Date.now() })}>
+          <p className="mt-4 text-sm text-muted">
+            3 clues, one at a time. Name the {copy.thing} on the first clue for {CLUE_POINTS[0]}, then {CLUE_POINTS.slice(1).join(", then ")}.
+          </p>
+          <button
+            type="button"
+            className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground"
+            onClick={() => act(ACTIONS.SKIP_CARD, { seed: Math.random() })}
+          >
+            <RefreshIcon size={13} /> Swap for another card
+          </button>
+        </ReadyCard>
+      ) : state.phase === PHASES.RESULT ? (
+        <Result state={state} dispatch={dispatch} game={game} copy={copy} card={card} />
+      ) : (
+        <>
+          <div className="mt-3 flex items-center justify-between gap-3 sm:mt-5">
+            <TurnIndicator solo={solo} team={team} hint={playing ? copy.sayIt : "Did you say it?"} />
+            {timed ? <Countdown remainingMs={left} totalMs={state.settings.turnSeconds * 1000} color={team.color} /> : null}
+          </div>
+
+          <section aria-label="Clue card" className="clue-card card mt-3 rounded-[1.75rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-7">
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 font-display text-lg font-bold">
+                <span aria-hidden="true" className="text-2xl">
+                  {copy.cardIcon}
+                </span>
+                Clue {state.cluesShown} of {CLUE_POINTS.length}
+              </p>
+              <p className="text-right leading-none">
+                <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">Worth</span>
+                <span key={worth} className="anim-pop inline-block font-display text-3xl font-bold tabular-nums text-accent-3">
+                  {worth}
+                </span>
+              </p>
+            </div>
+
+            <ol className="mt-4 flex flex-col gap-2.5" aria-live="polite">
+              {card.clues.map((clue, i) =>
+                i < state.cluesShown ? (
+                  <li key={i} className="clue-line anim-rise" data-fresh={i === state.cluesShown - 1 && i > 0}>
+                    <span className="clue-num">{i + 1}</span>
+                    <span>{clue}</span>
+                  </li>
+                ) : (
+                  <li key={i} className="clue-line clue-locked">
+                    <span className="clue-num">{i + 1}</span>
+                    <span>Hidden · worth {CLUE_POINTS[i]} after this one</span>
+                  </li>
+                ),
+              )}
+            </ol>
+
+            {state.phase === PHASES.JUDGING ? (
+              <div className="clue-answer anim-pop mt-5 rounded-2xl p-4 text-center">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{copy.answerLabel}</p>
+                <p className="mt-1 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{card.answer}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {card.movie}
+                  {card.year ? ` · ${card.year}` : ""}
+                </p>
+              </div>
+            ) : null}
+          </section>
+
+          {playing ? (
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                className="btn btn-secondary h-14 text-base"
+                onClick={() => act(ACTIONS.MORE_CLUE)}
+                disabled={state.cluesShown >= CLUE_POINTS.length}
+              >
+                {state.cluesShown >= CLUE_POINTS.length ? "No more clues" : `Next clue · ${CLUE_POINTS[state.cluesShown]}`}
+              </button>
+              <button type="button" className="btn btn-primary h-14 text-base" onClick={() => act(ACTIONS.SHOW_ANSWER)}>
+                <EyeIcon size={18} /> Show answer
+              </button>
+              <p className="col-span-2 text-center text-xs text-subtle">Say your answer out loud first, then show it.</p>
+            </div>
+          ) : (
+            <div className="mt-4">
+              <p className="mb-2 text-center text-sm font-semibold">{solo ? "Did you get it?" : `Did ${team.name} get it?`}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <button type="button" className="btn clue-judge clue-got h-14 text-base" onClick={() => act(ACTIONS.JUDGE, { got: true })}>
+                  ✓ Got it · +{worth}
+                </button>
+                <button type="button" className="btn clue-judge clue-missed h-14 text-base" onClick={() => act(ACTIONS.JUDGE, { got: false })}>
+                  ✗ Missed
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      <ConfirmDialog
+        open={confirmEnd}
+        title="End the game?"
+        body="We’ll skip to the final standings. This card won’t count."
+        confirmLabel="End game"
+        tone="danger"
+        onCancel={() => setConfirmEnd(false)}
+        onConfirm={() => {
+          setConfirmEnd(false);
+          dispatch({ type: ACTIONS.END_GAME });
+        }}
+      />
+    </GameShell>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function Result({ state, dispatch, game, copy, card }) {
+  const result = state.result;
+  const team = game.selectTeam(state, result.teamId);
+  const next = game.selectNextTeam(state);
+  const solo = state.teams.length === 1;
+  const got = result.outcome === "got";
+  const headline = got ? (solo ? "Got it!" : `${team.name} got it!`) : result.outcome === "timeout" ? "Time’s up!" : solo ? "Missed it" : `${team.name} missed it`;
+  // This round so far, in play order.
+  const order = state.teams.map((_, i) => state.teams[(state.activeTeamIndex - state.turnInRound + i + state.teams.length) % state.teams.length]);
+
+  return (
+    <>
+      {got ? <Confetti /> : null}
+      <section className="relative pt-5 text-center sm:pt-8">
+        <h1 className="anim-rise font-display text-[clamp(2rem,7vw,3.5rem)] font-extrabold leading-none tracking-[-0.02em]" style={{ color: got ? teamText(team.color) : "var(--miss)" }}>
+          {headline}
+        </h1>
+        <p className="anim-rise mt-2 text-muted">
+          {got ? `On clue ${result.cluesShown} of ${CLUE_POINTS.length}: +${result.points}` : "No points this time."}
+        </p>
+      </section>
+
+      <section className="clue-card card anim-rise relative mt-5 rounded-[1.75rem] p-5 text-center" style={{ animationDelay: "100ms" }}>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{copy.answerLabel}</p>
+        <p className="mt-1 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{card.answer}</p>
+        <p className="mt-1 text-sm text-muted">
+          {card.movie}
+          {card.year ? ` · ${card.year}` : ""}
+        </p>
+      </section>
+
+      {solo ? null : (
+        <section className="relative mt-6" aria-labelledby="round-heading">
+          <h2 id="round-heading" className="mb-2 px-1 font-display text-xl font-bold tracking-tight">
+            Round {state.round}
+          </h2>
+          <ul className="grid gap-2">
+            {order.map((t) => {
+              const r = state.roundResults[t.id];
+              return (
+                <li key={t.id} className="card flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+                  <span className="min-w-0 truncate font-semibold" style={{ color: teamText(t.color) }}>
+                    {t.name}
+                  </span>
+                  <span className="shrink-0 text-sm tabular-nums">
+                    {r ? (
+                      r.points ? (
+                        <span className="font-display text-lg font-bold">+{r.points}</span>
+                      ) : (
+                        <span className="text-miss">{r.outcome === "timeout" ? "Time’s up" : "Missed"}</span>
+                      )
+                    ) : (
+                      <span className="text-subtle">{t.id === next?.id ? "Up next" : "Waiting"}</span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
+        <button type="button" autoFocus className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg" onClick={() => dispatch({ type: ACTIONS.NEXT_TURN, seed: Math.random() })}>
+          <span className="min-w-0 truncate">{next ? `Next: ${next.name}` : solo ? "Next card" : `Start round ${state.round + 1}`}</span> <ArrowRightIcon size={20} />
+        </button>
+        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
+          <FlagIcon size={18} /> Finish game
+        </button>
+      </div>
+    </>
+  );
+}
