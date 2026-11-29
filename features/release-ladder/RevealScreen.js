@@ -5,6 +5,7 @@ import { Scoreboard } from "@/components/game/Scoreboard";
 import { Confetti } from "@/components/game/Confetti";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
+import { Segmented } from "@/components/ui/Controls";
 import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
 import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, PERFECT_BONUS, SLOT_POINTS, correctOrder, selectActiveTeam } from "@/lib/games/release-ladder/engine";
@@ -12,11 +13,15 @@ import { ACTIONS, PERFECT_BONUS, SLOT_POINTS, correctOrder, selectActiveTeam } f
 /** After lock-in: the real order with years, and which rungs the team got right. */
 export function RevealScreen({ state, dispatch, onNextRound, nextLoading }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
+  // Which list to show: the ladder the team built, or the real release order.
+  const [view, setView] = useState("yours");
   const team = selectActiveTeam(state);
   const result = state.result;
   const right = correctOrder(state.ladder);
-  // Where the team had each movie (1-based), to show next to a miss.
+  // Where the team put each movie, and where it really belongs (1-based).
   const placedAt = Object.fromEntries(state.ladder.map((m, i) => [m.id, i + 1]));
+  const belongsAt = Object.fromEntries(right.map((m, i) => [m.id, i + 1]));
+  const rows = view === "yours" ? state.ladder : right;
   const solo = state.teams.length === 1;
 
   const headline = result.perfect ? "Perfect ladder!" : result.correct === 0 ? "All mixed up" : `${result.correct} of ${right.length} in place`;
@@ -34,26 +39,83 @@ export function RevealScreen({ state, dispatch, onNextRound, nextLoading }) {
         <p className="anim-rise mt-3 font-display text-2xl tabular-nums">
           {solo ? null : <span style={{ color: teamText(team.color) }}>{team.name} </span>}+{result.points}
         </p>
-        <p className="anim-rise mt-1 text-sm text-muted">
-          {result.correct} × {SLOT_POINTS}
-          {result.perfect ? ` + ${PERFECT_BONUS} perfect bonus` : ""}
-        </p>
+        <div className="anim-rise mt-3 flex flex-wrap justify-center gap-2 text-sm">
+          <span className="chip px-3 py-1">
+            {result.correct} in the right spot × {SLOT_POINTS} = <span className="font-semibold tabular-nums">{result.correct * SLOT_POINTS}</span>
+          </span>
+          {result.perfect ? (
+            <span className="chip px-3 py-1 text-hit">
+              Perfect bonus <span className="font-semibold tabular-nums">+{PERFECT_BONUS}</span>
+            </span>
+          ) : null}
+        </div>
       </section>
 
-      <section aria-label="The real order" className="relative mt-6 sm:mt-8">
-        <p className="ladder-end">Oldest</p>
-        <ol className="ladder-list">
-          {right.map((movie, index) => {
-            const hit = placedAt[movie.id] === index + 1;
+      <section aria-labelledby="ladder-heading" className="relative mt-6 sm:mt-8">
+        <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+          <div>
+            <h2 id="ladder-heading" className="font-display text-xl tracking-tight">
+              {view === "yours" ? (solo ? "Your ladder" : `${team.name}’s ladder`) : "The correct order"}
+            </h2>
+            <p className="text-sm text-muted">
+              {view === "yours" ? `In the order ${solo ? "you" : "they"} locked in, with each movie’s release year.` : "Oldest release at the top, newest at the bottom."}
+            </p>
+          </div>
+          <Segmented
+            label="Show"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "yours", label: solo ? "Your ladder" : "Their ladder" },
+              { value: "right", label: "Correct order" },
+            ]}
+            className="w-full sm:w-auto sm:min-w-72"
+          />
+        </div>
+
+        {/* What the colours mean. */}
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted">
+          <span>
+            <span className="font-semibold text-hit">✓ Right spot</span> +{SLOT_POINTS} each
+          </span>
+          <span>
+            <span className="font-semibold text-miss">✗ Wrong spot</span> 0 · {view === "yours" ? "the number is where it really belongs" : "the number is where it was put"}
+          </span>
+        </p>
+
+        <p className="ladder-end mt-3">Oldest</p>
+        <ol className="ladder-list" key={view}>
+          {rows.map((movie, index) => {
+            const spot = index + 1;
+            const hit = placedAt[movie.id] === belongsAt[movie.id];
+            const other = view === "yours" ? belongsAt[movie.id] : placedAt[movie.id];
+            const arrow = other < spot ? "↑" : "↓";
             return (
-              <li key={movie.id} className="ladder-row card anim-rise" data-mark={hit ? "hit" : "miss"} style={{ animationDelay: `${index * 80}ms` }}>
-                <span className="ladder-year">{movie.year}</span>
+              <li key={movie.id} className="ladder-row card anim-rise" data-mark={hit ? "hit" : "miss"} style={{ animationDelay: `${index * 60}ms` }}>
+                <span className="ladder-rung" aria-label={`Rung ${spot}`}>
+                  {spot}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display text-lg leading-tight sm:text-2xl">{movie.title}</span>
-                  {movie.lead ? <span className="mt-0.5 block truncate text-xs text-muted sm:text-sm">{movie.lead}</span> : null}
+                  <span className="mt-0.5 block truncate text-xs sm:text-sm">
+                    <span className="font-semibold tabular-nums">{movie.year}</span>
+                    {movie.lead ? <span className="text-muted"> · {movie.lead}</span> : null}
+                  </span>
                 </span>
-                <span className={`shrink-0 text-right text-xs font-semibold sm:text-sm ${hit ? "text-hit" : "text-miss"}`}>
-                  {hit ? "✓ Right spot" : `You had #${placedAt[movie.id]}`}
+                <span className={`shrink-0 text-right text-xs font-semibold leading-tight sm:text-sm ${hit ? "text-hit" : "text-miss"}`}>
+                  {hit ? (
+                    <>
+                      ✓ Right spot
+                      <span className="block font-display text-base tabular-nums">+{SLOT_POINTS}</span>
+                    </>
+                  ) : (
+                    <>
+                      ✗ {view === "yours" ? "Belongs at" : solo ? "You put it at" : "They put it at"}
+                      <span className="block font-display text-base tabular-nums">
+                        #{other} {arrow}
+                      </span>
+                    </>
+                  )}
                 </span>
               </li>
             );
