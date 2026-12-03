@@ -1,7 +1,9 @@
 import { Check, Flag, Lock, X } from "lucide-react";
 import { pointsFor, titleLetters, titleWordLengths } from "@/lib/games/fill-the-film/engine";
 
-export const CLUE_LABEL = { year: "Year", lead: "Starring" };
+import { CLUE_LABEL } from "@/lib/games/core/movieClues";
+
+export { CLUE_LABEL };
 
 /** Split a title's letter indexes into words, for laying out tiles. */
 export function wordIndexes(entry) {

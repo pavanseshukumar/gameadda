@@ -7,6 +7,7 @@ import { TurnTimer } from "@/components/game/TurnTimer";
 import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
+import { CluePicker } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 
 import { Eye, Flag, Lightbulb, X } from "lucide-react";
@@ -14,7 +15,6 @@ import { Keyboard } from "@/components/game/Keyboard";
 import { isSolo, teamText } from "@/lib/games/core/teams";
 import {
   ACTIONS,
-  availableClues,
   canRevealClue,
   canRevealLetter,
   currentIndex,
@@ -31,7 +31,7 @@ import { RevealDialog } from "./RevealDialog";
 import { feedbackFromEvent } from "./feedback";
 
 export function PlayScreen({ state, dispatch }) {
-  const [dialog, setDialog] = useState(null); // "give-up" | "end" | null
+  const [dialog, setDialog] = useState(null); // "clue" | "give-up" | "list" | "end" | null
   // What the team has typed into the current movie's blanks, left to right.
   const [typed, setTyped] = useState([]);
   // Asking for a letter: the blanks become buttons to pick from.
@@ -48,7 +48,6 @@ export function PlayScreen({ state, dispatch }) {
   const done = selectDoneCount(state, team.id);
   const live = !reveal;
   const eventSeq = state.lastEvent?.seq ?? 0;
-  const nextClue = entry ? availableClues(entry).find((key) => !entry.clues.includes(key)) : null;
 
   const act = (type, extra) => dispatch({ type, ...extra });
   const statusOf = (item, i) => (item.solved ? "solved" : item.gaveUp ? "gave-up" : i === currentIndex(list) ? "current" : "upcoming");
@@ -196,9 +195,9 @@ export function PlayScreen({ state, dispatch }) {
                 />
                 <HelpPill
                   icon={<Lightbulb size={15} />}
-                  label={nextClue ? CLUE_LABEL[nextClue] : "Clue"}
+                  label="Clue"
                   disabled={!live || picking || !canRevealClue(entry)}
-                  onClick={() => act(ACTIONS.REVEAL_CLUE)}
+                  onClick={() => setDialog("clue")}
                 />
                 <HelpPill icon={<Flag size={14} />} label="Give up" disabled={!live || picking} onClick={() => setDialog("give-up")} />
               </div>
@@ -232,6 +231,19 @@ export function PlayScreen({ state, dispatch }) {
           Back to the game
         </button>
       </Dialog>
+
+      <CluePicker
+        open={dialog === "clue" && live && !!entry}
+        onClose={() => setDialog(null)}
+        onPick={(clue) => {
+          setDialog(null);
+          act(ACTIONS.REVEAL_CLUE, { clue });
+        }}
+        movie={entry}
+        shown={entry?.clues ?? []}
+        team={team}
+        note={solo ? "Year, starring, director or music: your pick." : "Year, starring, director or music. A clue passes the turn."}
+      />
 
       <RevealDialog
         reveal={reveal}

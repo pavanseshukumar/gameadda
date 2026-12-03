@@ -8,6 +8,7 @@ import { ReadyCard } from "@/components/game/ReadyCard";
 import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
+import { CluePicker } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { BulbIcon, EyeIcon, PauseIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
@@ -19,6 +20,7 @@ import {
   remainingMs,
   selectActiveTeam,
   selectCanHint,
+  selectHintOptions,
   selectHints,
   selectRankedGuesses,
 } from "@/lib/games/hot-and-cold/engine";
@@ -31,7 +33,7 @@ import { feedbackFromEvent } from "./feedback";
  * @param {{ state: any, dispatch: Function, pool: import("@/lib/games/hot-and-cold/pool").HotColdPool | null }} props
  */
 export function PlayScreen({ state, dispatch, pool }) {
-  const [dialog, setDialog] = useState(null); // "reveal" | "end" | null
+  const [dialog, setDialog] = useState(null); // "hint" | "reveal" | "end" | null
   // True while a confirm sheet has the clock stopped mid-turn: the guess box stays on
   // screen behind the sheet, and Cancel picks the turn straight back up.
   const [held, setHeld] = useState(false);
@@ -72,6 +74,13 @@ export function PlayScreen({ state, dispatch, pool }) {
     setDialog(null);
     setHeld(false);
     act(type);
+  };
+  // Picking a hint picks the turn back up and buys it in one go.
+  const pickHint = (kind) => {
+    setDialog(null);
+    setHeld(false);
+    if (held) startTurn();
+    act(ACTIONS.USE_HINT, { kind });
   };
 
   const timedOut = running && left <= 0;
@@ -157,9 +166,9 @@ export function PlayScreen({ state, dispatch, pool }) {
                 <button
                   type="button"
                   className="btn btn-secondary h-9 shrink-0 px-3 text-xs sm:text-sm"
-                  onClick={() => act(ACTIONS.USE_HINT)}
-                  disabled={!selectCanHint(state)}
-                  aria-label={`Reveal a hint, costs ${HINT_COST} points from the pot`}
+                  onClick={() => openDialog("hint")}
+                  disabled={!running || !selectCanHint(state)}
+                  aria-label={`Pick a hint: decade, starring, director or music. Costs ${HINT_COST} points from the pot`}
                 >
                   <BulbIcon size={15} /> Hint <span className="text-miss">−{HINT_COST}</span>
                 </button>
@@ -236,6 +245,16 @@ export function PlayScreen({ state, dispatch, pool }) {
         </section>
       </div>
 
+      <CluePicker
+        open={dialog === "hint"}
+        onClose={cancelDialog}
+        onPick={pickHint}
+        options={selectHintOptions(state)}
+        shown={state.hintKinds}
+        cost={`−${HINT_COST}`}
+        team={team}
+        note={`Each hint takes ${HINT_COST} off the pot. The clock is paused while you choose.`}
+      />
       <ConfirmDialog
         open={dialog === "reveal"}
         title="Reveal the movie?"

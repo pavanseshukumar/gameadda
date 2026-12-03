@@ -9,10 +9,12 @@ import { TileRack } from "@/components/game/TileRack";
 import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
+import { CluePicker, ShownClues } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { BackspaceIcon, BulbIcon, EyeIcon, PauseIcon, ShuffleIcon } from "@/components/ui/icons";
 import { ReadyCard, SoloScore, WordShape } from "@/components/game/ReadyCard";
 import { useClock } from "@/lib/games/core/useClock";
+import { availableClues } from "@/lib/games/core/movieClues";
 import {
   ACTIONS,
   HINT_COST,
@@ -31,7 +33,7 @@ import {
 import { feedbackFromEvent } from "./feedback";
 
 export function PlayScreen({ state, dispatch }) {
-  const [dialog, setDialog] = useState(null); // "reveal" | "end" | null
+  const [dialog, setDialog] = useState(null); // "clue" | "reveal" | "end" | null
   // True while a confirm sheet has the clock stopped mid-turn: the board stays on
   // screen behind the sheet, and Cancel picks the turn straight back up.
   const [held, setHeld] = useState(false);
@@ -50,6 +52,7 @@ export function PlayScreen({ state, dispatch }) {
   const usedIds = new Set(state.slots.filter(Boolean));
   const full = !state.slots.includes(null);
   const hintsLeft = state.hintsUsed < MAX_HINTS;
+  const cluesLeft = availableClues(movie).some((kind) => !state.clues.includes(kind));
   const event = state.lastEvent;
   const wrongShake = event?.type === "wrong" || event?.type === "timeout";
 
@@ -77,6 +80,13 @@ export function PlayScreen({ state, dispatch }) {
     setDialog(null);
     setHeld(false);
     act(type);
+  };
+  // Picking a clue picks the turn back up and buys it in one go.
+  const pickClue = (clue) => {
+    setDialog(null);
+    setHeld(false);
+    if (held) startTurn();
+    act(ACTIONS.USE_CLUE, { clue });
   };
 
   // Time's up: the engine double-checks the clock, so an early tick is ignored.
@@ -179,9 +189,9 @@ export function PlayScreen({ state, dispatch }) {
                   <button
                     type="button"
                     className="btn btn-secondary h-9 px-3 text-xs sm:text-sm"
-                    onClick={() => act(ACTIONS.USE_CLUE)}
-                    disabled={state.clueShown || !hintsLeft}
-                    aria-label={`Show clue, costs ${HINT_COST} points`}
+                    onClick={() => openDialog("clue")}
+                    disabled={!running || !cluesLeft || !hintsLeft}
+                    aria-label={`Pick a clue: year, starring, director or music. Costs ${HINT_COST} points`}
                   >
                     <BulbIcon size={15} /> Clue <span className="text-miss">−{HINT_COST}</span>
                   </button>
@@ -203,14 +213,9 @@ export function PlayScreen({ state, dispatch }) {
                 locked={state.locked}
                 onRemove={(index) => act(ACTIONS.REMOVE_SLOT, { index })}
               />
-              <p className="mt-2 min-h-5 text-center text-sm text-muted sm:mt-3" aria-live="polite">
-                {state.clueShown ? (
-                  <>
-                    <BulbIcon size={14} className="mr-1 inline align-[-2px] text-accent-3" />
-                    {[movie.year, movie.lead].filter(Boolean).join(" · ")}
-                  </>
-                ) : null}
-              </p>
+              <div className="mt-2 min-h-5 sm:mt-3" aria-live="polite">
+                <ShownClues movie={movie} shown={state.clues} className="justify-center" />
+              </div>
             </section>
 
             <section aria-label="Letter tiles" className="dock">
@@ -251,6 +256,16 @@ export function PlayScreen({ state, dispatch }) {
         </ReadyCard>
       )}
 
+      <CluePicker
+        open={dialog === "clue"}
+        onClose={cancelDialog}
+        onPick={pickClue}
+        movie={movie}
+        shown={state.clues}
+        cost={`−${HINT_COST}`}
+        team={team}
+        note={`Each clue costs ${HINT_COST} points. The clock is paused while you choose.`}
+      />
       <ConfirmDialog
         open={dialog === "reveal"}
         title="Reveal the movie?"

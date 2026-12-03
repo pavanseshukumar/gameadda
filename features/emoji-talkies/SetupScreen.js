@@ -16,7 +16,7 @@ const RULES = [
   { title: "Read the row", body: "A Telugu movie is spelled out in emojis: what the title means, or the scene everyone remembers. ☂️👑 is Chatrapathi." },
   {
     title: "Be quick",
-    body: `Type as many guesses as you like. Naming it is worth ${START_POINTS} at the start, sliding to ${END_POINTS} as the clock runs. The clue (year and star) costs ${CLUE_COST}.`,
+    body: `Type as many guesses as you like. Naming it is worth ${START_POINTS} at the start, sliding to ${END_POINTS} as the clock runs. Stuck? Pick a clue (year, starring, director or music) for ${CLUE_COST} each.`,
   },
   { title: "Steal it", body: "Playing in teams? Out of time, and the next team gets one steal: half the time, and its points start at half and drop as it goes." },
 ];

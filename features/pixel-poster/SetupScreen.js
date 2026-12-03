@@ -14,7 +14,7 @@ const RULES = [
   { title: "Squint", body: "A Telugu movie poster (2000 onwards) is cut into shuffled, blurred tiles. Halfway through your turn it clears up a lot." },
   {
     title: "Guess early",
-    body: `Type as many guesses as you like. Naming it is worth ${STAGE_POINTS[0]} at first, dropping to ${STAGE_POINTS.at(-1)} when it’s clearest. A clue costs ${CLUE_COST}.`,
+    body: `Type as many guesses as you like. Naming it is worth ${STAGE_POINTS[0]} at first, dropping to ${STAGE_POINTS.at(-1)} when it’s clearest. Stuck? Pick a clue (year, starring, director or music) for ${CLUE_COST} each.`,
   },
   { title: "Steal it", body: "Playing in teams? Out of time, and the next team gets one steal on the clearest poster: half the time, and its points start at half and drop as it goes." },
 ];

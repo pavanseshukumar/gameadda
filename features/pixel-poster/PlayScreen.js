@@ -8,9 +8,11 @@ import { ReadyCard, SoloScore } from "@/components/game/ReadyCard";
 import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
+import { CluePicker, ShownClues } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
+import { availableClues } from "@/lib/games/core/movieClues";
 import {
   ACTIONS,
   CLUE_COST,
@@ -33,7 +35,7 @@ import { feedbackFromEvent } from "./feedback";
  * @param {{ state: any, dispatch: Function, onSkip: () => Promise<void>, skipping: boolean }} props
  */
 export function PlayScreen({ state, dispatch, onSkip, skipping }) {
-  const [dialog, setDialog] = useState(null); // "reveal" | "end" | null
+  const [dialog, setDialog] = useState(null); // "clue" | "reveal" | "end" | null
   // True while a confirm sheet has the clock stopped mid-turn: the poster stays on
   // screen behind the sheet, and Cancel picks the turn straight back up.
   const [held, setHeld] = useState(false);
@@ -78,6 +80,14 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
     setHeld(false);
     act(type);
   };
+  // Picking a clue picks the turn back up and buys it in one go.
+  const pickClue = (clue) => {
+    setDialog(null);
+    setHeld(false);
+    if (held) startTurn();
+    act(ACTIONS.USE_CLUE, { clue });
+  };
+  const cluesLeft = availableClues(movie).some((kind) => !state.clues.includes(kind));
 
   // Time's up: the engine double-checks the clock, so an early tick is ignored.
   const timedOut = running && left <= 0;
@@ -184,9 +194,9 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
                   <button
                     type="button"
                     className="btn btn-secondary h-9 px-3 text-xs sm:text-sm"
-                    onClick={() => act(ACTIONS.USE_CLUE)}
-                    disabled={!running || state.clueShown}
-                    aria-label={`Show clue, costs ${CLUE_COST} points`}
+                    onClick={() => openDialog("clue")}
+                    disabled={!running || !cluesLeft}
+                    aria-label={`Pick a clue: year, starring, director or music. Costs ${CLUE_COST} points`}
                   >
                     <BulbIcon size={15} /> Clue <span className="text-miss">−{CLUE_COST}</span>
                   </button>
@@ -204,16 +214,13 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
 
               <StageMeter stage={stage} nextInMs={nextIn} color={team.color} />
 
-              <p className="mt-2 min-h-5 text-sm text-muted" aria-live="polite">
-                {state.clueShown ? (
-                  <>
-                    <BulbIcon size={14} className="mr-1 inline align-[-2px] text-accent-3" />
-                    {[movie.year, movie.lead].filter(Boolean).join(" · ") || "No clue for this one, sorry!"}
-                  </>
+              <div className="mt-2 min-h-5 text-sm text-muted" aria-live="polite">
+                {state.clues.length ? (
+                  <ShownClues movie={movie} shown={state.clues} />
                 ) : (
                   `${wordCount === 1 ? "One word" : `${wordCount} words`} in the title`
                 )}
-              </p>
+              </div>
 
               <form onSubmit={submitGuess} className={`mt-3 flex gap-2 ${wrongShake ? "anim-shake" : ""}`} key={wrongShake ? `miss-${event.seq}` : "form"}>
                 <label htmlFor="poster-guess" className="sr-only">
@@ -299,6 +306,16 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
         confirmLabel="Give up & reveal"
         onCancel={cancelDialog}
         onConfirm={() => confirmDialog(ACTIONS.GIVE_UP)}
+      />
+      <CluePicker
+        open={dialog === "clue"}
+        onClose={cancelDialog}
+        onPick={pickClue}
+        movie={movie}
+        shown={state.clues}
+        cost={`−${CLUE_COST}`}
+        team={team}
+        note={`Each clue costs ${CLUE_COST} points. The clock is paused while you choose.`}
       />
       <ConfirmDialog
         open={dialog === "end"}
