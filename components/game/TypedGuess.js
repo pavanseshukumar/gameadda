@@ -56,15 +56,18 @@ export function useTypedGuess({ enabled, onSubmit, resetKey = "", blocked = fals
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  return { value, type, space, backspace, submit };
+  const clear = () => setValue("");
+
+  return { value, type, space, backspace, submit, clear };
 }
 
 /**
  * The answer box and the on-screen keyboard, docked together at the bottom of the
  * screen so what's typed stays in view above the keys. The keyboard's Guess key submits.
- * `shakeKey` changes on a wrong guess to shake the box.
+ * `shakeKey` changes on a wrong guess to shake the box. `above` renders between the
+ * box and the keys (e.g. tap-to-guess suggestions).
  */
-export function GuessKeyboard({ guess, disabled = false, placeholder = "Type your answer", shakeKey = null }) {
+export function GuessKeyboard({ guess, disabled = false, placeholder = "Type your answer", shakeKey = null, above = null }) {
   const empty = !guess.value;
   return (
     <section aria-label="Keyboard" className="dock">
@@ -82,6 +85,7 @@ export function GuessKeyboard({ guess, disabled = false, placeholder = "Type you
           {disabled ? null : <span aria-hidden="true" className="typed-caret" />}
         </div>
       </div>
+      {above}
       <Keyboard letterStates={{}} reusable disabled={disabled} onKey={guess.type} onBackspace={guess.backspace} onSpace={guess.space} onEnter={guess.submit} enterLabel="Guess" enterDisabled={!guess.value.trim()} />
       <p className="mt-3 hidden text-center text-xs text-subtle lg:block">Type on your keyboard too · Enter to guess</p>
     </section>
