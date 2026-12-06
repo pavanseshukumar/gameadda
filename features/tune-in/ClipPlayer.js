@@ -79,7 +79,9 @@ export function ClipPlayer({ src, running, canStart, onStart, startRef, heardSec
   const heard = Math.min(1, heardSeconds / CLIP_SECONDS);
 
   return (
-    <div className="flex flex-col items-center gap-5">
+    // Phones and tablets: a compact row (button + progress), so the timer and the
+    // on-screen keyboard fit on one screen. Desktop: the big button and equaliser.
+    <div className="flex items-center gap-4 lg:flex-col lg:gap-5">
       <audio
         ref={audioRef}
         src={src}
@@ -101,17 +103,17 @@ export function ClipPlayer({ src, running, canStart, onStart, startRef, heardSec
         disabled={!enabled}
         aria-label={playing ? "Pause the song" : running ? "Play the song" : "Play the song and start the clock"}
         aria-pressed={playing}
-        className="press relative grid size-28 place-items-center rounded-full border-2 border-edge disabled:opacity-50 sm:size-36"
+        className="press relative grid size-16 shrink-0 place-items-center rounded-full border-2 border-edge disabled:opacity-50 sm:size-20 lg:size-36"
         style={{ background: color, color: teamInk(color) }}
       >
         {playing ? (
           <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full opacity-20" style={{ background: color }} />
         ) : null}
-        {playing ? <PauseIcon size={44} strokeWidth={3} /> : <PlayIcon size={44} className="translate-x-0.5" />}
+        {playing ? <PauseIcon className="size-7 lg:size-11" strokeWidth={3} /> : <PlayIcon className="size-7 translate-x-0.5 lg:size-11" />}
       </button>
 
       {/* Equaliser: dances while the clip plays. */}
-      <div aria-hidden="true" className="flex h-10 w-full max-w-xs items-end justify-center gap-1">
+      <div aria-hidden="true" className="hidden h-10 w-full max-w-xs items-end justify-center gap-1 lg:flex">
         {Array.from({ length: BARS }, (_, i) => (
           <span
             key={i}
@@ -126,7 +128,7 @@ export function ClipPlayer({ src, running, canStart, onStart, startRef, heardSec
         ))}
       </div>
 
-      <div className="w-full max-w-md">
+      <div className="min-w-0 flex-1 lg:w-full lg:max-w-md lg:flex-none">
         <div className="relative h-2.5 rounded-full bg-[var(--line-strong)]" role="presentation">
           <div className="absolute inset-y-0 left-0 rounded-full opacity-40" style={{ width: `${heard * 100}%`, background: color }} />
           <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-200" style={{ width: `${progress * 100}%`, background: color }} />
