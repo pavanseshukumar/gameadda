@@ -35,6 +35,8 @@ import { feedbackFromEvent } from "./feedback";
 export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
   const [dialog, setDialog] = useState(null); // "clue" | "reveal" | "end" | null
   const [held, setHeld] = useState(false);
+  // With the four names showing, they replace the keyboard unless the team asks to type.
+  const [typing, setTyping] = useState(false);
   const team = selectActiveTeam(state);
   const puzzle = state.puzzle;
   const running = state.turn.status === TURN.RUNNING;
@@ -131,6 +133,10 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
             <PauseIcon size={18} />
             <span className="hidden md:inline">Pause</span>
           </button>
+          <button type="button" className="btn btn-ghost h-10 px-2 text-sm sm:px-3" onClick={() => openDialog("reveal")} disabled={!running} aria-label="Give up this round">
+            <EyeIcon size={18} />
+            <span className="hidden md:inline">Give up</span>
+          </button>
           <EndGameButton onClick={() => openDialog("end")} />
         </>
       }
@@ -141,23 +147,30 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
 
       {showBoard ? (
         <>
-          <div className={solo ? "" : "mt-3 sm:mt-6"}>
+          {/* Phones: the scoreboard already rings the team that's playing, so the big
+              "Now playing" row only shows from tablet size up. */}
+          <div className={solo ? "" : "mt-3 hidden sm:mt-6 sm:block"}>
             {solo ? <SoloScore score={team.score} /> : <TurnIndicator team={team} hint={state.steal ? "Steal! Half time, half points" : "Guess as often as you like"} />}
           </div>
+          {!solo && state.steal ? (
+            <p className="mt-2 rounded-full bg-accent-3/10 px-3 py-1 text-center text-xs font-semibold text-accent-3 sm:hidden">
+              {team.name} steal · half time, half points
+            </p>
+          ) : null}
 
-          <section aria-label="Missing Link puzzle" className="card mt-3 rounded-[1.5rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-8">
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <div className="flex min-w-0 items-center gap-3">
+          <section aria-label="Missing Link puzzle" className="card mt-2.5 rounded-[1.4rem] p-3 sm:mt-5 sm:rounded-[2rem] sm:p-8">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                 <div className="min-w-0">
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth right now</p>
-                  <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">{currentPoints(state)}</p>
+                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth</p>
+                  <p className="font-display text-3xl font-extrabold leading-none tabular-nums text-accent-3 sm:text-4xl">{currentPoints(state)}</p>
                 </div>
               </div>
-              <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
-                  className="btn btn-secondary h-9 px-3 text-xs sm:text-sm"
+                  className="btn btn-secondary h-9 px-2.5 text-xs sm:px-3 sm:text-sm"
                   onClick={() => openDialog("clue")}
                   disabled={!running || !canClue}
                   aria-label={`Pick a clue: link type, a fourth movie or initials. Costs ${clueCost} points`}
@@ -166,44 +179,56 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary h-9 px-3 text-xs sm:text-sm"
+                  className="btn btn-secondary h-9 px-2.5 text-xs sm:px-3 sm:text-sm"
                   onClick={() => act(ACTIONS.SHOW_CHOICES)}
                   disabled={!running || state.choicesShown}
                   aria-label={`Show four names to pick from. Costs ${choicesCost} points`}
                 >
-                  <UsersIcon size={15} /> 4 names <span className="text-miss">−{choicesCost}</span>
+                  <UsersIcon size={15} /> 4 <span className="text-miss">−{choicesCost}</span>
                 </button>
               </div>
             </div>
 
-            <div className="link-board mt-3 rounded-[1.25rem] p-3 sm:mt-5 sm:rounded-[1.6rem] sm:p-5">
-              <FilmTrio films={puzzle.films} />
-              <p className="mt-3 text-center text-sm font-semibold text-muted">
+            <div className="link-board mt-2.5 rounded-[1.1rem] p-2 sm:mt-5 sm:rounded-[1.6rem] sm:p-5">
+              <p className="mb-1.5 text-center text-xs font-semibold text-[#3b2a15] sm:mb-3 sm:text-sm">
                 <span aria-hidden="true">🔗 </span>Who links all three?
               </p>
+              <FilmTrio films={puzzle.films} size="md" />
             </div>
 
-            <div className="mt-2 min-h-5 px-0.5 text-sm text-muted" aria-live="polite">
-              {shownClues.length ? (
-                <ul className="flex flex-wrap gap-1.5" aria-label="Clues">
-                  {shownClues.map((c) => (
-                    <li key={c.kind} className="chip px-2.5 py-1 text-xs sm:text-sm">
-                      <span className="text-subtle">{c.label}</span> <span className="font-semibold">{c.value}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                "An actor, the director or the music director. Surnames work too."
-              )}
-            </div>
+            {shownClues.length ? (
+              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Clues" aria-live="polite">
+                {shownClues.map((c) => (
+                  <li key={c.kind} className="chip px-2.5 py-1 text-xs sm:text-sm">
+                    <span className="text-subtle">{c.label}</span> <span className="font-semibold">{c.value}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 px-0.5 text-xs text-muted sm:text-sm">An actor, the director or the music director. Surnames work too.</p>
+            )}
 
-            {state.choicesShown ? (
-              <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Pick one">
+            {state.guesses.length ? (
+              <ul aria-label="Wrong guesses" className="mt-2 flex flex-wrap gap-1.5">
+                {state.guesses.map((g, i) => (
+                  <li key={`${i}-${g.text}`} className="chip px-2 py-0.5 text-xs text-muted line-through decoration-miss/70" style={{ borderColor: selectTeam(state, g.teamId)?.color }}>
+                    {g.text}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+
+          {state.choicesShown && !typing ? (
+            // Four names showing: they take the keyboard's place, so nothing hides behind it.
+            <section aria-label="Pick one" className="dock">
+              <p className="mx-auto mb-2 max-w-2xl text-center text-xs font-semibold uppercase tracking-[0.14em] text-subtle">One of these is the link</p>
+              <ul className="mx-auto grid max-w-2xl grid-cols-2 gap-2">
                 {puzzle.choices.map((name) => (
                   <li key={name}>
                     <button
                       type="button"
-                      className="btn btn-secondary min-h-12 w-full px-3 py-2 text-sm font-semibold leading-tight"
+                      className="btn btn-secondary min-h-14 w-full px-3 py-2 text-[0.95rem] font-semibold leading-tight"
                       disabled={!running || wrongPicks.has(name)}
                       onClick={() => act(ACTIONS.GUESS, { text: name, now: Date.now() })}
                     >
@@ -212,56 +237,50 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
                   </li>
                 ))}
               </ul>
-            ) : null}
-
-            {state.guesses.length ? (
-              <ul aria-label="Wrong guesses" className="mt-3 flex flex-wrap gap-1.5">
-                {state.guesses.map((g, i) => (
-                  <li key={`${i}-${g.text}`} className="chip px-2.5 py-1 text-xs text-muted line-through decoration-miss/70" style={{ borderColor: selectTeam(state, g.teamId)?.color }}>
-                    {g.text}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            <div className="mt-3 flex justify-end">
               <button
                 type="button"
-                className="flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-miss"
-                onClick={() => openDialog("reveal")}
-                disabled={!running}
+                className="mx-auto mt-2 flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle hover:bg-surface-strong hover:text-foreground"
+                onClick={() => setTyping(true)}
               >
-                <EyeIcon size={14} /> Give up &amp; reveal
+                <KeyboardIcon /> Type a name instead
               </button>
-            </div>
-          </section>
-
-          <GuessKeyboard
-            guess={guess}
-            disabled={!running}
-            placeholder="Type the name"
-            shakeKey={event?.type === "wrong" ? `miss-${event.seq}` : null}
-            above={
-              suggestions.length ? (
-                <ul aria-label="Suggestions" className="mx-auto mb-2.5 flex max-h-9 w-full max-w-2xl flex-wrap gap-1.5 overflow-hidden">
-                  {suggestions.map((person) => (
-                    <li key={person.id} className="shrink-0">
-                      <button
-                        type="button"
-                        className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-semibold"
-                        onClick={() => {
-                          guess.clear();
-                          act(ACTIONS.GUESS, { text: person.name, now: Date.now() });
-                        }}
-                      >
-                        {person.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null
-            }
-          />
+            </section>
+          ) : (
+            <GuessKeyboard
+              guess={guess}
+              disabled={!running}
+              placeholder="Type the name"
+              shakeKey={event?.type === "wrong" ? `miss-${event.seq}` : null}
+              above={
+                state.choicesShown ? (
+                  <button
+                    type="button"
+                    className="mx-auto mb-2 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle hover:bg-surface-strong hover:text-foreground"
+                    onClick={() => setTyping(false)}
+                  >
+                    <UsersIcon size={14} /> Back to the four names
+                  </button>
+                ) : suggestions.length ? (
+                  <ul aria-label="Suggestions" className="mx-auto mb-2.5 flex max-h-9 w-full max-w-2xl flex-wrap gap-1.5 overflow-hidden">
+                    {suggestions.map((person) => (
+                      <li key={person.id} className="shrink-0">
+                        <button
+                          type="button"
+                          className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-semibold"
+                          onClick={() => {
+                            guess.clear();
+                            act(ACTIONS.GUESS, { text: person.name, now: Date.now() });
+                          }}
+                        >
+                          {person.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null
+              }
+            />
+          )}
         </>
       ) : (
         <ReadyCard
@@ -321,5 +340,14 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
         onConfirm={() => confirmDialog(ACTIONS.END_GAME)}
       />
     </GameShell>
+  );
+}
+
+function KeyboardIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
+    </svg>
   );
 }
