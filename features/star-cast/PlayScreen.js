@@ -107,7 +107,7 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.secret.id}`,
     onSubmit: (title) => act(ACTIONS.GUESS, { title, movie: findPoolMovie(pool, title), now: Date.now() }),
   });
-  const suggestions = running ? suggestTitles(pool, guess.value) : [];
+  const suggestions = running && mode.suggestions ? suggestTitles(pool, guess.value) : [];
 
   // Pause when the tab is hidden or the screen unmounts mid-turn.
   const pauseIfRunning = useEffectEvent(() => {
