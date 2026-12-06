@@ -1,34 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useGameStore } from "@/lib/games/core/useGameStore";
 import { missingLinkStore } from "@/lib/games/missing-link/store";
 import { ACTIONS, PHASES } from "@/lib/games/missing-link/engine";
 import { drawLinkPuzzle } from "@/lib/games/missing-link/pool";
-import { loadHotColdPool } from "@/lib/games/hot-and-cold/pool";
 import { FinalResults } from "@/components/game/FinalResults";
+import { useHotColdPool } from "@/lib/games/hot-and-cold/useHotColdPool";
 import { SetupScreen } from "./SetupScreen";
 import { PlayScreen } from "./PlayScreen";
 import { RoundCompleteScreen } from "./RoundCompleteScreen";
 
 const NO_MOVIES = "Couldn’t load the movie list from Wikidata. Check the connection and try again.";
 
-function useMoviePool() {
-  const [pool, setPool] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    loadHotColdPool().then((result) => alive && setPool(result));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return pool;
-}
 
 /** Top-level client component: restores the saved session and routes by phase. */
 export function MissingLinkGame() {
   const [state, dispatch] = useGameStore(missingLinkStore);
-  const pool = useMoviePool();
+  const pool = useHotColdPool();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
