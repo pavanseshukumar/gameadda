@@ -552,6 +552,11 @@ body {
   max-width: 6.6rem;
   font-size: clamp(0.8rem, 3.2vw, 1rem);
 }
+/* The digit row sits a little shorter, so adding it doesn't push the game off small screens. */
+.key-num {
+  height: clamp(2.3rem, min(9.5vw, 5.4dvh), 3.3rem);
+  font-size: clamp(0.85rem, 3.4vw, 1.05rem);
+}
 .key[data-state="idle"]:disabled {
   opacity: 0.45;
 }
