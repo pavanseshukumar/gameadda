@@ -1,30 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useGameStore } from "@/lib/games/core/useGameStore";
 import { STORES } from "@/lib/games/star-cast/store";
 import { ACTIONS, PHASES } from "@/lib/games/star-cast/engine";
 import { drawStarSecret } from "@/lib/games/star-cast/pool";
-import { loadHotColdPool } from "@/lib/games/hot-and-cold/pool";
 import { FinalResults } from "@/components/game/FinalResults";
+import { useHotColdPool } from "@/lib/games/hot-and-cold/useHotColdPool";
 import { SetupScreen } from "./SetupScreen";
 import { PlayScreen } from "./PlayScreen";
 import { RoundCompleteScreen } from "./RoundCompleteScreen";
 
 const NO_MOVIES = "Couldn’t load the movie list from Wikidata. Check the connection and try again.";
 
-/** The movie pool once loaded (`null` while loading). Starts the request on mount. */
-function useMoviePool() {
-  const [pool, setPool] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    loadHotColdPool().then((result) => alive && setPool(result));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return pool;
-}
 
 /**
  * Star Trio (`mode="trio"`) and Director's Cut (`mode="duo"`): restores the saved
@@ -33,7 +21,7 @@ function useMoviePool() {
  */
 export function StarCastGame({ mode }) {
   const [state, dispatch] = useGameStore(STORES[mode]);
-  const pool = useMoviePool();
+  const pool = useHotColdPool();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 

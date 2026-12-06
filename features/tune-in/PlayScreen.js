@@ -8,9 +8,9 @@ import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
+import { GuessKeyboard, useTypedGuess } from "@/components/game/TypedGuess";
 import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
-import { canAutoFocusText } from "@/lib/games/core/autoFocus";
 import {
   ACTIONS,
   CLUE_COST,
@@ -33,8 +33,6 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
   const [dialog, setDialog] = useState(null); // "giveUp" | "end" | null
   // True while a confirm sheet has the clock stopped mid-turn: Cancel picks the turn straight back up.
   const [held, setHeld] = useState(false);
-  const [guess, setGuess] = useState("");
-  const inputRef = useRef(null);
   // The clip player's "start": the clock starts when the song does, never before.
   const startRef = useRef(null);
   const team = selectActiveTeam(state);
@@ -79,12 +77,13 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
     if (timedOut) dispatch({ type: ACTIONS.TIME_UP, now: Date.now() });
   }, [timedOut, dispatch]);
 
-  // Keep the cursor in the guess box when a turn starts, and after a wrong guess.
-  const eventSeq = event?.seq;
-  useEffect(() => {
-    // Phones: no auto-focus, so the keyboard only opens when the player taps the box.
-    if (running && canAutoFocusText()) inputRef.current?.focus();
-  }, [running, eventSeq]);
+  // Typed on the on-screen keyboard (or a laptop's keys), so the phone's own keyboard never opens.
+  const guess = useTypedGuess({
+    enabled: running,
+    blocked: !!dialog,
+    resetKey: `${state.round}-${state.activeTeamIndex}-${state.steal ? "steal" : "first"}`,
+    onSubmit: (title) => act(ACTIONS.GUESS, { title, now: Date.now() }),
+  });
 
   // Pause when the tab is hidden or the screen unmounts mid-turn.
   const pauseIfRunning = useEffectEvent(() => {
@@ -110,13 +109,6 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
-
-  const submitGuess = (e) => {
-    e.preventDefault();
-    if (!running || !guess.trim()) return;
-    act(ACTIONS.GUESS, { title: guess, now: Date.now() });
-    setGuess("");
-  };
 
   const clue = [song.year, song.composer && `Music: ${song.composer}`].filter(Boolean).join(" · ");
 
@@ -187,7 +179,7 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
               ) : null}
             </div>
 
-            <div className="mt-6 lg:mt-0">
+            <div className="mt-4 lg:mt-0">
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <div className="flex min-w-0 items-center gap-3">
                   <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
@@ -232,29 +224,7 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
                 )}
               </p>
 
-              <form onSubmit={submitGuess} className={`mt-3 flex gap-2 ${wrongShake ? "anim-shake" : ""}`} key={wrongShake ? `miss-${event.seq}` : "form"}>
-                <label htmlFor="tune-guess" className="sr-only">
-                  Movie name
-                </label>
-                <input
-                  ref={inputRef}
-                  id="tune-guess"
-                  name="tune-guess"
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  spellCheck={false}
-                  enterKeyHint="send"
-                  value={guess}
-                  onChange={(e) => setGuess(e.target.value)}
-                  disabled={!running}
-                  placeholder="Name the movie"
-                  className="h-12 min-w-0 flex-1 field px-4 text-base font-medium sm:h-14 sm:text-lg"
-                />
-                <button type="submit" className="btn btn-primary h-12 shrink-0 px-5 text-base sm:h-14 sm:px-7" disabled={!running || !guess.trim()}>
-                  Guess
-                </button>
-              </form>
-              <p className="mt-1.5 px-1 text-xs text-subtle">Spelling is forgiving: Bahubali, Baahubali, both count.</p>
+              <p className="mt-1 px-0.5 text-xs text-subtle">Type below. Spelling is forgiving: Bahubali, Baahubali, both count.</p>
 
               {state.guesses.length ? (
                 <ul aria-label="Wrong guesses" className="mt-3 flex flex-wrap gap-1.5">
@@ -274,6 +244,8 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
         </div>
 
       </section>
+
+      <GuessKeyboard guess={guess} disabled={!running} placeholder={running ? "Name the movie" : "Press play to start guessing"} shakeKey={wrongShake ? `miss-${event.seq}` : null} />
       </>
 
       <ConfirmDialog
