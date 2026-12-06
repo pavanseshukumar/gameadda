@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
+import { canAutoFocusText } from "@/lib/games/core/autoFocus";
 import {
   ACTIONS,
   CLUE_COST,
@@ -81,7 +82,8 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
   // Keep the cursor in the guess box when a turn starts, and after a wrong guess.
   const eventSeq = event?.seq;
   useEffect(() => {
-    if (running) inputRef.current?.focus();
+    // Phones: no auto-focus, so the keyboard only opens when the player taps the box.
+    if (running && canAutoFocusText()) inputRef.current?.focus();
   }, [running, eventSeq]);
 
   // Pause when the tab is hidden or the screen unmounts mid-turn.

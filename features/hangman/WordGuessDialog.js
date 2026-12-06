@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { dialogStartRef, useDesktopAutoFocus } from "@/lib/games/core/autoFocus";
 import { Dialog } from "@/components/ui/Dialog";
 import { BulbIcon } from "@/components/ui/icons";
 import { teamInk } from "@/lib/games/core/teams";
@@ -20,6 +21,8 @@ export function WordGuessDialog({ open, team, hint, onSubmit, onClose }) {
 
 function WordGuessForm({ team, hint, onSubmit, onClose }) {
   const [guess, setGuess] = useState("");
+  const inputRef = useRef(null);
+  useDesktopAutoFocus(inputRef);
   const canSubmit = /[a-z]/i.test(guess);
 
   return (
@@ -37,7 +40,7 @@ function WordGuessForm({ team, hint, onSubmit, onClose }) {
           <BulbIcon size={22} />
         </span>
         <div>
-          <h2 id="word-guess-title" className="font-display text-2xl font-bold tracking-tight">
+          <h2 ref={dialogStartRef} tabIndex={-1} id="word-guess-title" className="font-display text-2xl font-bold tracking-tight outline-none">
             Solve it
           </h2>
           {team ? <p className="text-sm text-muted">{team.name} is guessing</p> : null}
@@ -50,7 +53,7 @@ function WordGuessForm({ team, hint, onSubmit, onClose }) {
       <input
         id="word-guess"
         name="word-guess"
-        autoFocus
+        ref={inputRef}
         autoComplete="off"
         autoCapitalize="words"
         spellCheck={false}

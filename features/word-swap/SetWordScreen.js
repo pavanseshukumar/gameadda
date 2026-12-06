@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDesktopAutoFocus } from "@/lib/games/core/autoFocus";
 import { GameShell } from "@/components/game/GameShell";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { ConfirmDialog } from "@/components/ui/Dialog";
@@ -13,6 +14,8 @@ import { ACTIONS, HINT_MAX, MAX_LENGTH, MIN_LENGTH, cleanWord, isValidWord, sele
 /** The setting team types a secret word for the next team, who look away. */
 export function SetWordScreen({ state, dispatch }) {
   const [word, setWord] = useState("");
+  const inputRef = useRef(null);
+  useDesktopAutoFocus(inputRef);
   const [hint, setHint] = useState("");
   const [show, setShow] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -65,7 +68,7 @@ export function SetWordScreen({ state, dispatch }) {
           <div className="mt-2 flex gap-2">
             <input
               id="secret-word"
-              autoFocus
+              ref={inputRef}
               value={word}
               onChange={(e) => setWord(e.target.value)}
               autoComplete="off"
