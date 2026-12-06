@@ -12,6 +12,7 @@ import { CluePicker } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { BulbIcon, EyeIcon, PauseIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
+import { canAutoFocusText } from "@/lib/games/core/autoFocus";
 import {
   ACTIONS,
   HINT_COST,
@@ -91,7 +92,8 @@ export function PlayScreen({ state, dispatch, pool }) {
   // Each turn (and each new reading) puts the cursor back in the guess box.
   const eventSeq = event?.seq;
   useEffect(() => {
-    if (running) inputRef.current?.focus();
+    // Phones: no auto-focus, so the keyboard only opens when the player taps the box.
+    if (running && canAutoFocusText()) inputRef.current?.focus();
   }, [running, eventSeq, team.id]);
 
   // Pause when the tab is hidden or the screen unmounts mid-turn.

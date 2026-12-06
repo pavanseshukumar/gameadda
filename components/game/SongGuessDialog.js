@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { dialogStartRef, useDesktopAutoFocus } from "@/lib/games/core/autoFocus";
 import { Dialog } from "@/components/ui/Dialog";
 import { MusicIcon } from "@/components/ui/icons";
 import { teamInk } from "@/lib/games/core/teams";
@@ -31,6 +32,8 @@ export function SongGuessDialog({
 
 function SongGuessForm({ team, onSubmit, onClose, hint }) {
   const [title, setTitle] = useState("");
+  const inputRef = useRef(null);
+  useDesktopAutoFocus(inputRef);
   const canSubmit = title.trim().length > 0;
 
   return (
@@ -48,7 +51,7 @@ function SongGuessForm({ team, onSubmit, onClose, hint }) {
           <MusicIcon size={22} />
         </span>
         <div>
-          <h2 id="song-guess-title" className="font-display text-2xl font-bold tracking-tight">
+          <h2 ref={dialogStartRef} tabIndex={-1} id="song-guess-title" className="font-display text-2xl font-bold tracking-tight outline-none">
             Name that song
           </h2>
           {team ? <p className="text-sm text-muted">{team.name} is guessing</p> : null}
@@ -61,7 +64,7 @@ function SongGuessForm({ team, onSubmit, onClose, hint }) {
       <input
         id="song-title"
         name="song-title"
-        autoFocus
+        ref={inputRef}
         autoComplete="off"
         autoCapitalize="words"
         spellCheck={false}
