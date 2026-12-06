@@ -1060,3 +1060,127 @@ html[data-page="billing"],
 html[data-page="billing"] body { background: #f7efe2; }
 html[data-page="clapper"],
 html[data-page="clapper"] body { background: #eceef1; }
+
+/* ── Missing Link · "Corkboard": a detective's pinboard, index cards and red string ── */
+.theme-corkboard {
+  color-scheme: light;
+  --background: #efe6d8;
+  --foreground: #2b1f14;
+  --panel: #fffbf3;
+  --well: #e6d6bd;
+  --shade: #6b4a2a;
+  --fg-muted: #4e3b2a;
+  --fg-subtle: #6a5440;
+
+  --accent: #9c2b23;
+  --accent-2: #b3261e;
+  --accent-2-ink: #fff;
+  --accent-3: #7a4a00;
+  --accent-3-ink: #fff;
+  --hit: #1f8a4f;
+  --hit-deep: #13703c;
+  --miss: #c8323f;
+  --miss-deep: #9a1f2b;
+
+  --select-bg: #9c2b23;
+  --select-fg: #fff;
+  --select-mark: #f3c74f;
+  --btn-primary-bg: #e2493b;
+  --btn-primary-fg: #fff;
+  --btn-primary-depth: #a52a20;
+  --key-bg: #fffdf8;
+  --key-fg: #2b1f14;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #2b1f14;
+  --blob-a: #e9cfa4;
+  --blob-b: #f2c0b8;
+  --stage-glow: 20%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-listings), Georgia, serif;
+}
+
+/* The pinboard and its three index cards, joined by a red string (Missing Link). */
+.link-board {
+  position: relative;
+  background: #c9a774;
+  background-image: radial-gradient(rgba(80, 50, 20, 0.18) 1px, transparent 1.4px);
+  background-size: 9px 9px;
+  box-shadow: inset 0 0 0 3px #8d6a3d;
+}
+.link-board ol { position: relative; }
+.link-board ol::before {
+  content: "";
+  position: absolute;
+  left: 1.95rem;
+  top: 1rem;
+  bottom: 1rem;
+  width: 2px;
+  background: #c62828;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+.link-ticket {
+  position: relative;
+  background: #fffdf6;
+  box-shadow: 0 2px 0 rgba(60, 40, 20, 0.25), 0 6px 14px -8px rgba(60, 40, 20, 0.5);
+}
+.link-board .link-ticket:nth-child(odd) { transform: rotate(-0.6deg); }
+.link-board .link-ticket:nth-child(even) { transform: rotate(0.6deg); }
+.link-ticket-num {
+  position: relative;
+  background: #c62828;
+  color: #fff;
+}
+
+/* ── Lost in Translation · "Subtitle": a dark screen with yellow subtitles ── */
+.theme-subtitle {
+  color-scheme: light;
+  --background: #eef0f4;
+  --foreground: #14161c;
+  --panel: #fbfbfd;
+  --well: #e0e3ea;
+  --shade: #343a48;
+  --fg-muted: #3a4150;
+  --fg-subtle: #525a6a;
+
+  --accent: #2c4fa8;
+  --accent-2: #a8320f;
+  --accent-2-ink: #fff;
+  --accent-3: #7f5600;
+  --accent-3-ink: #fff;
+  --hit: #1f8a4f;
+  --hit-deep: #13703c;
+  --miss: #c8323f;
+  --miss-deep: #9a1f2b;
+
+  --select-bg: #14161c;
+  --select-fg: #ffd84a;
+  --select-mark: #ffd84a;
+  --btn-primary-bg: #ffd84a;
+  --btn-primary-fg: #14161c;
+  --btn-primary-depth: #cfa911;
+  --key-bg: #ffffff;
+  --key-fg: #14161c;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #14161c;
+  --blob-a: #d6dcea;
+  --blob-b: #fbe9a6;
+  --stage-glow: 20%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-thermal), system-ui, sans-serif;
+}
+/* The translated title reads like a subtitle on a dark screen. */
+.theme-subtitle .clue-line:first-child {
+  background: #14161c;
+  color: #ffd84a;
+}
+.theme-subtitle .clue-line:first-child .clue-num {
+  background: #ffd84a;
+  color: #14161c;
+}
+
+html[data-page="corkboard"],
+html[data-page="corkboard"] body { background: #efe6d8; }
+html[data-page="subtitle"],
+html[data-page="subtitle"] body { background: #eef0f4; }

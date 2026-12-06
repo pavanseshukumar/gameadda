@@ -30,6 +30,7 @@ import { ArrowRightIcon, EyeIcon, FlagIcon, RefreshIcon } from "@/components/ui/
  *     answerLabel: string,    "The song was", "The dialogue"
  *     cardIcon: string,       emoji on the card
  *     sayIt: string,          prompt while the clues are up
+ *     leadClue?: boolean,     show the first clue big, in quotes (Lost in Translation's translated title)
  *     rules: { title: string, body: string }[],
  *   },
  * }} props
@@ -184,7 +185,9 @@ function Play({ state, dispatch, game, copy }) {
                 i < state.cluesShown ? (
                   <li key={i} className="clue-line anim-rise" data-fresh={i === state.cluesShown - 1 && i > 0}>
                     <span className="clue-num">{i + 1}</span>
-                    <span>{clue}</span>
+                    <span className={i === 0 && copy.leadClue ? "font-display text-xl font-bold leading-snug sm:text-2xl" : undefined}>
+                      {i === 0 && copy.leadClue ? `“${clue}”` : clue}
+                    </span>
                   </li>
                 ) : (
                   <li key={i} className="clue-line clue-locked">
