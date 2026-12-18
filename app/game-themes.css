@@ -1523,3 +1523,68 @@ html[data-page="hum"] body { background: #f3ecff; }
 @media (prefers-reduced-motion: reduce) {
   .hum-wave[data-on="true"] span { animation: none; height: 60%; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Quick Draw: saloon sand, leather ink, rust and red.                  */
+/* ------------------------------------------------------------------ */
+.theme-saloon {
+  color-scheme: light;
+  --background: #f6e7cf;
+  --foreground: #2b1a10;
+  --panel: #fdf6ea;
+  --well: #ecd8b6;
+  --shade: #3b2414;
+  --fg-muted: #4a3322;
+  --fg-subtle: #6e533f;
+
+  --accent: #b45309;
+  --accent-2: #b91c1c;
+  --accent-2-ink: #fff;
+  --accent-3: #92400e;
+  --accent-3-ink: #fff;
+  --hit: #15803d;
+  --hit-deep: #116530;
+  --miss: #b91c1c;
+  --miss-deep: #7f1d1d;
+
+  --select-bg: #2b1a10;
+  --select-fg: #fdf6ea;
+  --select-mark: #f59e0b;
+  --btn-primary-bg: #b45309;
+  --btn-primary-fg: #fff;
+  --btn-primary-depth: #7c3a06;
+  --key-bg: #fdf6ea;
+  --key-fg: #2b1a10;
+
+  --tile-revealed: #fdf6ea;
+  --tile-revealed-fg: #2b1a10;
+  --blob-a: #f1d2a2;
+  --blob-b: #f3c4b4;
+  --stage-glow: 20%;
+  --team-text-mix: 55%;
+  --font-display-face: var(--font-listings), Georgia, serif;
+}
+html[data-page="saloon"],
+html[data-page="saloon"] body { background: #f6e7cf; }
+
+/* The duel: two halves, one per player; the whole arena changes with the signal. */
+.draw-arena { background: var(--background); touch-action: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.draw-strip { background: var(--panel); box-shadow: 0 0 0 1px rgb(43 26 16 / 0.12), 0 8px 24px -12px rgb(43 26 16 / 0.5); }
+.draw-half {
+  background: color-mix(in oklab, var(--player) 14%, var(--panel));
+  color: var(--foreground);
+  touch-action: none;
+  transition: background-color 60ms linear;
+  -webkit-tap-highlight-color: transparent;
+}
+.draw-half:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
+.draw-big { font-size: clamp(2.4rem, 13vw, 5rem); }
+.draw-arena[data-signal="wait"] .draw-half { background: #2b1a10; color: #f6e7cf; }
+.draw-arena[data-signal="decoy"] .draw-half { background: #facc15; color: #2b1a10; }
+.draw-arena[data-signal="go"] .draw-half { background: #16a34a; color: #fff; }
+.draw-arena[data-signal="go"] .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
+.draw-half[data-outcome="won"] { background: color-mix(in oklab, var(--player) 88%, #000); color: #fff; }
+.draw-half[data-outcome="foul"] { background: #fecaca; color: #7f1d1d; }
+.draw-half[data-outcome="lost"] { background: var(--well); color: var(--fg-muted); }
+.draw-pip { box-shadow: inset 0 0 0 2px currentColor; opacity: 0.6; }
+.draw-pip[data-on="true"] { background: currentColor; opacity: 1; }

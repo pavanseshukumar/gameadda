@@ -37,6 +37,7 @@ function previewText(game, tile) {
   if (game.preview.style === "housie") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "fuse") return tile === "💣" ? tile : null;
   if (game.preview.style === "hum") return null;
+  if (game.preview.style === "draw") return tile === "g" ? "GO" : null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
   return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
@@ -121,6 +122,11 @@ function previewStyle(game, tile, i) {
       rotate: `${TILT[i % TILT.length] / 2}deg`,
       fontSize: "clamp(0.85rem,3.6vw,1.25rem)",
     };
+  }
+  if (game.preview.style === "draw") {
+    // The light: dark waits, one yellow fake-out, then green.
+    const bg = { w: "#2b1a10", y: "#facc15", g: "#16a34a" }[tile];
+    return { background: bg, color: "#fff", fontSize: "clamp(0.6rem,2.6vw,0.9rem)", fontWeight: 800 };
   }
   if (game.preview.style === "hum") {
     // Sound bars: each tile is a bar this many tenths tall, centred.
