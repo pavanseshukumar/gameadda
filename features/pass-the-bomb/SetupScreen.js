@@ -8,7 +8,7 @@ import { PACKS } from "@/lib/games/pass-the-bomb/challenges";
 
 const RULES = [
   { title: "One phone, one bomb", body: "Sit in a circle. The phone is the bomb. The screen shows a challenge, like “Something in a kitchen”." },
-  { title: "Answer and pass", body: "Say an answer out loud, tap Pass, hand it to your left. No repeats; the group shouts “Nope!” and you keep it." },
+  { title: "Answer and pass", body: "Say an answer out loud and hand the phone to your left. No repeats: the group shouts “Nope!” and nobody takes it until you get one right." },
   { title: "Don’t hold it at BOOM", body: "The fuse is secret and gets shorter each round. Whoever’s holding it loses a life. Last one standing wins." },
 ];
 
