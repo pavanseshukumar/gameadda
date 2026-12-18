@@ -19,13 +19,9 @@ import { Bomb } from "./Bomb";
 import { Lives } from "./Lives";
 import { useBombSound } from "./useBombSound";
 
-/** No tapping Pass again for this long, so nobody fakes a pass. */
-const PASS_COOLDOWN_MS = 900;
-
 /** @param {{ state: any, dispatch: Function }} props */
 export function PlayScreen({ state, dispatch }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [cooling, setCooling] = useState(false);
   // A false (or real) alarm: the bomb shakes, glows red, the screen flashes and the
   // phone buzzes for a moment at random times. It has nothing to do with how much
   // fuse is left, so nobody can read the bang off the screen.
@@ -47,18 +43,6 @@ export function PlayScreen({ state, dispatch }) {
     dispatch({ type: ACTIONS.RESUME, now: Date.now() });
   };
   const pause = () => dispatch({ type: ACTIONS.PAUSE, now: Date.now() });
-  const pass = () => {
-    if (cooling) return;
-    dispatch({ type: ACTIONS.PASS });
-    setCooling(true);
-  };
-
-  useEffect(() => {
-    if (!cooling) return;
-    const timer = setTimeout(() => setCooling(false), PASS_COOLDOWN_MS);
-    return () => clearTimeout(timer);
-  }, [cooling]);
-
   // The fuse: one timer for the bang, and a tick loop that speeds up as it burns.
   // The only honest cue is the ticking, and it's jittery enough that it can't be counted.
   const explodesAt = ticking ? state.fuse.explodesAt : null;
@@ -144,32 +128,22 @@ export function PlayScreen({ state, dispatch }) {
       }
     >
       {ticking ? (
-        // The live bomb: the challenge, the bomb, and one giant Pass button.
+        // The live bomb: the challenge and the bomb. No button: say an answer, hand it on.
         <section className={`bomb-stage relative flex flex-1 flex-col items-center text-center ${alarm ? "is-hot" : ""}`} aria-live="off">
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-subtle">{packLabel(state.challengeId)}</p>
           <h1 className="mt-2 max-w-xl font-display text-[clamp(1.8rem,8vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">{challenge}</h1>
-          <Bomb heat={alarm ? 1 : 0} lit className="mt-4 w-[min(52vw,15rem)] sm:mt-6" />
-          <p className="mt-2 text-sm font-semibold tabular-nums text-muted">
-            {state.passes} {state.passes === 1 ? "pass" : "passes"}
+          <Bomb heat={alarm ? 1 : 0} lit className="mt-6 w-[min(64vw,18rem)] sm:mt-8" />
+          <p className="mt-6 max-w-sm font-display text-xl font-bold leading-snug sm:mt-8">
+            Say an answer, hand it to your left.
           </p>
-          <button
-            type="button"
-            className="btn btn-primary bomb-pass mt-4 w-full max-w-md flex-col gap-0.5 py-5 sm:mt-6"
-            onClick={pass}
-            disabled={cooling}
-            aria-label="Answered: pass the bomb"
-          >
-            <span className="font-display text-3xl font-extrabold">Pass!</span>
-            <span className="text-sm font-semibold opacity-85">Say your answer, tap, hand it on</span>
-          </button>
-          <p className="mt-3 text-xs text-subtle">Repeated or no answer? The group says &ldquo;Nope!&rdquo; and you keep it.</p>
+          <p className="mt-2 max-w-sm text-sm text-muted">Repeated or no answer? The group shouts &ldquo;Nope!&rdquo; and nobody takes it until you get one right.</p>
         </section>
       ) : boom ? (
         <section className="flex flex-1 flex-col items-center text-center" aria-live="assertive">
           <Bomb exploded className="anim-pop w-[min(56vw,15rem)]" />
           <h1 className="mt-2 font-display text-[clamp(3rem,16vw,5.5rem)] font-extrabold leading-none tracking-tight text-accent-2">BOOM!</h1>
           <p className="mt-2 text-muted">
-            After {state.passes} {state.passes === 1 ? "pass" : "passes"}. Who was holding it?
+            Who was holding it?
           </p>
           <ul className="mt-5 grid w-full max-w-md grid-cols-2 gap-2.5">
             {alivePlayers(state).map((p) => (
@@ -211,7 +185,7 @@ export function PlayScreen({ state, dispatch }) {
                 <span style={{ color: starter?.color }}>{starter?.name}</span> starts
               </h1>
               <p className="mt-2 max-w-md text-muted">
-                Hold the phone. The challenge shows when the fuse is lit. Answer, tap Pass, hand it to your left.
+                Hold the phone. The challenge shows when the fuse is lit. Say an answer, then hand it to your left.
               </p>
               <Bomb className="mt-5 w-[min(44vw,12rem)]" />
               <button type="button" autoFocus className="btn btn-primary mt-6 h-16 w-full max-w-md text-lg" onClick={light}>
