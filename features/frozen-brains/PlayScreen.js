@@ -8,7 +8,7 @@ import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
-import { GuessKeyboard, useTypedGuess } from "@/components/game/TypedGuess";
+import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
 import { BulbIcon, EyeIcon, PauseIcon } from "@/components/ui/icons";
 import { X } from "lucide-react";
 import { isSolo } from "@/lib/games/core/teams";
@@ -82,11 +82,10 @@ export function PlayScreen({ state, dispatch }) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  // Typed on the on-screen keyboard (or a laptop's keys), so the phone's own keyboard
-  // never opens. A new card or a steal clears the box.
+  // Typed with the device's own keyboard; on phones it opens only when the box is tapped.
+  // A new card or a steal clears the box.
   const guess = useTypedGuess({
     enabled: running,
-    blocked: !!dialog,
     resetKey: `${state.round}-${state.activeTeamIndex}`,
     onSubmit: (text) => act(ACTIONS.GUESS, { guess: text }),
   });
@@ -126,8 +125,7 @@ export function PlayScreen({ state, dispatch }) {
 
       <section
         aria-label="Puzzle"
-        key={wrongShake ? `miss-${event.seq}` : "card"}
-        className={`card mt-3 rounded-[1.75rem] px-4 pb-5 pt-4 sm:mt-5 sm:rounded-[2rem] sm:px-10 sm:py-8 ${wrongShake ? "anim-shake" : ""}`}
+        className="card mt-3 rounded-[1.75rem] px-4 pb-5 pt-4 sm:mt-5 sm:rounded-[2rem] sm:px-10 sm:py-8"
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -142,7 +140,7 @@ export function PlayScreen({ state, dispatch }) {
 
           {/* The clue: each word an ice cube, read left to right. */}
           <p className="sr-only">Clue: {puzzle.clue}</p>
-          <div aria-hidden="true" className="my-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 sm:my-10 sm:gap-x-4 sm:gap-y-5">
+          <div aria-hidden="true" className="my-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 sm:my-10 sm:gap-x-4 sm:gap-y-5">
             {puzzle.clue.split(/\s+/).map((word, i) => (
               <span key={i} className="ice-word anim-pop" style={{ "--tilt": `${TILT[i % TILT.length]}deg`, animationDelay: `${i * 70}ms` }}>
                 {word}
@@ -159,6 +157,16 @@ export function PlayScreen({ state, dispatch }) {
             ) : null}
           </p>
 
+          <GuessInput
+            guess={guess}
+            focusKey={event?.seq}
+            id="frozen-guess"
+            label="What you hear"
+            className="mt-3"
+            disabled={!running}
+            placeholder="What do you hear?"
+            shakeKey={wrongShake ? `miss-${event.seq}` : null}
+          />
 
           {state.wrongGuesses.length ? (
             <div className="mx-auto mt-3 flex max-w-xl flex-wrap items-center gap-1.5 text-xs">
@@ -185,7 +193,6 @@ export function PlayScreen({ state, dispatch }) {
 
       </section>
 
-      <GuessKeyboard guess={guess} disabled={!running} placeholder="What do you hear?" />
       </>
       ) : (
         // Paused (button, hidden tab or a reload): the card is hidden until play resumes.

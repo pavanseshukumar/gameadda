@@ -26,7 +26,7 @@ import { Confetti } from "@/components/game/Confetti";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Segmented } from "@/components/ui/Controls";
-import { ArrowRightIcon, FlagIcon, RefreshIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
 import { ClipPlayer } from "@/features/tune-in/ClipPlayer";
 
 /**
@@ -86,7 +86,6 @@ export function MusicQuizGame({ kind, store, copy }) {
       busy={busy}
       error={error}
       onNext={() => withQuestion(ACTIONS.NEXT)}
-      onSkip={() => withQuestion(ACTIONS.SKIP)}
     />
   );
 }
@@ -134,7 +133,7 @@ function Setup({ state, copy, busy, error, onStart }) {
 
 /* ------------------------------------------------------------------ */
 
-function Play({ state, dispatch, copy, busy, error, onNext, onSkip }) {
+function Play({ state, dispatch, copy, busy, error, onNext }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [heard, setHeard] = useState(0);
   const startRef = useRef(null);
@@ -247,14 +246,6 @@ function Play({ state, dispatch, copy, busy, error, onNext, onSkip }) {
         {state.phase === PHASES.READY ? (
           <div className="mt-4 text-center">
             <p className="text-sm font-semibold">Press play: the clock starts with the song.</p>
-            <button
-              type="button"
-              className="mx-auto mt-2 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
-              onClick={onSkip}
-              disabled={busy}
-            >
-              <RefreshIcon size={13} /> {busy ? "Finding another…" : "Swap for another song"}
-            </button>
           </div>
         ) : null}
       </section>
