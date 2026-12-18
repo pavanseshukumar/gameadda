@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { MultiSelect, Segmented } from "@/components/ui/Controls";
+import { Segmented } from "@/components/ui/Controls";
 import { GUESS_POINTS, SONGS_PER_TEAM_OPTIONS, STEAL_POINTS, TURN_SECONDS_OPTIONS } from "@/lib/games/hum-it/engine";
-import { HUM_SONGS, LANGUAGES } from "@/lib/games/hum-it/songs";
+import { HUM_SONGS } from "@/lib/games/hum-it/songs";
 
 const RULES = [
   { title: "Only the hummer looks", body: "Pass the phone to one player from the team. They peek at the song and hide it again." },
@@ -18,34 +18,22 @@ const RULES = [
 export function SetupScreen({ initialTeams, initialSettings, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(initialSettings.turnSeconds);
   const [songsPerTeam, setSongsPerTeam] = useState(initialSettings.songsPerTeam);
-  const [langs, setLangs] = useState(initialSettings.langs);
 
   return (
     <TeamSetup
-      eyebrow={`Party game · ${HUM_SONGS.length} songs`}
+      eyebrow={`Party game · ${HUM_SONGS.length} Telugu songs`}
       title={
         <>
           Hum <span className="text-accent-2">It</span>
         </>
       }
-      intro="One person hums, the team guesses. No words allowed, just the tune. Sounds easy until you try it."
+      intro="One person hums a Telugu film song, the team guesses. No words allowed, just the tune. Sounds easy until you try it."
       rules={RULES}
       initialTeams={initialTeams}
       soloNote="One group: take turns humming and see how many you get."
-      onStart={(drafts) => onStart(drafts, { turnSeconds, songsPerTeam, langs })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, songsPerTeam })}
     >
       <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
-        <div className="px-1">
-          <h2 className="font-display text-xl font-bold tracking-tight">Songs</h2>
-          <p className="mb-3 text-sm text-muted">Mix languages to suit the room.</p>
-          <MultiSelect
-            label="Song languages"
-            values={langs}
-            onChange={(next) => setLangs(next.length ? next : ["telugu"])}
-            options={LANGUAGES.map((l) => ({ value: l.key, label: l.label }))}
-            className="grid-cols-3"
-          />
-        </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
