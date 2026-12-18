@@ -39,6 +39,8 @@ export function PlayScreen({ state, dispatch }) {
   const song = state.song;
   const running = state.turn.status === TURN.RUNNING;
   const notStarted = state.turn.status === TURN.READY;
+  // Answers are taken while the song plays and while it's paused (the prize is frozen then).
+  const canGuess = running || (state.turn.status === TURN.PAUSED && !held);
   const now = useClock(running);
   const left = remainingMs(state, now);
   const totalMs = turnSecondsFor(state) * 1000;
@@ -81,7 +83,7 @@ export function PlayScreen({ state, dispatch }) {
 
   // Typed with the device's own keyboard: titles with special characters can be entered.
   const guess = useTypedGuess({
-    enabled: running,
+    enabled: canGuess,
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.steal ? "steal" : "first"}`,
     onSubmit: (title) => act(ACTIONS.GUESS, { title, now: Date.now() }),
   });
@@ -213,8 +215,8 @@ export function PlayScreen({ state, dispatch }) {
               id="tune-guess"
               label="Movie name"
               className="mt-2"
-              disabled={!running}
-              placeholder={running ? "Name the movie" : notStarted ? "Press play first" : "Paused"}
+              disabled={!canGuess}
+              placeholder={notStarted ? "Press play first" : "Name the movie"}
               shakeKey={wrongShake ? `miss-${event.seq}` : null}
             />
             <p className="mt-1.5 px-1 text-xs text-subtle">Spelling is forgiving: Bahubali, Baahubali, both count.</p>

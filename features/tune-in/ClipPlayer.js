@@ -117,7 +117,7 @@ export function ClipPlayer({ src, running, canStart, notStarted = !running, onSt
           : "Loading the song…"
     : notStarted
       ? "Tap to play · the clock starts with the song"
-      : "Paused · tap to carry on";
+      : "Paused · points frozen, you can still answer";
   const ink = teamInk(color);
 
   return (
