@@ -4,7 +4,6 @@ import { useGameStore } from "@/lib/games/core/useGameStore";
 import { housieStore } from "@/lib/games/housie/store";
 import { ACTIONS, PHASES } from "@/lib/games/housie/engine";
 import { SetupScreen } from "./SetupScreen";
-import { TicketsScreen } from "./TicketsScreen";
 import { CallerScreen } from "./CallerScreen";
 import { ResultsScreen } from "./ResultsScreen";
 
@@ -22,8 +21,6 @@ export function HousieGame() {
   }
 
   switch (state.phase) {
-    case PHASES.TICKETS:
-      return <TicketsScreen state={state} dispatch={dispatch} />;
     case PHASES.CALLING:
       return <CallerScreen state={state} dispatch={dispatch} />;
     case PHASES.FINISHED:
@@ -33,9 +30,7 @@ export function HousieGame() {
         <SetupScreen
           initialTeams={state.teams}
           initialSettings={state.settings}
-          onStart={(teams, settings) =>
-            dispatch({ type: ACTIONS.START_GAME, teams, settings, seed: Math.floor(Math.random() * 2 ** 31) })
-          }
+          onStart={(teams, settings) => dispatch({ type: ACTIONS.START_GAME, teams, settings })}
         />
       );
   }
