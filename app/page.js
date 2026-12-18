@@ -31,7 +31,7 @@ function previewText(game, tile) {
   if (game.preview.style === "marks") return tile ? tile.split(":")[0] : null;
   if (game.preview.style === "swipe") return tile;
   if (game.preview.style === "emoji") return tile || "?";
-  if (game.preview.style === "spin") return null;
+  if (game.preview.style === "script") return tile || null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
   return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
@@ -94,21 +94,11 @@ function previewStyle(game, tile, i) {
     const red = tile.endsWith("H") || tile.endsWith("D");
     return { ...fan, background: "#fffdf8", color: red ? "#b8102b" : "#1b1b1f", fontSize: "clamp(0.55rem,2.4vw,0.85rem)", letterSpacing: "-0.04em" };
   }
-  if (game.preview.style === "spin") {
-    // Spinner weights: coloured discs with a bearing; "*" marks the one it stopped on,
-    // a blank slot is the little spinner arrow.
-    if (!tile) return { background: "transparent", boxShadow: "none" };
-    const hit = tile.startsWith("*");
-    const color = hit ? tile.slice(1) : tile;
-    return {
-      aspectRatio: "1",
-      alignSelf: "center",
-      borderRadius: "999px",
-      background: `radial-gradient(circle at 50% 50%, #eef1f5 0 18%, #9aa3ae 19% 24%, transparent 25%), radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.6), transparent 55%), ${color}`,
-      border: "2px solid #fff",
-      boxShadow: hit ? `0 0 0 2.5px ${color}, ${CLAY_NUB}` : CLAY_NUB,
-      transform: hit ? "scale(1.18)" : `translateY(${i % 2 ? 2 : -2}px)`,
-    };
+  if (game.preview.style === "script") {
+    // Typed words from a gist on script paper; a blank is the redacted title.
+    return tile
+      ? { background: "#fffdf6", color: "#1b1a17", border: "1px solid #d9d0bb", fontFamily: "var(--font-script), 'Courier New', monospace", fontWeight: 700, fontSize: "clamp(0.5rem,2.2vw,0.8rem)", letterSpacing: "-0.03em" }
+      : { background: "#1b1a17", border: "1px solid #1b1a17", boxShadow: "none" };
   }
   if (game.preview.style === "emoji") {
     // Emoji stickers, tilted; an empty string is a face-down sticker.
