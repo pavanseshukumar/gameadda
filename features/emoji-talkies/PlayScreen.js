@@ -10,7 +10,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { CluePicker, ShownClues } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
-import { GuessKeyboard, useTypedGuess } from "@/components/game/TypedGuess";
+import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
 import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
 import { availableClues } from "@/lib/games/core/movieClues";
@@ -90,10 +90,9 @@ export function PlayScreen({ state, dispatch }) {
     if (timedOut) dispatch({ type: ACTIONS.TIME_UP, now: Date.now() });
   }, [timedOut, dispatch]);
 
-  // Typed on the on-screen keyboard (or a laptop's keys), so the phone's own keyboard never opens.
+  // Typed with the device's own keyboard; on phones it opens only when the box is tapped.
   const guess = useTypedGuess({
     enabled: running,
-    blocked: !!dialog,
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.movieId}`,
     onSubmit: (title) => act(ACTIONS.GUESS, { title, now: Date.now() }),
   });
@@ -204,6 +203,16 @@ export function PlayScreen({ state, dispatch }) {
               )}
             </div>
 
+            <GuessInput
+              guess={guess}
+            focusKey={event?.seq}
+              id="emoji-guess"
+              label="Movie name"
+              className="mt-3"
+              disabled={!running}
+              placeholder="Type the movie name"
+              shakeKey={wrongShake ? `miss-${event.seq}` : null}
+            />
 
             {state.guesses.length ? (
               <ul aria-label="Wrong guesses" className="mt-3 flex flex-wrap gap-1.5">
@@ -220,7 +229,6 @@ export function PlayScreen({ state, dispatch }) {
             ) : null}
           </section>
 
-          <GuessKeyboard guess={guess} disabled={!running} placeholder="Type the movie name" shakeKey={wrongShake ? `miss-${event.seq}` : null} />
         </>
       ) : (
         <ReadyCard

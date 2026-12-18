@@ -1,22 +1,20 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
-import { Keyboard } from "./Keyboard";
+import { useEffect, useRef, useState } from "react";
+import { canAutoFocusText } from "@/lib/games/core/autoFocus";
 
-const MAX_LENGTH = 40;
+const MAX_LENGTH = 60;
 
 /**
- * A typed answer without the phone's system keyboard: the guess is shown in a
- * read-only box and typed on the on-screen `Keyboard` (letters, space, delete,
- * guess). On a laptop, the physical keyboard types into it too.
+ * A typed answer, entered with the device's own keyboard (so titles with
+ * apostrophes, hyphens, digits or accents can be typed).
  *
- * `enabled` turns the physical keys on (only while the turn is running).
+ * `enabled`: the turn is running (guesses are only sent then).
  * `resetKey` clears the box when it changes (a new card, or a steal).
  *
- * @param {{ enabled: boolean, onSubmit: (text: string) => void, resetKey?: string, blocked?: boolean }} options
- *   `blocked`: ignore the physical keys (e.g. while a confirm dialog is open)
+ * @param {{ enabled: boolean, onSubmit: (text: string) => void, resetKey?: string }} options
  */
-export function useTypedGuess({ enabled, onSubmit, resetKey = "", blocked = false }) {
+export function useTypedGuess({ enabled, onSubmit, resetKey = "" }) {
   const [value, setValue] = useState("");
   const [lastReset, setLastReset] = useState(resetKey);
   if (lastReset !== resetKey) {
@@ -24,70 +22,134 @@ export function useTypedGuess({ enabled, onSubmit, resetKey = "", blocked = fals
     setValue("");
   }
 
-  const type = (letter) => setValue((v) => (v.length < MAX_LENGTH ? v + letter.toUpperCase() : v));
-  // No leading or double spaces.
-  const space = () => setValue((v) => (v && !v.endsWith(" ") && v.length < MAX_LENGTH ? `${v} ` : v));
-  const backspace = () => setValue((v) => v.slice(0, -1));
   const submit = () => {
     const text = value.trim();
     if (!enabled || !text) return;
     onSubmit(text);
     setValue("");
   };
-
-  const onKeyDown = useEffectEvent((e) => {
-    if (!enabled || blocked || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable]")) return;
-    // Enter on a focused control (Hint, Pass…) clicks it; on an on-screen key it guesses.
-    const onControl = e.target instanceof HTMLButtonElement && !e.target.classList.contains("key");
-    if (/^[a-z0-9]$/i.test(e.key)) type(e.key);
-    else if (e.key === " ") {
-      e.preventDefault(); // don't click the focused key again
-      space();
-    } else if (e.key === "Backspace") backspace();
-    else if (e.key === "Enter" && !onControl) {
-      e.preventDefault();
-      submit();
-    }
-  });
-  useEffect(() => {
-    const handler = (e) => onKeyDown(e);
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
-
   const clear = () => setValue("");
 
-  return { value, type, space, backspace, submit, clear };
+  return { value, setValue, submit, clear };
 }
 
 /**
- * The answer box and the on-screen keyboard, docked together at the bottom of the
- * screen so what's typed stays in view above the keys. The keyboard's Guess key submits.
- * `shakeKey` changes on a wrong guess to shake the box. `above` renders between the
- * box and the keys (e.g. tap-to-guess suggestions).
+ * When the phone's keyboard opens, scroll so `el` sits just above it. Browsers
+ * only make sure the caret is visible; this keeps the whole answer row (and any
+ * suggestions above it) in view.
  */
-export function GuessKeyboard({ guess, disabled = false, placeholder = "Type your answer", shakeKey = null, above = null }) {
-  const empty = !guess.value;
+function keepAboveKeyboard(el) {
+  const vv = typeof window === "undefined" ? null : window.visualViewport;
+  if (!vv || !el) return () => {};
+  const fit = () => {
+    const rect = el.getBoundingClientRect();
+    const top = vv.offsetTop + 8;
+    const bottom = vv.offsetTop + vv.height - 12;
+    if (rect.bottom > bottom) window.scrollBy({ top: rect.bottom - bottom });
+    else if (rect.top < top) window.scrollBy({ top: rect.top - top });
+  };
+  const timer = setTimeout(fit, 350); // after the keyboard has slid up
+  vv.addEventListener("resize", fit);
+  return () => {
+    clearTimeout(timer);
+    vv.removeEventListener("resize", fit);
+  };
+}
+
+/**
+ * The answer box and its Guess button, in the page (not docked), so the phone's
+ * keyboard never covers anything fixed to the bottom of the screen. `above` renders
+ * just above the box (e.g. tap-to-guess suggestions), so it stays in view while typing.
+ * `shakeKey` changes on a wrong guess to shake the row.
+ *
+ * On a computer the cursor goes into the box when it's enabled and again when
+ * `focusKey` changes (e.g. after a guess). On phones it never focuses itself, so
+ * the keyboard only opens when the player taps the box. `inputRef` (optional)
+ * lets the screen focus it too, e.g. when the answer tiles are tapped.
+ *
+ * @param {{
+ *   guess: { value: string, setValue: (text: string) => void, submit: () => void },
+ *   focusKey?: unknown,
+ *   inputRef?: { current: HTMLInputElement | null },
+ *   id: string,
+ *   label?: string,
+ *   disabled?: boolean,
+ *   placeholder?: string,
+ *   shakeKey?: string | null,
+ *   above?: import("react").ReactNode,
+ *   onFocusChange?: (focused: boolean) => void,
+ *   className?: string,
+ * }} props
+ */
+export function GuessInput({ guess, focusKey = null, inputRef = null, id, label = "Your answer", disabled = false, placeholder = "Type your answer", shakeKey = null, above = null, onFocusChange, className = "" }) {
+  const ownRef = useRef(null);
+  const boxRef = inputRef ?? ownRef;
+  const rowRef = useRef(null);
+  const formRef = useRef(null);
+  const stopRef = useRef(() => {});
+  useEffect(() => () => stopRef.current(), []);
+
+  useEffect(() => {
+    if (!disabled && canAutoFocusText()) boxRef.current?.focus();
+  }, [disabled, focusKey, boxRef]);
+
+  // Shake in place on a wrong guess: remounting the box would close the phone's keyboard.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!shakeKey || !form) return;
+    form.classList.remove("anim-shake");
+    void form.offsetWidth; // restart the animation
+    form.classList.add("anim-shake");
+  }, [shakeKey]);
+
   return (
-    <section aria-label="Keyboard" className="dock">
-      <div key={shakeKey ?? "box"} className={`mx-auto mb-2.5 w-full max-w-2xl ${shakeKey ? "anim-shake" : ""}`}>
-        <div
-          role="textbox"
-          aria-readonly="true"
-          aria-label="Your answer"
-          aria-live="polite"
-          className={`field flex h-12 min-w-0 items-center overflow-hidden px-4 text-lg font-semibold tracking-wide sm:h-14 ${disabled ? "opacity-60" : ""}`}
-        >
-          <span className={`min-w-0 truncate whitespace-pre ${empty ? "text-base font-medium tracking-normal text-subtle" : ""}`}>
-            {empty ? placeholder : guess.value}
-          </span>
-          {disabled ? null : <span aria-hidden="true" className="typed-caret" />}
-        </div>
-      </div>
+    <div ref={rowRef} className={`mx-auto w-full max-w-2xl scroll-mb-4 ${className}`}>
       {above}
-      <Keyboard letterStates={{}} reusable numbers disabled={disabled} onKey={guess.type} onBackspace={guess.backspace} onSpace={guess.space} onEnter={guess.submit} enterLabel="Guess" enterDisabled={!guess.value.trim()} />
-      <p className="mt-3 hidden text-center text-xs text-subtle lg:block">Type on your keyboard too · Enter to guess</p>
-    </section>
+      <form
+        ref={formRef}
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          guess.submit();
+        }}
+      >
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <input
+          ref={boxRef}
+          id={id}
+          name={id}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="words"
+          spellCheck={false}
+          enterKeyHint="send"
+          maxLength={MAX_LENGTH}
+          value={guess.value}
+          onChange={(e) => guess.setValue(e.target.value)}
+          onFocus={() => {
+            stopRef.current();
+            stopRef.current = keepAboveKeyboard(rowRef.current);
+            onFocusChange?.(true);
+          }}
+          onBlur={() => {
+            stopRef.current();
+            stopRef.current = () => {};
+            onFocusChange?.(false);
+          }}
+          disabled={disabled}
+          placeholder={placeholder}
+          className="field h-12 min-w-0 flex-1 px-4 text-base font-medium sm:h-14 sm:text-lg"
+        />
+        <button
+          type="submit"
+          // Keep the focus (and the phone's keyboard) in the box when Guess is tapped.
+          onPointerDown={(e) => document.activeElement === boxRef.current && e.preventDefault()}
+          className="btn btn-primary h-12 shrink-0 px-5 text-base sm:h-14 sm:px-7" disabled={disabled || !guess.value.trim()}>
+          Guess
+        </button>
+      </form>
+    </div>
   );
 }

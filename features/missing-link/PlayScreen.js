@@ -10,7 +10,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { CluePicker } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
-import { GuessKeyboard, useTypedGuess } from "@/components/game/TypedGuess";
+import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
 import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon, UsersIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
 import { suggestPeople } from "@/lib/games/missing-link/pool";
@@ -35,8 +35,6 @@ import { feedbackFromEvent } from "./feedback";
 export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
   const [dialog, setDialog] = useState(null); // "clue" | "reveal" | "end" | null
   const [held, setHeld] = useState(false);
-  // With the four names showing, they replace the keyboard unless the team asks to type.
-  const [typing, setTyping] = useState(false);
   const team = selectActiveTeam(state);
   const puzzle = state.puzzle;
   const running = state.turn.status === TURN.RUNNING;
@@ -90,7 +88,6 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
 
   const guess = useTypedGuess({
     enabled: running,
-    blocked: !!dialog,
     resetKey: `${state.round}-${state.activeTeamIndex}-${puzzle.id}`,
     onSubmit: (text) => act(ACTIONS.GUESS, { text, now: Date.now() }),
   });
@@ -208,60 +205,39 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
               <p className="mt-2 px-0.5 text-xs text-muted sm:text-sm">An actor, the director or the music director. Surnames work too.</p>
             )}
 
-            {state.guesses.length ? (
-              <ul aria-label="Wrong guesses" className="mt-2 flex flex-wrap gap-1.5">
-                {state.guesses.map((g, i) => (
-                  <li key={`${i}-${g.text}`} className="chip px-2 py-0.5 text-xs text-muted line-through decoration-miss/70" style={{ borderColor: selectTeam(state, g.teamId)?.color }}>
-                    {g.text}
-                  </li>
-                ))}
-              </ul>
+            {state.choicesShown ? (
+              <section aria-label="Pick one" className="mt-3">
+                <p className="mb-1.5 text-center text-xs font-semibold uppercase tracking-[0.14em] text-subtle">One of these is the link</p>
+                <ul className="grid grid-cols-2 gap-2">
+                  {puzzle.choices.map((name) => (
+                    <li key={name}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary min-h-14 w-full px-3 py-2 text-[0.95rem] font-semibold leading-tight"
+                        disabled={!running || wrongPicks.has(name)}
+                        onClick={() => act(ACTIONS.GUESS, { text: name, now: Date.now() })}
+                      >
+                        <span className={wrongPicks.has(name) ? "line-through decoration-miss/70" : ""}>{name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-center text-xs text-subtle">or type it</p>
+              </section>
             ) : null}
-          </section>
 
-          {state.choicesShown && !typing ? (
-            // Four names showing: they take the keyboard's place, so nothing hides behind it.
-            <section aria-label="Pick one" className="dock">
-              <p className="mx-auto mb-2 max-w-2xl text-center text-xs font-semibold uppercase tracking-[0.14em] text-subtle">One of these is the link</p>
-              <ul className="mx-auto grid max-w-2xl grid-cols-2 gap-2">
-                {puzzle.choices.map((name) => (
-                  <li key={name}>
-                    <button
-                      type="button"
-                      className="btn btn-secondary min-h-14 w-full px-3 py-2 text-[0.95rem] font-semibold leading-tight"
-                      disabled={!running || wrongPicks.has(name)}
-                      onClick={() => act(ACTIONS.GUESS, { text: name, now: Date.now() })}
-                    >
-                      <span className={wrongPicks.has(name) ? "line-through decoration-miss/70" : ""}>{name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                className="mx-auto mt-2 flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle hover:bg-surface-strong hover:text-foreground"
-                onClick={() => setTyping(true)}
-              >
-                <KeyboardIcon /> Type a name instead
-              </button>
-            </section>
-          ) : (
-            <GuessKeyboard
+            <GuessInput
               guess={guess}
+            focusKey={event?.seq}
+              id="link-guess"
+              label="The linking person"
+              className="mt-2.5"
               disabled={!running}
               placeholder="Type the name"
               shakeKey={event?.type === "wrong" ? `miss-${event.seq}` : null}
               above={
-                state.choicesShown ? (
-                  <button
-                    type="button"
-                    className="mx-auto mb-2 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle hover:bg-surface-strong hover:text-foreground"
-                    onClick={() => setTyping(false)}
-                  >
-                    <UsersIcon size={14} /> Back to the four names
-                  </button>
-                ) : suggestions.length ? (
-                  <ul aria-label="Suggestions" className="mx-auto mb-2.5 flex max-h-9 w-full max-w-2xl flex-wrap gap-1.5 overflow-hidden">
+                suggestions.length ? (
+                  <ul aria-label="Suggestions" className="mb-2 flex max-h-9 w-full flex-wrap gap-1.5 overflow-hidden">
                     {suggestions.map((person) => (
                       <li key={person.id} className="shrink-0">
                         <button
@@ -280,7 +256,17 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
                 ) : null
               }
             />
-          )}
+
+            {state.guesses.length ? (
+              <ul aria-label="Wrong guesses" className="mt-2.5 flex flex-wrap gap-1.5">
+                {state.guesses.map((g, i) => (
+                  <li key={`${i}-${g.text}`} className="chip px-2 py-0.5 text-xs text-muted line-through decoration-miss/70" style={{ borderColor: selectTeam(state, g.teamId)?.color }}>
+                    {g.text}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
         </>
       ) : (
         <ReadyCard
@@ -340,14 +326,5 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
         onConfirm={() => confirmDialog(ACTIONS.END_GAME)}
       />
     </GameShell>
-  );
-}
-
-function KeyboardIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2" y="6" width="20" height="12" rx="2" />
-      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />
-    </svg>
   );
 }
