@@ -26,7 +26,10 @@ const PASS_COOLDOWN_MS = 900;
 export function PlayScreen({ state, dispatch }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [cooling, setCooling] = useState(false);
-  const [heat, setHeat] = useState(0);
+  // A false (or real) alarm: the bomb shakes, glows red, the screen flashes and the
+  // phone buzzes for a moment at random times. It has nothing to do with how much
+  // fuse is left, so nobody can read the bang off the screen.
+  const [scare, setScare] = useState(false);
   const sound = useBombSound(state.settings.sound);
   const ticking = state.phase === PHASES.TICKING;
   const paused = state.phase === PHASES.PAUSED;
@@ -57,12 +60,12 @@ export function PlayScreen({ state, dispatch }) {
   }, [cooling]);
 
   // The fuse: one timer for the bang, and a tick loop that speeds up as it burns.
+  // The only honest cue is the ticking, and it's jittery enough that it can't be counted.
   const explodesAt = ticking ? state.fuse.explodesAt : null;
   const onTick = useEffectEvent(() => {
     const h = burnt(state, Date.now());
-    setHeat(h);
-    sound.tick(h);
-    return h;
+    sound.tick(scare ? 1 : h, scare);
+    return scare ? 1 : h;
   });
   useEffect(() => {
     if (!explodesAt) return;
@@ -70,8 +73,8 @@ export function PlayScreen({ state, dispatch }) {
     let timer;
     const loop = () => {
       const h = onTick();
-      // 650ms between ticks at the start, down to ~140ms, with a little jitter so it can't be counted.
-      const gap = 650 - 510 * h ** 1.4 + (Math.random() - 0.5) * 80;
+      // 650ms between ticks at the start, down to ~140ms, give or take 20%.
+      const gap = (650 - 510 * h ** 1.4) * (0.8 + Math.random() * 0.4);
       timer = setTimeout(loop, Math.max(110, gap));
     };
     loop();
@@ -80,6 +83,28 @@ export function PlayScreen({ state, dispatch }) {
       clearTimeout(timer);
     };
   }, [explodesAt, dispatch]);
+
+  // Alarms at random: every 3–9s there's an even-ish chance of a 0.7–2s scare.
+  // Some rounds get several, some none, and the real bang can come with no warning.
+  useEffect(() => {
+    if (!explodesAt) return;
+    let timer;
+    const calm = () => {
+      setScare(false);
+      timer = setTimeout(maybeScare, 3000 + Math.random() * 6000);
+    };
+    const maybeScare = () => {
+      if (Math.random() < 0.55) {
+        setScare(true);
+        timer = setTimeout(calm, 700 + Math.random() * 1300);
+      } else calm();
+    };
+    calm();
+    return () => {
+      clearTimeout(timer);
+      setScare(false);
+    };
+  }, [explodesAt]);
 
   // The bang.
   const seq = state.lastEvent?.seq;
@@ -102,7 +127,7 @@ export function PlayScreen({ state, dispatch }) {
     };
   }, []);
 
-  const shownHeat = ticking ? heat : 0;
+  const alarm = ticking && scare;
 
   return (
     <GameShell
@@ -120,10 +145,10 @@ export function PlayScreen({ state, dispatch }) {
     >
       {ticking ? (
         // The live bomb: the challenge, the bomb, and one giant Pass button.
-        <section className={`bomb-stage relative flex flex-1 flex-col items-center text-center ${shownHeat > 0.75 ? "is-hot" : ""}`} aria-live="off">
+        <section className={`bomb-stage relative flex flex-1 flex-col items-center text-center ${alarm ? "is-hot" : ""}`} aria-live="off">
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-subtle">{packLabel(state.challengeId)}</p>
           <h1 className="mt-2 max-w-xl font-display text-[clamp(1.8rem,8vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">{challenge}</h1>
-          <Bomb heat={shownHeat} lit className="mt-4 w-[min(52vw,15rem)] sm:mt-6" />
+          <Bomb heat={alarm ? 1 : 0} lit className="mt-4 w-[min(52vw,15rem)] sm:mt-6" />
           <p className="mt-2 text-sm font-semibold tabular-nums text-muted">
             {state.passes} {state.passes === 1 ? "pass" : "passes"}
           </p>

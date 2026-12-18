@@ -23,7 +23,7 @@ export function useBombSound(enabled) {
 
   /** One tick; `heat` 0–1 raises the pitch and buzzes the phone near the end. */
   const tick = useCallback(
-    (heat = 0) => {
+    (heat = 0, buzz = false) => {
       const ctx = ctxRef.current;
       if (enabled && ctx && ctx.state === "running") {
         const t = ctx.currentTime;
@@ -38,7 +38,7 @@ export function useBombSound(enabled) {
         osc.start(t);
         osc.stop(t + 0.07);
       }
-      if (enabled && heat > 0.6) navigator.vibrate?.(25);
+      if (enabled && buzz) navigator.vibrate?.(25);
     },
     [enabled],
   );
