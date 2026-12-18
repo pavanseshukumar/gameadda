@@ -32,6 +32,9 @@ function previewText(game, tile) {
   if (game.preview.style === "swipe") return tile;
   if (game.preview.style === "emoji") return tile || "?";
   if (game.preview.style === "script") return tile || null;
+  if (game.preview.style === "roll") return tile || null;
+  if (game.preview.style === "odd") return tile ? tile.replace("*", "") : null;
+  if (game.preview.style === "housie") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
   return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
@@ -93,6 +96,40 @@ function previewStyle(game, tile, i) {
     if (!tile) return { ...fan, background: "repeating-linear-gradient(45deg, #1f6e48 0 3px, #2b8a5c 3px 6px)" };
     const red = tile.endsWith("H") || tile.endsWith("D");
     return { ...fan, background: "#fffdf8", color: red ? "#b8102b" : "#1b1b1f", fontSize: "clamp(0.55rem,2.4vw,0.85rem)", letterSpacing: "-0.04em" };
+  }
+  if (game.preview.style === "roll") {
+    // A name being written on a call sheet; blanks are the empty line.
+    return {
+      background: "#fffcf0",
+      color: "#1e3a8a",
+      border: "1px solid #d8cfb0",
+      boxShadow: tile ? "none" : "inset 0 -2px 0 #9fb0d6",
+      fontFamily: "var(--font-chalkboard), cursive",
+      fontSize: "clamp(0.8rem,3.4vw,1.2rem)",
+    };
+  }
+  if (game.preview.style === "odd") {
+    // Four prints, one ringed in red.
+    if (!tile) return { background: "transparent", boxShadow: "none" };
+    const odd = tile.startsWith("*");
+    return {
+      background: "#fff",
+      border: "2.5px solid #fff",
+      boxShadow: odd ? "0 0 0 2.5px #d42a4c" : CLAY_NUB,
+      rotate: `${TILT[i % TILT.length] / 2}deg`,
+      fontSize: "clamp(0.85rem,3.6vw,1.25rem)",
+    };
+  }
+  if (game.preview.style === "housie") {
+    // A strip of ticket: numbers, dabbed ones in maroon, blanks striped.
+    if (!tile) return { background: "repeating-linear-gradient(135deg, #f3e3c5 0 4px, #f8ecd6 4px 8px)", boxShadow: "inset 0 0 0 1.5px #9f1239" };
+    const dab = tile.startsWith("*");
+    return {
+      background: dab ? "radial-gradient(circle, #be123c 0 60%, #fff 62%)" : "#fff",
+      color: dab ? "#fff" : "#3b0d18",
+      boxShadow: "inset 0 0 0 1.5px #9f1239",
+      fontSize: "clamp(0.6rem,2.6vw,0.95rem)",
+    };
   }
   if (game.preview.style === "script") {
     // Typed words from a gist on script paper; a blank is the redacted title.
