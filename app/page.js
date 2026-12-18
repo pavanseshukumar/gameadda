@@ -32,6 +32,7 @@ function previewText(game, tile) {
   if (game.preview.style === "swipe") return tile;
   if (game.preview.style === "emoji") return tile || "?";
   if (game.preview.style === "script") return tile || null;
+  if (game.preview.style === "roll") return tile || null;
   if (game.preview.style === "odd") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "housie") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "fuse") return tile === "💣" ? tile : null;
@@ -97,6 +98,17 @@ function previewStyle(game, tile, i) {
     if (!tile) return { ...fan, background: "repeating-linear-gradient(45deg, #1f6e48 0 3px, #2b8a5c 3px 6px)" };
     const red = tile.endsWith("H") || tile.endsWith("D");
     return { ...fan, background: "#fffdf8", color: red ? "#b8102b" : "#1b1b1f", fontSize: "clamp(0.55rem,2.4vw,0.85rem)", letterSpacing: "-0.04em" };
+  }
+  if (game.preview.style === "roll") {
+    // A name being written on a call sheet; blanks are the empty line.
+    return {
+      background: "#fffcf0",
+      color: "#1e3a8a",
+      border: "1px solid #d8cfb0",
+      boxShadow: tile ? "none" : "inset 0 -2px 0 #9fb0d6",
+      fontFamily: "var(--font-chalkboard), cursive",
+      fontSize: "clamp(0.8rem,3.4vw,1.2rem)",
+    };
   }
   if (game.preview.style === "odd") {
     // Four prints, one ringed in red.
