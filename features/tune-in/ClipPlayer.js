@@ -155,7 +155,7 @@ export function ClipPlayer({ src, running, canStart, notStarted = !running, onSt
               ? "Play the song and start the clock"
               : "Resume the song and the clock"
         }
-        className="press relative flex h-16 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-edge shadow-md disabled:opacity-50 sm:h-20 lg:h-24"
+        className="press relative flex h-20 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-edge shadow-md disabled:opacity-50 sm:h-24 lg:h-28"
         style={{ background: color, color: ink }}
       >
         {/* The clip so far: faint for earlier plays, solid for this one. */}
