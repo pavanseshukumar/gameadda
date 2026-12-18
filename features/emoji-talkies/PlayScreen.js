@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { CluePicker, ShownClues } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
-import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon } from "@/components/ui/icons";
+import { BulbIcon, EyeIcon, PauseIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
 import { availableClues } from "@/lib/games/core/movieClues";
 import {
@@ -255,15 +255,6 @@ export function PlayScreen({ state, dispatch }) {
               <p className="mt-4 text-sm text-muted">
                 {tiles.length} emojis, one Telugu movie. It&rsquo;s worth {START_POINTS} the moment you start.
               </p>
-              {state.turn.status === TURN.READY ? (
-                <button
-                  type="button"
-                  className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground"
-                  onClick={() => act(ACTIONS.SKIP_MOVIE, { random: Math.random() })}
-                >
-                  <RefreshIcon size={13} /> Swap for another movie
-                </button>
-              ) : null}
             </>
           )}
         </ReadyCard>

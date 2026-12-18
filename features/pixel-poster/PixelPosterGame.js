@@ -58,7 +58,7 @@ export function PixelPosterGame() {
 
   switch (state.phase) {
     case PHASES.PLAYING:
-      return <PlayScreen state={state} dispatch={dispatch} skipping={busy} onSkip={() => deal(ACTIONS.SKIP_MOVIE)} />;
+      return <PlayScreen state={state} dispatch={dispatch} />;
     case PHASES.ROUND_OVER:
       return (
         <RoundCompleteScreen

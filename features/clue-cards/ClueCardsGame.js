@@ -16,7 +16,7 @@ import { Confetti } from "@/components/game/Confetti";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Segmented } from "@/components/ui/Controls";
-import { ArrowRightIcon, EyeIcon, FlagIcon, RefreshIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, EyeIcon, FlagIcon } from "@/components/ui/icons";
 
 /**
  * A "three clues, say it out loud" game (Song Story, Meme Dialogue): one shared
@@ -147,13 +147,6 @@ function Play({ state, dispatch, game, copy }) {
           <p className="mt-4 text-sm text-muted">
             3 clues, one at a time. Name the {copy.thing} on the first clue for {CLUE_POINTS[0]}, then {CLUE_POINTS.slice(1).join(", then ")}.
           </p>
-          <button
-            type="button"
-            className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground"
-            onClick={() => act(ACTIONS.SKIP_CARD, { seed: Math.random() })}
-          >
-            <RefreshIcon size={13} /> Swap for another card
-          </button>
         </ReadyCard>
       ) : state.phase === PHASES.RESULT ? (
         <Result state={state} dispatch={dispatch} game={game} copy={copy} card={card} />

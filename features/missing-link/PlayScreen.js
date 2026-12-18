@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { CluePicker } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
-import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon, UsersIcon } from "@/components/ui/icons";
+import { BulbIcon, EyeIcon, PauseIcon, UsersIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
 import { suggestPeople } from "@/lib/games/missing-link/pool";
 import {
@@ -31,8 +31,8 @@ import {
 import { FilmTrio } from "./FilmTrio";
 import { feedbackFromEvent } from "./feedback";
 
-/** @param {{ state: any, dispatch: Function, pool: object | null, swapping: boolean, onSwap: () => void }} props */
-export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
+/** @param {{ state: any, dispatch: Function, pool: object | null }} props */
+export function PlayScreen({ state, dispatch, pool }) {
   const [dialog, setDialog] = useState(null); // "clue" | "reveal" | "end" | null
   const [held, setHeld] = useState(false);
   const team = selectActiveTeam(state);
@@ -283,16 +283,6 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
           ) : (
             <>
               <p className="mt-4 text-sm text-muted">Three movies, one person in common. Name them for 100.</p>
-              {state.turn.status === TURN.READY ? (
-                <button
-                  type="button"
-                  className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
-                  onClick={onSwap}
-                  disabled={swapping}
-                >
-                  <RefreshIcon size={13} /> {swapping ? "Finding another…" : "Swap for other movies"}
-                </button>
-              ) : null}
             </>
           )}
         </ReadyCard>

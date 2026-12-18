@@ -8,7 +8,7 @@ import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
-import { BulbIcon, EyeIcon, RefreshIcon } from "@/components/ui/icons";
+import { BulbIcon, EyeIcon } from "@/components/ui/icons";
 import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
 import { useClock } from "@/lib/games/core/useClock";
 import {
@@ -27,9 +27,9 @@ import { ClipPlayer } from "./ClipPlayer";
 import { feedbackFromEvent } from "./feedback";
 
 /**
- * @param {{ state: any, dispatch: Function, onSkip: () => Promise<void>, skipping: boolean }} props
+ * @param {{ state: any, dispatch: Function }} props
  */
-export function PlayScreen({ state, dispatch, onSkip, skipping }) {
+export function PlayScreen({ state, dispatch }) {
   const [dialog, setDialog] = useState(null); // "giveUp" | "end" | null
   // True while a confirm sheet has the clock stopped mid-turn: Cancel picks the turn straight back up.
   const [held, setHeld] = useState(false);
@@ -144,7 +144,7 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
       ) : null}
 
       <section aria-label="Song clip" className="card mt-3 rounded-[1.5rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-8">
-        <div className="lg:grid lg:grid-cols-[minmax(0,20rem)_1fr] lg:items-center lg:gap-12">
+        <div className="mx-auto max-w-3xl">
           <div>
             <ClipPlayer
               // A steal starts the clip again from the top for the stealing team.
@@ -160,19 +160,9 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
               color={team.color}
               onHeard={(seconds) => act(ACTIONS.HEARD, { seconds })}
             />
-            {notStarted && !state.steal ? (
-              <button
-                type="button"
-                className="mx-auto mt-2 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
-                onClick={onSkip}
-                disabled={skipping}
-              >
-                <RefreshIcon size={13} /> {skipping ? "Finding another…" : "Swap for another song"}
-              </button>
-            ) : null}
           </div>
 
-          <div className="mt-4 border-t border-[var(--line)] pt-4 lg:mt-0 lg:border-0 lg:pt-0">
+          <div className="mt-4 border-t border-[var(--line)] pt-4 sm:mt-6 sm:pt-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
