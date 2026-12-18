@@ -35,6 +35,7 @@ function previewText(game, tile) {
   if (game.preview.style === "roll") return tile || null;
   if (game.preview.style === "odd") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "housie") return tile ? tile.replace("*", "") : null;
+  if (game.preview.style === "fuse") return tile === "💣" ? tile : null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
   return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
@@ -118,6 +119,15 @@ function previewStyle(game, tile, i) {
       boxShadow: odd ? "0 0 0 2.5px #d42a4c" : CLAY_NUB,
       rotate: `${TILT[i % TILT.length] / 2}deg`,
       fontSize: "clamp(0.85rem,3.6vw,1.25rem)",
+    };
+  }
+  if (game.preview.style === "fuse") {
+    // A burning fuse: the cord, the spark, then the bomb.
+    if (tile === "💣") return { background: "#1c1917", fontSize: "clamp(0.9rem,3.6vw,1.3rem)", borderRadius: "999px" };
+    if (tile === "*") return { background: "radial-gradient(circle, #fff 0 18%, #facc15 20% 45%, #f97316 47% 70%, transparent 72%)" };
+    return {
+      background: i < 4 ? "linear-gradient(#fff1e6 0 42%, #a16207 42% 58%, #fff1e6 58%)" : "linear-gradient(#fff1e6 0 42%, #d6d3d1 42% 58%, #fff1e6 58%)",
+      boxShadow: "inset 0 0 0 1.5px #fed7aa",
     };
   }
   if (game.preview.style === "housie") {
