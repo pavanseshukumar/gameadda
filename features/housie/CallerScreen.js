@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { GameShell } from "@/components/game/GameShell";
 import { EndGameButton } from "@/components/game/EndGameButton";
+import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { TeamBadge } from "@/components/game/TeamBadge";
 import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, openPrizes, selectLastCall, selectPrizeBoard, selectTeam } from "@/lib/games/housie/engine";
-import { MAX_NUMBER, callFor, makeTicket, prizeInfo } from "@/lib/games/housie/tickets";
-import { Ticket } from "./Ticket";
-import { TicketsScreen } from "./TicketsScreen";
+import { MAX_NUMBER, callFor, prizeInfo } from "@/lib/games/housie/calls";
 import { useCaller } from "./useCaller";
 
 /** @param {{ state: any, dispatch: Function }} props */
@@ -17,25 +16,28 @@ export function CallerScreen({ state, dispatch }) {
   const { pace, voice } = state.settings;
   // Auto-calling starts on a fresh game, and comes back paused after a reload.
   const [playing, setPlaying] = useState(() => pace > 0 && state.called.length === 0);
-  const [claim, setClaim] = useState(null); // { prize?, teamId?, seq? } while the claim sheet is open
+  const [claim, setClaim] = useState(null); // { prize? } while the winner sheet is open
+  const [undo, setUndo] = useState(null); // prize key to take back
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [showTickets, setShowTickets] = useState(false);
   const say = useCaller(voice);
   const last = selectLastCall(state);
   const calledSet = new Set(state.called);
-  const done = state.called.length >= MAX_NUMBER;
-  const busy = Boolean(claim) || confirmEnd || showTickets;
+  const open = openPrizes(state);
+  const allWon = open.length === 0;
+  const outOfNumbers = state.called.length >= MAX_NUMBER;
+  const busy = Boolean(claim) || Boolean(undo) || confirmEnd;
   const event = state.lastEvent;
+  const call = last ? callFor(last) : null;
 
   const callNext = () => dispatch({ type: ACTIONS.CALL, random: Math.random() });
 
-  // Auto-call on the chosen pace, holding while a sheet is open.
+  // Auto-call on the chosen pace, holding while a sheet is open or every prize is won.
   const seq = event?.seq ?? 0;
   useEffect(() => {
-    if (!playing || !pace || busy || done) return;
+    if (!playing || !pace || busy || allWon || outOfNumbers) return;
     const timer = setTimeout(() => dispatch({ type: ACTIONS.CALL, random: Math.random() }), pace * 1000);
     return () => clearTimeout(timer);
-  }, [playing, pace, busy, done, seq, dispatch]);
+  }, [playing, pace, busy, allWon, outOfNumbers, seq, dispatch]);
 
   // Read each new call out (not the one on screen when the page loads).
   const spokenRef = useRef(seq);
@@ -44,28 +46,19 @@ export function CallerScreen({ state, dispatch }) {
     spokenRef.current = event.seq;
     if (event.type === "call") say(callFor(event.number).spoken);
     else if (event.type === "won") say(`${selectTeam(state, event.teamId)?.name ?? "Someone"} wins ${prizeInfo(event.prize)?.label}!`);
-    else if (event.type === "bogey") say("Bogey!");
   }, [event, say, state]);
 
-  if (showTickets) return <TicketsScreen state={state} dispatch={dispatch} onClose={() => setShowTickets(false)} />;
-
-  const claimResult = claim?.seq != null && event && event.seq > claim.seq && (event.type === "won" || event.type === "bogey") ? event : null;
-  const open = openPrizes(state);
-  const call = last ? callFor(last) : null;
+  const toast =
+    event?.type === "won"
+      ? { id: event.seq, tone: "hit", title: `${selectTeam(state, event.teamId)?.name} wins ${prizeInfo(event.prize)?.label}!`, detail: `+${prizeInfo(event.prize)?.points}` }
+      : event?.type === "undo"
+        ? { id: event.seq, tone: "info", title: `${prizeInfo(event.prize)?.label} is open again` }
+        : null;
 
   return (
-    <GameShell
-      teamColor="#7c2d12"
-      wide
-      right={
-        <>
-          <button type="button" className="btn btn-ghost h-10 px-3 text-sm" onClick={() => setShowTickets(true)}>
-            Tickets
-          </button>
-          <EndGameButton onClick={() => setConfirmEnd(true)} />
-        </>
-      }
-    >
+    <GameShell teamColor="#7c2d12" wide right={<EndGameButton onClick={() => setConfirmEnd(true)} />}>
+      <FeedbackToast message={toast} />
+
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-6">
         <section className="card flex flex-col items-center rounded-[1.75rem] p-5 text-center sm:p-7" aria-live="polite">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
@@ -74,7 +67,7 @@ export function CallerScreen({ state, dispatch }) {
           <div key={last ?? "none"} className={`housie-ball mt-4 ${last ? "anim-pop" : "housie-ball-empty"}`}>
             <span className="font-display tabular-nums">{last ?? "?"}</span>
           </div>
-          <p className="mt-3 min-h-7 font-display text-lg font-bold text-accent-3">{call?.nickname ?? (last ? "\u00a0" : "")}</p>
+          <p className="mt-3 min-h-7 font-display text-lg font-bold text-accent-3">{call?.nickname ?? ""}</p>
           {state.called.length > 1 ? (
             <ol className="mt-2 flex flex-wrap justify-center gap-1.5" aria-label="Previous numbers">
               {state.called
@@ -89,10 +82,21 @@ export function CallerScreen({ state, dispatch }) {
           ) : null}
 
           <div className="mt-5 grid w-full gap-2.5">
-            {done ? (
+            {allWon ? (
+              <button type="button" autoFocus className="btn btn-primary h-14 text-base" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
+                Every prize is won. See results
+              </button>
+            ) : outOfNumbers ? (
               <p className="text-sm font-semibold text-muted">All 90 numbers are out.</p>
             ) : pace ? (
-              <button type="button" className="btn btn-primary h-14 text-base" onClick={() => (last || playing ? setPlaying(!playing) : (setPlaying(true), callNext()))}>
+              <button
+                type="button"
+                className="btn btn-primary h-14 text-base"
+                onClick={() => {
+                  if (!last && !playing) callNext();
+                  setPlaying(!playing);
+                }}
+              >
                 {playing ? "Pause calling" : last ? "Resume calling" : "Start calling"}
               </button>
             ) : (
@@ -100,34 +104,50 @@ export function CallerScreen({ state, dispatch }) {
                 {last ? "Next number" : "Call the first number"}
               </button>
             )}
-            <button
-              type="button"
-              className="btn btn-secondary h-14 text-base font-bold"
-              disabled={!last || open.length === 0}
-              onClick={() => setClaim({})}
-            >
-              Claim a prize!
-            </button>
-            {pace && playing && !done ? <p className="text-xs text-subtle">A new number every {pace}s. Calling holds while a claim is checked.</p> : null}
+            {allWon ? null : (
+              <button type="button" className="btn btn-secondary h-14 text-base font-bold" disabled={!last} onClick={() => setClaim({})}>
+                Someone won a prize!
+              </button>
+            )}
+            {pace && playing && !allWon && !outOfNumbers ? (
+              <p className="text-xs text-subtle">A new number every {pace}s. Calling holds while you record a winner.</p>
+            ) : null}
           </div>
         </section>
 
         <div className="flex min-w-0 flex-col gap-4">
           <section aria-label="Prizes" className="card rounded-[1.5rem] p-4 sm:p-5">
-            <h2 className="px-1 font-display text-lg font-bold tracking-tight">Prizes</h2>
+            <h2 className="px-1 font-display text-lg font-bold tracking-tight">Who won what</h2>
             <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {selectPrizeBoard(state).map((prize) => {
                 const winner = prize.claim ? selectTeam(state, prize.claim.teamId) : null;
-                return (
-                  <li key={prize.key} className={`housie-prize ${winner ? "is-won" : ""}`}>
+                const body = (
+                  <>
                     <span className="block text-sm font-bold">{prize.label}</span>
                     <span className="block truncate text-xs" style={winner ? { color: teamText(winner.color) } : undefined}>
-                      {winner ? `${winner.name} · No. ${prize.claim.ticketNo}` : `${prize.points} pts · open`}
+                      {winner ? `${winner.name} · after ${prize.claim.after}` : "Open"}
                     </span>
+                  </>
+                );
+                return (
+                  <li key={prize.key}>
+                    {winner ? (
+                      <button
+                        type="button"
+                        className="housie-prize is-won w-full text-left"
+                        onClick={() => setUndo(prize.key)}
+                        aria-label={`${prize.label}: won by ${winner.name}. Tap to undo`}
+                      >
+                        {body}
+                      </button>
+                    ) : (
+                      <div className="housie-prize">{body}</div>
+                    )}
                   </li>
                 );
               })}
             </ul>
+            {state.claims.length ? <p className="mt-2 px-1 text-xs text-subtle">Tapped the wrong name? Tap the prize to undo it.</p> : null}
           </section>
 
           <section aria-label="Numbers called" className="card rounded-[1.5rem] p-3 sm:p-5">
@@ -146,14 +166,12 @@ export function CallerScreen({ state, dispatch }) {
       </div>
 
       <Dialog open={Boolean(claim)} onClose={() => setClaim(null)} labelledBy="claim-title" accent="#b45309">
-        {claimResult ? (
-          <ClaimResult state={state} event={claimResult} onDone={() => setClaim(null)} />
-        ) : !claim?.prize ? (
+        {!claim?.prize ? (
           <>
             <h2 id="claim-title" className="font-display text-2xl font-bold tracking-tight">
               Which prize?
             </h2>
-            <p className="text-sm text-muted">Calling is on hold while we check.</p>
+            <p className="text-sm text-muted">Calling is on hold. Check their ticket, then record it.</p>
             <ul className="mt-5 grid grid-cols-2 gap-2.5">
               {open.map((key) => {
                 const prize = prizeInfo(key);
@@ -171,13 +189,17 @@ export function CallerScreen({ state, dispatch }) {
                 );
               })}
             </ul>
+            <div className="mt-6 flex justify-end">
+              <button type="button" className="btn btn-secondary h-12 px-6" onClick={() => setClaim(null)}>
+                Cancel
+              </button>
+            </div>
           </>
         ) : (
           <>
             <h2 id="claim-title" className="font-display text-2xl font-bold tracking-tight">
-              Who&rsquo;s claiming {prizeInfo(claim.prize).label}?
+              Who won {prizeInfo(claim.prize).label}?
             </h2>
-            <p className="text-sm text-muted">We&rsquo;ll check their tickets against the {state.called.length} numbers called.</p>
             <ul className="mt-5 grid grid-cols-2 gap-2.5">
               {state.teams.map((team) => (
                 <li key={team.id}>
@@ -185,8 +207,8 @@ export function CallerScreen({ state, dispatch }) {
                     type="button"
                     className="btn btn-secondary h-14 w-full justify-start gap-2.5 px-3 text-left"
                     onClick={() => {
-                      setClaim({ ...claim, teamId: team.id, seq });
                       dispatch({ type: ACTIONS.CLAIM, teamId: team.id, prize: claim.prize });
+                      setClaim(null);
                     }}
                   >
                     <TeamBadge color={team.color} className="size-8 text-xs">
@@ -210,6 +232,17 @@ export function CallerScreen({ state, dispatch }) {
       </Dialog>
 
       <ConfirmDialog
+        open={Boolean(undo)}
+        title={undo ? `Undo ${prizeInfo(undo)?.label}?` : ""}
+        body="The prize goes back to open and the points come off."
+        confirmLabel="Undo"
+        onCancel={() => setUndo(null)}
+        onConfirm={() => {
+          dispatch({ type: ACTIONS.UNDO_CLAIM, prize: undo });
+          setUndo(null);
+        }}
+      />
+      <ConfirmDialog
         open={confirmEnd}
         title="End the game?"
         body="We’ll stop calling and show who won what."
@@ -222,36 +255,5 @@ export function CallerScreen({ state, dispatch }) {
         }}
       />
     </GameShell>
-  );
-}
-
-/** What the claim check found: the winning ticket, or the player's tickets for a bogey. */
-function ClaimResult({ state, event, onDone }) {
-  const team = selectTeam(state, event.teamId);
-  const prize = prizeInfo(event.prize);
-  const called = new Set(state.called);
-  const won = event.type === "won";
-  const tickets = won ? [event.ticketNo] : (team?.tickets ?? []);
-  return (
-    <>
-      <h2 id="claim-title" className={`font-display text-3xl font-extrabold tracking-tight ${won ? "" : "text-miss"}`}>
-        {won ? `${team?.name} wins ${prize.label}!` : "Bogey!"}
-      </h2>
-      <p className="mt-1 text-sm text-muted">
-        {won
-          ? `+${prize.points} points. Ticket No. ${event.ticketNo}, checked against the numbers called.`
-          : `${team?.name}'s ticket${tickets.length > 1 ? "s don't" : " doesn't"} have ${prize.label} yet. Shaded numbers have been called.`}
-      </p>
-      <div className="mt-4 grid gap-3">
-        {tickets.map((no) => (
-          <Ticket key={no} ticket={makeTicket(state.seed, no)} ticketNo={no} called={called} compact />
-        ))}
-      </div>
-      <div className="mt-6 flex justify-end">
-        <button type="button" autoFocus className="btn btn-primary h-12 px-6" onClick={onDone}>
-          Keep calling
-        </button>
-      </div>
-    </>
   );
 }

@@ -67,7 +67,7 @@ export function ResultsScreen({ state, dispatch }) {
 
       <div className="relative mt-8">
         <button type="button" autoFocus className="btn btn-primary h-14 w-full text-base sm:h-16 sm:text-lg" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
-          New game, new tickets <ArrowRightIcon size={20} />
+          New game <ArrowRightIcon size={20} />
         </button>
       </div>
     </GameShell>
