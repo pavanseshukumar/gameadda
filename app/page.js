@@ -36,6 +36,7 @@ function previewText(game, tile) {
   if (game.preview.style === "odd") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "housie") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "fuse") return tile === "💣" ? tile : null;
+  if (game.preview.style === "hum") return null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
   return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
@@ -119,6 +120,14 @@ function previewStyle(game, tile, i) {
       boxShadow: odd ? "0 0 0 2.5px #d42a4c" : CLAY_NUB,
       rotate: `${TILT[i % TILT.length] / 2}deg`,
       fontSize: "clamp(0.85rem,3.6vw,1.25rem)",
+    };
+  }
+  if (game.preview.style === "hum") {
+    // Sound bars: each tile is a bar this many tenths tall, centred.
+    const h = Number(tile) * 10;
+    return {
+      background: `linear-gradient(to right, #f3ecff 32%, transparent 32% 68%, #f3ecff 68%), linear-gradient(#f3ecff ${50 - h / 2}%, ${i % 2 ? "#db2777" : "#7c3aed"} ${50 - h / 2}% ${50 + h / 2}%, #f3ecff ${50 + h / 2}%)`,
+      boxShadow: "inset 0 0 0 1.5px #ddd0fb",
     };
   }
   if (game.preview.style === "fuse") {

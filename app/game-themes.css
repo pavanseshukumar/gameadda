@@ -1457,3 +1457,70 @@ html[data-page="fuse"] body { background: #fff1e6; }
   .bomb.is-lit, .bomb-spark, .bomb-stage.is-hot::before { animation: none; }
   .bomb-stage.is-hot::before { opacity: 0.6; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Hum It: lilac paper, deep violet ink, violet and pink.               */
+/* ------------------------------------------------------------------ */
+.theme-hum {
+  color-scheme: light;
+  --background: #f3ecff;
+  --foreground: #1e1033;
+  --panel: #fbf8ff;
+  --well: #e6dcfa;
+  --shade: #2e1a4f;
+  --fg-muted: #3f2d5c;
+  --fg-subtle: #5f4d7c;
+
+  --accent: #7c3aed;
+  --accent-2: #db2777;
+  --accent-2-ink: #fff;
+  --accent-3: #9d174d;
+  --accent-3-ink: #fff;
+  --hit: #15803d;
+  --hit-deep: #116530;
+  --miss: #be123c;
+  --miss-deep: #8f0e2d;
+
+  --select-bg: #1e1033;
+  --select-fg: #fbf8ff;
+  --select-mark: #f472b6;
+  --btn-primary-bg: #7c3aed;
+  --btn-primary-fg: #fff;
+  --btn-primary-depth: #5b21b6;
+  --key-bg: #fbf8ff;
+  --key-fg: #1e1033;
+
+  --tile-revealed: #fbf8ff;
+  --tile-revealed-fg: #1e1033;
+  --blob-a: #ddd0fb;
+  --blob-b: #fbcfe8;
+  --stage-glow: 22%;
+  --team-text-mix: 55%;
+  --font-display-face: var(--font-dial), system-ui, sans-serif;
+}
+html[data-page="hum"],
+html[data-page="hum"] body { background: #f3ecff; }
+
+/* The secret song card. */
+.hum-card {
+  background: linear-gradient(150deg, #7c3aed, #db2777);
+  color: #fff;
+  box-shadow: 0 22px 40px -24px rgb(91 33 182 / 0.8);
+}
+/* Bars bouncing while the clock runs. */
+.hum-wave { display: flex; align-items: center; gap: 6px; height: 4.5rem; }
+.hum-wave span {
+  width: 9px;
+  height: 30%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.hum-wave span:nth-child(even) { background: var(--accent-2); }
+.hum-wave[data-on="true"] span { animation: hum-bar 900ms ease-in-out infinite alternate; }
+@keyframes hum-bar {
+  from { height: 20%; }
+  to { height: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hum-wave[data-on="true"] span { animation: none; height: 60%; }
+}
