@@ -1759,3 +1759,70 @@ html[data-page="marble"] body { background: #e7efe6; }
 @media (prefers-reduced-motion: reduce) {
   .marble-banner.is-pass { animation: none; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Treasure Map: old parchment, sea teal, a red X; the hunt is at night. */
+/* ------------------------------------------------------------------ */
+.theme-treasure {
+  color-scheme: light;
+  --background: #f3e9d2;
+  --foreground: #2b2013;
+  --panel: #fcf7ec;
+  --well: #e6d6b3;
+  --shade: #3a2a15;
+  --fg-muted: #4c3b24;
+  --fg-subtle: #6f5a3c;
+
+  --accent: #0f766e;
+  --accent-2: #b91c1c;
+  --accent-2-ink: #fff;
+  --accent-3: #3a2a15;
+  --accent-3-ink: #fff;
+  --hit: #15803d;
+  --hit-deep: #116530;
+  --miss: #b91c1c;
+  --miss-deep: #7f1d1d;
+
+  --select-bg: #2b2013;
+  --select-fg: #fcf7ec;
+  --select-mark: #d4a017;
+  --btn-primary-bg: #0f766e;
+  --btn-primary-fg: #fff;
+  --btn-primary-depth: #0b4f4a;
+  --key-bg: #fcf7ec;
+  --key-fg: #2b2013;
+
+  --tile-revealed: #fcf7ec;
+  --tile-revealed-fg: #2b2013;
+  --blob-a: #e9d3a4;
+  --blob-b: #bfe0d8;
+  --stage-glow: 20%;
+  --team-text-mix: 55%;
+  --font-display-face: var(--font-felt), Georgia, serif;
+}
+html[data-page="treasure"],
+html[data-page="treasure"] body { background: #f3e9d2; }
+
+.map-card {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1.5px #d9c49a, 0 10px 24px -16px rgb(58 42 21 / 0.5);
+  background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgb(58 42 21 / 0.05) 27px 28px);
+}
+.map-x { color: #b91c1c; text-shadow: 0 3px 0 rgb(58 42 21 / 0.2); }
+
+/* Hiding and hunting: the phone's somewhere in the room, so keep the screen dim. */
+.map-night {
+  background: radial-gradient(120% 90% at 50% 40%, #12303a, #071318 70%);
+  color: #e9dcbc;
+  z-index: 50;
+}
+.map-clock { font-family: var(--font-felt), Georgia, serif; font-weight: 800; color: #d4a017; }
+.map-clock[data-low="true"] { color: #f87171; }
+.map-ghost { --btn-bg: rgb(255 255 255 / 0.08); --btn-fg: #e9dcbc; background: rgb(255 255 255 / 0.08); color: #e9dcbc; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); }
+.map-found {
+  background: radial-gradient(circle at 50% 40%, #d4a017, #9a6f0b);
+  color: #2b2013;
+  box-shadow: 0 0 0 8px rgb(212 160 23 / 0.18), 0 0 0 18px rgb(212 160 23 / 0.08), 0 20px 40px -12px rgb(0 0 0 / 0.8);
+}
+.map-found:active { transform: scale(0.97); }
+.map-pick { background: color-mix(in oklab, var(--player) 70%, #071318); color: #fff; }
