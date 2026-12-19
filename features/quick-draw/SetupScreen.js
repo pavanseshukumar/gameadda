@@ -74,7 +74,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
           />
         </div>
         <p className="px-1 text-sm text-muted">
-          Seating: players 1 and 2 on the near side of the phone, players 3 and 4 across the table (their corners are upside down for them).
+          Seating: two players face each other across the phone. Three sit side by side, a stripe each. Four play two a side, with the far pair’s corners upside down for them.
         </p>
       </section>
     </TeamSetup>
