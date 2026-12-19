@@ -1583,7 +1583,14 @@ html[data-page="saloon"] body { background: #f6e7cf; }
 .draw-half + .draw-half { box-shadow: inset 1px 0 0 rgb(0 0 0 / 0.18); }
 .draw-tag { background: var(--player); color: #fff; }
 .draw-arena[data-signal="wait"] .draw-half { background: #2b1a10; color: #f6e7cf; }
-.draw-arena[data-signal="decoy"] .draw-half { background: #facc15; color: #2b1a10; }
+/* Fake-outs: only real green (#16a34a) counts. */
+.draw-arena[data-signal="fake-yellow"] .draw-half { background: #facc15; color: #2b1a10; }
+.draw-arena[data-signal="fake-red"] .draw-half { background: #dc2626; color: #fff; }
+.draw-arena[data-signal="fake-blue"] .draw-half { background: #2563eb; color: #fff; }
+.draw-arena[data-signal="fake-teal"] .draw-half { background: #0d9488; color: #fff; }
+.draw-arena[data-signal="fake-flicker"] .draw-half { background: #4d9a3a; color: #f6e7cf; transition: none; }
+.draw-arena:is([data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
+.draw-arena:is([data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-half[data-compact="true"] .draw-big { font-size: clamp(2.4rem, 13vw, 4.5rem); }
 .draw-arena[data-signal="go"] .draw-half { background: #16a34a; color: #fff; }
 .draw-arena[data-signal="go"] .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
 .draw-arena[data-signal="go"] .draw-half[data-compact="true"] .draw-big { font-size: clamp(2.4rem, 13vw, 4.5rem); }

@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { ACTIONS, DECOY_MS, DUEL } from "@/lib/games/quick-draw/engine";
+import { ACTIONS, DUEL, FAKES } from "@/lib/games/quick-draw/engine";
 
 /**
  * The draw: the phone lies flat in the middle and each player gets a zone.
@@ -82,20 +82,28 @@ export function DuelScreen({ state, dispatch }) {
   );
 }
 
-/** "ready" | "wait" | "decoy" | "go" | "point", driven by the draw's timestamps. */
+/**
+ * "ready" | "wait" | "go" | "point", or "fake-<kind>" while a fake-out shows
+ * (see FAKES in the engine). Driven by the draw's timestamps.
+ */
 function useSignal(duel) {
   // `live` is tagged with the draw it belongs to, so a new draw starts on "wait".
   const [live, setLive] = useState({ key: null, value: "wait" });
   const { status, goAt, decoys } = duel;
-  const key = status === DUEL.ARMED ? `${goAt}:${decoys.join(",")}` : null;
+  const key = status === DUEL.ARMED ? `${goAt}:${decoys.map((d) => d.at).join(",")}` : null;
 
   useEffect(() => {
     if (!key) return;
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, Math.max(0, ms - Date.now())));
-    for (const d of decoys) {
-      at(d, () => setLive({ key, value: "decoy" }));
-      at(d + DECOY_MS, () => setLive({ key, value: "wait" }));
+    for (const { at: when, kind } of decoys) {
+      if (kind === "buzz") {
+        // Feels exactly like green going off; the screen doesn't change.
+        at(when, () => navigator.vibrate?.(40));
+        continue;
+      }
+      at(when, () => setLive({ key, value: `fake-${kind}` }));
+      at(when + FAKES[kind], () => setLive({ key, value: "wait" }));
     }
     at(goAt, () => {
       setLive({ key, value: "go" });
@@ -130,8 +138,12 @@ function Zone({ player, target, signal, duel, compact, flipped, onTap }) {
   } else if (signal === "ready") {
     big = player.name;
     small = "Thumb ready. Don’t touch yet.";
-  } else if (signal === "decoy") {
+  } else if (signal === "fake-yellow") {
     big = "Not yet!";
+    small = player.name;
+  } else if (signal === "fake-red" || signal === "fake-blue" || signal === "fake-teal") {
+    // The words lie: only a green screen counts.
+    big = "TAP!";
     small = player.name;
   } else if (signal === "go") {
     big = "TAP!";
