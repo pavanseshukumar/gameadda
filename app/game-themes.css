@@ -2006,7 +2006,7 @@ html[data-page="rope"] body { background: #f4efe6; }
 html[data-page="vault"],
 html[data-page="vault"] body { background: #eceef6; }
 
-.code-board { background: #1e2240; box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.4); max-height: 46dvh; overflow-y: auto; }
+.code-board { background: #1e2240; box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.4); max-height: max(8.5rem, calc(100dvh - 26rem)); overflow-y: auto; }
 .code-board li:not(.code-row) { color: #a5abd0; }
 .code-row { background: rgb(255 255 255 / 0.06); color: #e6e8f8; }
 .code-row .text-muted, .code-row .text-subtle { color: #a5abd0; }
@@ -2019,3 +2019,14 @@ html[data-page="vault"] body { background: #eceef6; }
 .code-clue[data-kind="near"] { box-shadow: inset 0 0 0 2px #f8fafc; }
 .code-clue[data-kind="none"] { background: rgb(255 255 255 / 0.12); }
 .tug-big { text-shadow: 0 2px 0 rgb(0 0 0 / 0.08); }
+/* Code Breaker: each guessed peg says how it did. */
+.code-peg[data-mark="none"] { opacity: 0.35; filter: saturate(0.4); }
+.code-peg[data-mark="exact"] { box-shadow: 0 0 0 2px #22c55e, inset 0 -2px 3px rgb(0 0 0 / 0.3); }
+.code-peg[data-mark="near"] { box-shadow: 0 0 0 2px #f59e0b, inset 0 -2px 3px rgb(0 0 0 / 0.3); }
+.code-mark { color: #fff; font-weight: 800; box-shadow: 0 0 0 1.5px #1e2240; }
+.code-mark[data-kind="exact"] { background: #22c55e; }
+.code-mark[data-kind="near"] { background: #f59e0b; }
+.code-clue[data-kind="exact"] { background: #22c55e; }
+.code-clue[data-kind="near"] { background: transparent; box-shadow: inset 0 0 0 2px #f59e0b; }
+.code-count[data-kind="exact"] { color: #4ade80; }
+.code-count[data-kind="near"] { color: #fbbf24; }

@@ -7,7 +7,7 @@ import { LEVELS, MAX_PLAYERS, ROUND_OPTIONS, defaultPlayerName, playerColor } fr
 
 const RULES = [
   { title: "A secret code", body: "The phone hides a row of coloured pegs. Guess the whole row: every peg has a colour and a symbol." },
-  { title: "Read the clues", body: "Each guess gets two numbers: exact (right colour, right spot) and near (right colour, wrong spot). Use them to narrow it down." },
+  { title: "Read the clues", body: "Every peg you guess is marked: ✓ means right colour in the right spot, ↔ means that colour is in the code but somewhere else, and a faded peg isn’t in the code at all." },
   { title: "Crack it", body: "Together: crack it before the guesses run out. Race: take turns on the same board, and whoever cracks it wins the round. Everyone sees every clue." },
 ];
 

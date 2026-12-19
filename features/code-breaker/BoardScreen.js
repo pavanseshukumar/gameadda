@@ -5,7 +5,7 @@ import { EndGameButton } from "@/components/game/EndGameButton";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { ArrowRightIcon } from "@/components/ui/icons";
-import { ACTIONS, PEGS, PHASES, guessesLeft, levelOf, selectLastRound, selectPlayer, selectTurnPlayer } from "@/lib/games/code-breaker/engine";
+import { ACTIONS, PEGS, PHASES, guessesLeft, levelOf, marks, selectLastRound, selectPlayer, selectTurnPlayer } from "@/lib/games/code-breaker/engine";
 import { Clues, Peg } from "./Peg";
 
 /** The board: the hidden code, every guess so far with its clues, and the row being built. */
@@ -97,8 +97,8 @@ export function BoardScreen({ state, dispatch }) {
               <span className="w-5 text-right text-xs font-bold text-subtle tabular-nums">{i + 1}</span>
               {who ? <span className="size-2.5 shrink-0 rounded-full" style={{ background: who.color }} title={who.name} aria-label={who.name} /> : null}
               <span className="flex gap-1">
-                {g.pegs.map((p, j) => (
-                  <Peg key={j} index={p} size="sm" />
+                {marks(state.code, g.pegs).map((m, j) => (
+                  <Peg key={j} index={g.pegs[j]} size="sm" mark={m} />
                 ))}
               </span>
               <span className="ml-auto">
@@ -121,10 +121,10 @@ export function BoardScreen({ state, dispatch }) {
                 </button>
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap justify-center gap-2" aria-label="Colours">
+            <div className="mx-auto mt-3 flex max-w-md justify-center gap-1.5" aria-label="Colours">
               {PEGS.slice(0, level.colors).map((peg, i) => (
-                <button key={i} type="button" data-peg={i} onClick={add} disabled={full || (!level.repeats && row.includes(i))} className="code-key rounded-full p-0.5" aria-label={`Add ${peg.name}`}>
-                  <Peg index={i} />
+                <button key={i} type="button" data-peg={i} onClick={add} disabled={full || (!level.repeats && row.includes(i))} className="code-key min-w-0 max-w-12 flex-1 rounded-full p-0.5" aria-label={`Add ${peg.name}`}>
+                  <Peg index={i} size="fill" />
                 </button>
               ))}
             </div>
