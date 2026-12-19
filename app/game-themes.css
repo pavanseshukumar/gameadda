@@ -1579,12 +1579,16 @@ html[data-page="saloon"] body { background: #f6e7cf; }
 }
 .draw-half:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 .draw-big { font-size: clamp(2.4rem, 13vw, 5rem); }
+.draw-half[data-compact="true"] .draw-big { font-size: clamp(1.6rem, 8.5vw, 3.25rem); }
+.draw-half + .draw-half { box-shadow: inset 1px 0 0 rgb(0 0 0 / 0.18); }
+.draw-tag { background: var(--player); color: #fff; }
 .draw-arena[data-signal="wait"] .draw-half { background: #2b1a10; color: #f6e7cf; }
 .draw-arena[data-signal="decoy"] .draw-half { background: #facc15; color: #2b1a10; }
 .draw-arena[data-signal="go"] .draw-half { background: #16a34a; color: #fff; }
 .draw-arena[data-signal="go"] .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
-.draw-half[data-outcome="won"] { background: color-mix(in oklab, var(--player) 88%, #000); color: #fff; }
-.draw-half[data-outcome="foul"] { background: #fecaca; color: #7f1d1d; }
-.draw-half[data-outcome="lost"] { background: var(--well); color: var(--fg-muted); }
+.draw-arena[data-signal="go"] .draw-half[data-compact="true"] .draw-big { font-size: clamp(2.4rem, 13vw, 4.5rem); }
+.draw-arena .draw-half[data-outcome="won"] { background: color-mix(in oklab, var(--player) 88%, #000); color: #fff; }
+.draw-arena .draw-half[data-outcome="foul"] { background: #fecaca; color: #7f1d1d; }
+.draw-arena .draw-half[data-outcome="lost"] { background: var(--well); color: var(--fg-muted); }
 .draw-pip { box-shadow: inset 0 0 0 2px currentColor; opacity: 0.6; }
 .draw-pip[data-on="true"] { background: currentColor; opacity: 1; }

@@ -5,7 +5,6 @@ import { quickDrawStore } from "@/lib/games/quick-draw/store";
 import { ACTIONS, PHASES } from "@/lib/games/quick-draw/engine";
 import { SetupScreen } from "./SetupScreen";
 import { DuelScreen } from "./DuelScreen";
-import { MatchOverScreen } from "./MatchOverScreen";
 import { ResultsScreen } from "./ResultsScreen";
 
 /** Top-level client component: restores the saved session and routes by phase. */
@@ -22,10 +21,8 @@ export function QuickDrawGame() {
   }
 
   switch (state.phase) {
-    case PHASES.MATCH:
+    case PHASES.PLAY:
       return <DuelScreen state={state} dispatch={dispatch} />;
-    case PHASES.MATCH_OVER:
-      return <MatchOverScreen state={state} dispatch={dispatch} />;
     case PHASES.FINISHED:
       return <ResultsScreen state={state} dispatch={dispatch} />;
     default:
