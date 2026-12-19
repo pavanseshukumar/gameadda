@@ -8,7 +8,9 @@ import { ACTIONS, DUEL, FAKES } from "@/lib/games/quick-draw/engine";
  * The draw: the phone lies flat in the middle and each player gets a zone.
  * Players 1–2 sit on the near side (bottom row); players 3–4 across the table
  * (top row, drawn upside down). With two players each gets a whole half.
- * A strip across the middle holds the Start button.
+ * A strip across the middle holds the Start button. With three players the
+ * zones stand side by side like a flag, everyone on the same side, and the
+ * strip sits along the bottom.
  */
 export function DuelScreen({ state, dispatch }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -17,6 +19,7 @@ export function DuelScreen({ state, dispatch }) {
   const signal = useSignal(duel);
   const [near, far] = players.length === 2 ? [[players[0]], [players[1]]] : [players.slice(0, 2), players.slice(2)];
   const compact = players.length > 2;
+  const columns = players.length === 3;
 
   const arm = () => dispatch({ type: ACTIONS.ARM, now: Date.now(), random: Math.random() });
   const tap = (playerId) => {
@@ -41,30 +44,42 @@ export function DuelScreen({ state, dispatch }) {
       signal={signal}
       duel={duel}
       compact={compact}
+      narrow={columns}
       flipped={flipped}
       onTap={tap}
     />
   );
 
+  const strip = (
+    <div className="draw-strip relative z-10 flex items-center justify-between gap-2 px-3 py-2">
+      <button type="button" className="btn btn-ghost h-10 px-3 text-sm" onClick={() => setConfirmEnd(true)} disabled={armed}>
+        End
+      </button>
+      {armed ? (
+        <span className="font-display text-sm font-bold uppercase tracking-[0.2em] text-muted">Hands ready</span>
+      ) : (
+        <button type="button" autoFocus className="btn btn-primary h-12 min-w-40 px-6 text-base" onClick={arm}>
+          {state.draws === 0 ? "Start" : "Next draw"}
+        </button>
+      )}
+      <span className="w-16 text-right text-xs font-semibold text-subtle tabular-nums">First to {state.settings.target}</span>
+    </div>
+  );
+
   return (
     <div className="draw-arena fixed inset-0 flex flex-col select-none" data-signal={signal}>
-      <div className="flex min-h-0 flex-1">{far.map((p) => zone(p, true))}</div>
-
-      <div className="draw-strip relative z-10 flex items-center justify-between gap-2 px-3 py-2">
-        <button type="button" className="btn btn-ghost h-10 px-3 text-sm" onClick={() => setConfirmEnd(true)} disabled={armed}>
-          End
-        </button>
-        {armed ? (
-          <span className="font-display text-sm font-bold uppercase tracking-[0.2em] text-muted">Hands ready</span>
-        ) : (
-          <button type="button" autoFocus className="btn btn-primary h-12 min-w-40 px-6 text-base" onClick={arm}>
-            {state.draws === 0 ? "Start" : "Next draw"}
-          </button>
-        )}
-        <span className="w-16 text-right text-xs font-semibold text-subtle tabular-nums">First to {state.settings.target}</span>
-      </div>
-
-      <div className="flex min-h-0 flex-1">{near.map((p) => zone(p, false))}</div>
+      {columns ? (
+        <>
+          <div className="flex min-h-0 flex-1">{players.map((p) => zone(p, false))}</div>
+          {strip}
+        </>
+      ) : (
+        <>
+          <div className="flex min-h-0 flex-1">{far.map((p) => zone(p, true))}</div>
+          {strip}
+          <div className="flex min-h-0 flex-1">{near.map((p) => zone(p, false))}</div>
+        </>
+      )}
 
       <ConfirmDialog
         open={confirmEnd}
@@ -117,7 +132,7 @@ function useSignal(duel) {
   return live.key === key ? live.value : "wait";
 }
 
-function Zone({ player, target, signal, duel, compact, flipped, onTap }) {
+function Zone({ player, target, signal, duel, compact, narrow, flipped, onTap }) {
   const fouled = duel.fouls.includes(player.id);
   const point = signal === "point" ? duel.point : null;
   const won = point?.winnerId === player.id;
@@ -156,9 +171,10 @@ function Zone({ player, target, signal, duel, compact, flipped, onTap }) {
   return (
     <button
       type="button"
-      className={`draw-half relative flex min-w-0 flex-1 flex-col items-center justify-center gap-2 px-3 text-center ${flipped ? "rotate-180" : ""}`}
+      className={`draw-half relative flex min-w-0 flex-1 flex-col items-center justify-center gap-2 px-2 text-center ${flipped ? "rotate-180" : ""}`}
       data-outcome={outcome ?? undefined}
       data-compact={compact}
+      data-narrow={narrow}
       style={{ "--player": player.color }}
       onPointerDown={(e) => {
         e.preventDefault();

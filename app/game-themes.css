@@ -1597,5 +1597,8 @@ html[data-page="saloon"] body { background: #f6e7cf; }
 .draw-arena .draw-half[data-outcome="won"] { background: color-mix(in oklab, var(--player) 88%, #000); color: #fff; }
 .draw-arena .draw-half[data-outcome="foul"] { background: #fecaca; color: #7f1d1d; }
 .draw-arena .draw-half[data-outcome="lost"] { background: var(--well); color: var(--fg-muted); }
+/* Three zones side by side: narrow columns need smaller words. */
+.draw-arena .draw-half[data-narrow="true"] .draw-big { font-size: clamp(1.35rem, 7.5vw, 2.6rem); }
+.draw-arena:is([data-signal="go"], [data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-half[data-narrow="true"] .draw-big { font-size: clamp(2rem, 11vw, 3.4rem); }
 .draw-pip { box-shadow: inset 0 0 0 2px currentColor; opacity: 0.6; }
 .draw-pip[data-on="true"] { background: currentColor; opacity: 1; }
