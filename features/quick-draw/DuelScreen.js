@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { ConfirmDialog } from "@/components/ui/Dialog";
+import { XIcon } from "@/components/ui/icons";
 import { ACTIONS, DUEL, FAKES } from "@/lib/games/quick-draw/engine";
 
 /**
@@ -43,7 +44,7 @@ export function DuelScreen({ state, dispatch }) {
   return (
     <div className="draw-arena fixed inset-0 flex flex-col select-none" data-signal={signal}>
       {pie ? (
-        <PieArena players={players} common={common}>
+        <PieArena players={players} common={common} onEnd={armed ? null : () => setConfirmEnd(true)}>
           {armed ? (
             <span className="font-display text-xs font-bold uppercase leading-relaxed tracking-[0.2em] text-muted">
               Hands
@@ -51,14 +52,9 @@ export function DuelScreen({ state, dispatch }) {
               ready
             </span>
           ) : (
-            <>
-              <button type="button" autoFocus className="draw-hub-go font-display" onClick={arm}>
-                {startLabel}
-              </button>
-              <button type="button" className="text-xs font-semibold text-muted underline-offset-2 hover:underline" onClick={() => setConfirmEnd(true)}>
-                End game
-              </button>
-            </>
+            <button type="button" autoFocus className="draw-hub-go font-display" onClick={arm}>
+              {startLabel}
+            </button>
           )}
         </PieArena>
       ) : (
@@ -159,7 +155,7 @@ function centroid(poly) {
   return [cx / (3 * a), cy / (3 * a)];
 }
 
-function PieArena({ players, common, children }) {
+function PieArena({ players, common, onEnd, children }) {
   const { w, h } = useViewport();
   const { c, rays, slices } = pieSlices(players.length, w, h);
   return (
@@ -174,6 +170,12 @@ function PieArena({ players, common, children }) {
       </svg>
       <div className="draw-hub absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full text-center">
         {children}
+        {/* End rides on the hub's rim, so it takes nobody's slice. Hidden during a draw. */}
+        {onEnd ? (
+          <button type="button" className="draw-end absolute -right-1 -top-1 grid size-9 place-items-center rounded-full" onClick={onEnd} aria-label="End game">
+            <XIcon size={16} strokeWidth={3} />
+          </button>
+        ) : null}
       </div>
     </div>
   );

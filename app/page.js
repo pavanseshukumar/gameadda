@@ -38,6 +38,8 @@ function previewText(game, tile) {
   if (game.preview.style === "fuse") return tile === "💣" ? tile : null;
   if (game.preview.style === "hum") return null;
   if (game.preview.style === "draw") return tile === "g" ? "GO" : null;
+  if (game.preview.style === "lcd") return tile;
+  if (game.preview.style === "marble") return null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
   return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
@@ -127,6 +129,24 @@ function previewStyle(game, tile, i) {
     // The light: dark waits, one yellow fake-out, then green.
     const bg = { w: "#2b1a10", y: "#facc15", g: "#16a34a" }[tile];
     return { background: bg, color: "#fff", fontSize: "clamp(0.6rem,2.6vw,0.9rem)", fontWeight: 800 };
+  }
+  if (game.preview.style === "marble") {
+    // Green felt; one tile holds the glass marble.
+    const felt = "radial-gradient(circle at 50% 45%, #3f7a5c, #2a5a42 80%)";
+    return tile
+      ? { background: `radial-gradient(circle at 38% 34%, #fff 0 6%, #9fd9ff 14%, #2563eb 34%, #172554 46%, transparent 48%), ${felt}`, boxShadow: "inset 0 0 0 1.5px #c9a44c" }
+      : { background: felt, boxShadow: "inset 0 0 0 1.5px #c9a44c" };
+  }
+  if (game.preview.style === "lcd") {
+    // A stopwatch readout: pale digits on dark glass; the "?" one still hidden.
+    return {
+      background: "#1b2420",
+      color: tile === "?" ? "#d9481c" : "#d9f99d",
+      fontFamily: "var(--font-arcade), ui-monospace, monospace",
+      fontWeight: 700,
+      fontSize: "clamp(0.8rem,3.4vw,1.2rem)",
+      boxShadow: "inset 0 0 0 1.5px #3c4a43",
+    };
   }
   if (game.preview.style === "hum") {
     // Sound bars: each tile is a bar this many tenths tall, centred.
