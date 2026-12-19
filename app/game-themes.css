@@ -1579,8 +1579,6 @@ html[data-page="saloon"] body { background: #f6e7cf; }
 }
 .draw-half:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 .draw-big { font-size: clamp(2.4rem, 13vw, 5rem); }
-.draw-half[data-compact="true"] .draw-big { font-size: clamp(1.6rem, 8.5vw, 3.25rem); }
-.draw-half + .draw-half { box-shadow: inset 1px 0 0 rgb(0 0 0 / 0.18); }
 .draw-tag { background: var(--player); color: #fff; }
 .draw-arena[data-signal="wait"] .draw-half { background: #2b1a10; color: #f6e7cf; }
 /* Fake-outs: only real green (#16a34a) counts. */
@@ -1590,15 +1588,26 @@ html[data-page="saloon"] body { background: #f6e7cf; }
 .draw-arena[data-signal="fake-teal"] .draw-half { background: #0d9488; color: #fff; }
 .draw-arena[data-signal="fake-flicker"] .draw-half { background: #4d9a3a; color: #f6e7cf; transition: none; }
 .draw-arena:is([data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
-.draw-arena:is([data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-half[data-compact="true"] .draw-big { font-size: clamp(2.4rem, 13vw, 4.5rem); }
 .draw-arena[data-signal="go"] .draw-half { background: #16a34a; color: #fff; }
 .draw-arena[data-signal="go"] .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
-.draw-arena[data-signal="go"] .draw-half[data-compact="true"] .draw-big { font-size: clamp(2.4rem, 13vw, 4.5rem); }
 .draw-arena .draw-half[data-outcome="won"] { background: color-mix(in oklab, var(--player) 88%, #000); color: #fff; }
 .draw-arena .draw-half[data-outcome="foul"] { background: #fecaca; color: #7f1d1d; }
 .draw-arena .draw-half[data-outcome="lost"] { background: var(--well); color: var(--fg-muted); }
-/* Three zones side by side: narrow columns need smaller words. */
-.draw-arena .draw-half[data-narrow="true"] .draw-big { font-size: clamp(1.35rem, 7.5vw, 2.6rem); }
-.draw-arena:is([data-signal="go"], [data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-half[data-narrow="true"] .draw-big { font-size: clamp(2rem, 11vw, 3.4rem); }
+/* Pie (3–4 players): slices meet at a round hub holding the Start button. */
+.draw-arena .draw-slice .draw-big { font-size: clamp(1.6rem, 8vw, 2.4rem); }
+.draw-arena:is([data-signal="go"], [data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-slice .draw-big { font-size: clamp(2.2rem, 12vw, 3.4rem); }
+.draw-ray { stroke: rgb(0 0 0 / 0.22); stroke-width: 2; }
+.draw-hub {
+  width: clamp(6.25rem, 30vw, 8.5rem); aspect-ratio: 1;
+  background: var(--panel);
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.18), 0 10px 30px -10px rgb(0 0 0 / 0.6);
+}
+.draw-hub-go {
+  width: 66%; aspect-ratio: 1; border-radius: 9999px;
+  background: var(--accent); color: #fff;
+  font-weight: 800; font-size: clamp(0.8rem, 3.6vw, 1rem); line-height: 1.05;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--accent) 60%, #000);
+}
+.draw-hub-go:active { transform: translateY(2px); box-shadow: 0 2px 0 color-mix(in oklab, var(--accent) 60%, #000); }
 .draw-pip { box-shadow: inset 0 0 0 2px currentColor; opacity: 0.6; }
 .draw-pip[data-on="true"] { background: currentColor; opacity: 1; }
