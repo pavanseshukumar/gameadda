@@ -41,6 +41,9 @@ function previewText(game, tile) {
   if (game.preview.style === "lcd") return tile;
   if (game.preview.style === "marble") return null;
   if (game.preview.style === "map") return tile || null;
+  if (game.preview.style === "dots") return null;
+  if (game.preview.style === "tug") return null;
+  if (game.preview.style === "pegs") return tile === "●" || tile === "○" ? tile : null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
   return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
@@ -130,6 +133,26 @@ function previewStyle(game, tile, i) {
     // The light: dark waits, one yellow fake-out, then green.
     const bg = { w: "#2b1a10", y: "#facc15", g: "#16a34a" }[tile];
     return { background: bg, color: "#fff", fontSize: "clamp(0.6rem,2.6vw,0.9rem)", fontWeight: 800 };
+  }
+  if (game.preview.style === "dots") {
+    // Night-blue mat; some squares hold a player's dot.
+    const mat = "#1b2147";
+    return tile
+      ? { background: `radial-gradient(circle, ${tile} 0 38%, transparent 40%), ${mat}`, boxShadow: "inset 0 0 0 1.5px #2f3770" }
+      : { background: mat, boxShadow: "inset 0 0 0 1.5px #2f3770" };
+  }
+  if (game.preview.style === "tug") {
+    // A rope across the strip: red end, knot in the middle, blue end.
+    const rope = "linear-gradient(#f4efe6 0 40%, #b98a4b 40% 60%, #f4efe6 60%)";
+    if (tile === "k") return { background: `radial-gradient(circle, #facc15 0 30%, #231a10 32% 38%, transparent 40%), ${rope}`, boxShadow: "none" };
+    if (tile === "r" || tile === "b") return { background: tile === "r" ? "#dc2626" : "#2563eb", borderRadius: "999px", boxShadow: CLAY_NUB };
+    return { background: rope, boxShadow: "none" };
+  }
+  if (game.preview.style === "pegs") {
+    // Glossy pegs on the dark board, then the clue marks.
+    if (!tile) return { background: "transparent", boxShadow: "none" };
+    if (tile === "●" || tile === "○") return { background: "#1e2240", color: "#f8fafc", fontSize: "clamp(0.7rem,3vw,1rem)", borderRadius: "999px" };
+    return { background: `radial-gradient(circle at 35% 30%, color-mix(in oklab, ${tile} 55%, #fff), ${tile} 62%)`, borderRadius: "999px", boxShadow: "inset 0 -2px 3px rgb(0 0 0 / 0.3), 0 0 0 2px #1e2240" };
   }
   if (game.preview.style === "map") {
     // Parchment squares; a dotted trail leads to a red X.
