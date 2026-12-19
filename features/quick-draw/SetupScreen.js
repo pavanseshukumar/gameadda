@@ -74,7 +74,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
           />
         </div>
         <p className="px-1 text-sm text-muted">
-          Seating: two players face each other across the phone. Three sit side by side, a stripe each. Four play two a side, with the far pair’s corners upside down for them.
+          Seating: lay the phone flat. Two players face each other across it. With three or four, the screen splits like a pie: sit at the edge your slice points to (player 1 at the bottom, then clockwise).
         </p>
       </section>
     </TeamSetup>
