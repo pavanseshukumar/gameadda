@@ -5,16 +5,8 @@ import { ACTIONS, selectSeekers } from "@/lib/games/treasure-map/engine";
 import { clock } from "./Scores";
 import { useNow } from "./useNow";
 
-/**
- * How the phone chirps: the gap between chirps (ms) and how loud (0–1), each
- * picked at random per chirp. In the last FINAL_MS the chirps come twice as often.
- */
-const CHIRPS = {
-  easy: { gap: [2500, 4500], volume: [0.7, 1] },
-  normal: { gap: [3500, 7000], volume: [0.25, 1] },
-  hard: { gap: [5000, 10000], volume: [0.06, 0.9] },
-};
-const FINAL_MS = 20000;
+/** With tricky volume, each chirp is somewhere between whisper and full. */
+const TRICKY = [0.1, 1];
 const between = ([lo, hi]) => lo + Math.random() * (hi - lo);
 
 /** The hunt: a dim screen (it's hidden, after all), chirps, and a big Found it! button. */
@@ -26,24 +18,25 @@ export function HuntScreen({ state, dispatch, sound }) {
   const left = state.huntEndsAt - now;
   const seekers = selectSeekers(state);
 
-  // Chirp, wait a random while, chirp again.
+  // A chirp every interval, counted from the start of the hunt (so a reload stays on the beat).
   useEffect(() => {
-    const style = CHIRPS[state.settings.chirps] ?? CHIRPS.normal;
+    const every = state.settings.intervalSec * 1000;
     let timer;
-    const next = () => {
-      const remaining = state.huntEndsAt - Date.now();
-      if (remaining <= 0) return;
-      if (sound.running()) {
-        sound.chirp(between(style.volume));
-        setMuted(false);
-      } else setMuted(true);
-      const gap = between(style.gap) * (remaining < FINAL_MS ? 0.5 : 1);
-      timer = setTimeout(next, gap);
+    const schedule = () => {
+      const since = Date.now() - state.huntStartedAt;
+      const wait = every - (since % every);
+      timer = setTimeout(() => {
+        if (Date.now() >= state.huntEndsAt) return;
+        if (sound.running()) {
+          sound.chirp(state.settings.trickyVolume ? between(TRICKY) : 1);
+          setMuted(false);
+        } else setMuted(true);
+        schedule();
+      }, wait);
     };
-    // First chirp soon after the horn.
-    timer = setTimeout(next, 1500);
+    schedule();
     return () => clearTimeout(timer);
-  }, [state.huntEndsAt, state.settings.chirps, sound]);
+  }, [state.huntStartedAt, state.huntEndsAt, state.settings.intervalSec, state.settings.trickyVolume, sound]);
 
   const timeUp = useEffectEvent(() => dispatch({ type: ACTIONS.TIME_UP, now: Date.now() }));
   useEffect(() => {
@@ -60,7 +53,7 @@ export function HuntScreen({ state, dispatch, sound }) {
   return (
     <div className="map-night fixed inset-0 flex flex-col items-center px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-center">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-60">The hunt is on</p>
-      <p className="map-clock mt-1 text-5xl tabular-nums" data-low={left < FINAL_MS}>
+      <p className="map-clock mt-1 text-5xl tabular-nums" data-low={left < 20000}>
         {clock(left)}
       </p>
 
@@ -101,7 +94,9 @@ export function HuntScreen({ state, dispatch, sound }) {
           The chirps are off. Tap here to turn them back on.
         </button>
       ) : (
-        <p className="text-sm opacity-50">Listen… loud doesn’t always mean close.</p>
+        <p className="text-sm opacity-50">
+          A chirp every {state.settings.intervalSec}s{state.settings.trickyVolume ? ". Loud doesn’t always mean close." : "."}
+        </p>
       )}
     </div>
   );

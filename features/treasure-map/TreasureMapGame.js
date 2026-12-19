@@ -5,7 +5,6 @@ import { treasureMapStore } from "@/lib/games/treasure-map/store";
 import { ACTIONS, PHASES } from "@/lib/games/treasure-map/engine";
 import { SetupScreen } from "./SetupScreen";
 import { ReadyScreen } from "./ReadyScreen";
-import { HideScreen } from "./HideScreen";
 import { HuntScreen } from "./HuntScreen";
 import { RoundResultScreen } from "./RoundResultScreen";
 import { ResultsScreen } from "./ResultsScreen";
@@ -28,8 +27,6 @@ export function TreasureMapGame() {
   switch (state.phase) {
     case PHASES.READY:
       return <ReadyScreen state={state} dispatch={dispatch} sound={sound} />;
-    case PHASES.HIDING:
-      return <HideScreen state={state} dispatch={dispatch} sound={sound} />;
     case PHASES.HUNTING:
       return <HuntScreen state={state} dispatch={dispatch} sound={sound} />;
     case PHASES.RESULT:
