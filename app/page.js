@@ -31,6 +31,7 @@ function previewText(game, tile) {
   if (game.preview.style === "marks") return tile ? tile.split(":")[0] : null;
   if (game.preview.style === "swipe") return tile;
   if (game.preview.style === "picture") return tile;
+  if (game.preview.style === "curtain") return tile === "c" ? null : tile || null;
   if (game.preview.style === "emoji") return tile || "?";
   if (game.preview.style === "script") return tile || null;
   if (game.preview.style === "roll") return tile || null;
@@ -249,6 +250,11 @@ function previewStyle(game, tile, i) {
       };
     }
     return { background: tile.split("|")[1], boxShadow: CLAY_NUB, fontSize: "clamp(0.8rem,3.4vw,1.15rem)" };
+  }
+  if (game.preview.style === "curtain") {
+    // Velvet curtain folds either side of a gold-lit stage.
+    if (tile === "c") return { background: "repeating-linear-gradient(90deg, #8f1218 0 5px, #b91c1c 5px 10px)", borderRadius: "0.3rem 0.3rem 0.5rem 0.5rem", boxShadow: CLAY_NUB };
+    return { background: "radial-gradient(circle at 50% 30%, #fde7a8, #f5b83d 70%)", borderRadius: "0.3rem", boxShadow: "none", fontSize: "clamp(0.8rem, 3.4vw, 1.15rem)" };
   }
   if (game.preview.style === "picture") {
     // Chunky crayon-coloured cards, one picture each.
