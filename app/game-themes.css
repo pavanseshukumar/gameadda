@@ -2072,3 +2072,64 @@ html[data-page="vault"] body { background: #eceef6; }
 .theme-crayon .font-display { font-weight: 900; }
 html[data-page="crayon"],
 html[data-page="crayon"] body { background: #fff8d6; }
+
+/* ── Dumb Charades · "Curtain": velvet red, footlight gold, playbill cream ── */
+.theme-curtain {
+  color-scheme: light;
+  --background: #fbf1e6;
+  --foreground: #2a1215;
+  --panel: #fffaf4;
+  --well: #f1dfcd;
+  --shade: #6e2a22;
+  --fg-muted: #5a3a3a;
+  --fg-subtle: #745553;
+
+  --accent: #b91c1c;
+  --accent-2: #b45309;
+  --accent-2-ink: #fff;
+  --accent-3: #7c2d12;
+  --accent-3-ink: #fff;
+  --hit: #15803d;
+  --hit-deep: #116530;
+  --miss: #b91c1c;
+  --miss-deep: #7f1d1d;
+
+  --select-bg: #8f1d1d;
+  --select-fg: #fff;
+  --select-mark: #f5b83d;
+  --btn-primary-bg: #c2261e;
+  --btn-primary-fg: #fff;
+  --btn-primary-depth: #7f1414;
+  --key-bg: #fffaf4;
+  --key-fg: #2a1215;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #2a1215;
+  --blob-a: #f7c9b8;
+  --blob-b: #f8e0a8;
+  --stage-glow: 22%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-marquee), system-ui, sans-serif;
+}
+html[data-page="curtain"],
+html[data-page="curtain"] body { background: #fbf1e6; }
+
+.charades-card {
+  color: #fff7e8;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgb(255 214 120 / 0.35), transparent 60%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.08) 0 10px, transparent 10px 22px),
+    linear-gradient(#a3171b, #6d0f14);
+  box-shadow: 0 18px 36px -18px rgb(80 10 10 / 0.75), inset 0 0 0 3px rgb(245 184 61 / 0.55);
+}
+.charades-bar { background: #f5b83d; }
+.charades-clock-track { fill: none; stroke: color-mix(in oklab, var(--team) 18%, transparent); stroke-width: 7; }
+.charades-clock-fill { fill: none; stroke: var(--team); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 250ms linear; }
+.charades-clock { background: var(--panel); box-shadow: 0 16px 30px -18px rgb(80 10 10 / 0.5); }
+.charades-clock.is-urgent .charades-clock-fill { stroke: var(--miss); }
+.charades-clock.is-urgent span { color: var(--miss); animation: charades-throb 1s ease-in-out infinite; }
+@keyframes charades-throb { 50% { transform: scale(1.08); } }
+.charades-peek { background: #6d0f14; color: #fff7e8; }
+@media (prefers-reduced-motion: reduce) {
+  .charades-clock.is-urgent span { animation: none; }
+}
