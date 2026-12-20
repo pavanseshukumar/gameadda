@@ -84,24 +84,45 @@ export function Stepper({ value, min, max, onChange, label, unit }) {
  */
 export function MultiSelect({ values, onChange, options, label, className = "" }) {
   const toggle = (value) => onChange(values.includes(value) ? values.filter((v) => v !== value) : [...values, value]);
+  const all = options.map((o) => o.value);
+  const allOn = all.every((v) => values.includes(v));
+  const picked = options.filter((o) => values.includes(o.value)).length;
   return (
-    <div role="group" aria-label={label} className={`grid gap-2 ${className}`}>
-      {options.map((option) => {
-        const selected = values.includes(option.value);
-        return (
-          <button
-            key={String(option.value)}
-            type="button"
-            role="checkbox"
-            aria-checked={selected}
-            onClick={() => toggle(option.value)}
-            className="seg seg-multi flex items-center justify-center gap-2"
-          >
-            {option.color ? <span aria-hidden="true" className="seg-dot size-2.5 shrink-0 rounded-full" style={{ background: option.color }} /> : null}
-            {option.label}
+    <div>
+      {/* How many are on, plus one tap to turn them all on or off. */}
+      {options.length > 3 ? (
+        <div className="mb-2 flex items-center justify-between gap-3 px-1">
+          <span className="text-sm font-semibold tabular-nums text-muted" aria-live="polite">
+            {picked} of {options.length} picked
+          </span>
+          <button type="button" className="pick-all rounded-full px-3 py-1.5 text-sm font-bold" onClick={() => onChange(allOn ? [] : all)}>
+            {allOn ? "Clear all" : "Pick all"}
           </button>
-        );
-      })}
+        </div>
+      ) : null}
+      <div role="group" aria-label={label} className={`grid gap-2 ${className}`}>
+        {options.map((option) => {
+          const selected = values.includes(option.value);
+          return (
+            <button
+              key={String(option.value)}
+              type="button"
+              role="checkbox"
+              aria-checked={selected}
+              onClick={() => toggle(option.value)}
+              className="pick flex min-h-13 items-center gap-2.5 rounded-2xl px-3 py-2 text-left"
+              style={{ "--pick": option.color ?? "var(--accent)" }}
+            >
+              <span aria-hidden="true" className="pick-box grid size-6 shrink-0 place-items-center rounded-lg">
+                <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3.5 8.5l3 3 6-7" />
+                </svg>
+              </span>
+              <span className="min-w-0 font-display font-bold leading-tight">{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
