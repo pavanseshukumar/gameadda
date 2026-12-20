@@ -1227,27 +1227,46 @@ dialog.sheet > .sheet-panel::before {
   outline-offset: 2px;
 }
 
-/* Multi-select (MultiSelect in components/ui/Controls.js): any number can be on, so
-   "on" is a light raised clay chip and "off" sits flat and faded, rather than a wall of dark pills. */
-.seg-multi {
+/* Multi-select (MultiSelect in components/ui/Controls.js): on is unmistakable (filled
+   in the option's colour with a ticked box), off is plainly empty (dashed, faded, empty box). */
+.pick {
+  color: var(--fg-muted);
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--line);
+  border: 0;
+  transition: background-color 120ms, box-shadow 120ms, color 120ms, transform 120ms;
+  -webkit-tap-highlight-color: transparent;
 }
-.seg-multi[aria-checked="true"] {
-  --clay-y: 8px;
-  --clay-blur: 16px;
-  --clay-in: 6px;
-  background: var(--panel);
+.pick[aria-checked="false"] {
+  outline: 2px dashed color-mix(in oklab, var(--fg-subtle) 45%, transparent);
+  outline-offset: -2px;
+  box-shadow: none;
+  opacity: 0.8;
+}
+.pick:active { transform: scale(0.97); }
+.pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pick[aria-checked="true"] {
   color: var(--foreground);
+  background: color-mix(in oklab, var(--pick) 20%, var(--panel));
   box-shadow:
-    0 8px 16px -8px color-mix(in oklab, var(--shade) 34%, transparent),
-    inset 0 1.5px 0 rgb(255 255 255 / 0.85),
-    inset 6px 6px 11px -6px rgb(255 255 255 / 0.9),
-    inset -6px -6px 11px -6px color-mix(in oklab, var(--shade) 20%, transparent);
+    inset 0 0 0 2.5px var(--pick),
+    0 6px 14px -8px color-mix(in oklab, var(--pick) 60%, transparent);
 }
-.seg-multi[aria-checked="false"] .seg-dot {
-  opacity: 0.35;
+.pick-box {
+  color: transparent;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--fg-subtle) 60%, transparent);
 }
+.pick[aria-checked="true"] .pick-box {
+  color: #fff;
+  background: var(--pick);
+  box-shadow: none;
+}
+.pick-all {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.pick-all:active { transform: scale(0.96); }
 
 /* Hub game cards (app/page.js): each card is filled with its game's own pastel
    page colour and blobs, so the hub previews every game's colour, not just its font. */
