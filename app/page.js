@@ -30,6 +30,7 @@ function previewText(game, tile) {
   if (game.preview.style === "ice") return tile || null;
   if (game.preview.style === "marks") return tile ? tile.split(":")[0] : null;
   if (game.preview.style === "swipe") return tile;
+  if (game.preview.style === "picture") return tile;
   if (game.preview.style === "emoji") return tile || "?";
   if (game.preview.style === "script") return tile || null;
   if (game.preview.style === "roll") return tile || null;
@@ -248,6 +249,11 @@ function previewStyle(game, tile, i) {
       };
     }
     return { background: tile.split("|")[1], boxShadow: CLAY_NUB, fontSize: "clamp(0.8rem,3.4vw,1.15rem)" };
+  }
+  if (game.preview.style === "picture") {
+    // Chunky crayon-coloured cards, one picture each.
+    const fills = ["#bfdbfe", "#fde68a", "#bbf7d0", "#fbcfe8", "#ddd6fe"];
+    return { background: fills[i % fills.length], borderRadius: "0.45rem", boxShadow: CLAY_NUB, fontSize: "clamp(0.8rem, 3.4vw, 1.15rem)" };
   }
   if (game.preview.style === "swipe") {
     // A turn's results: green "got it" and red "pass" chips.

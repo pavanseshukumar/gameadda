@@ -5,6 +5,7 @@ import { TeamSetup } from "@/components/game/TeamSetup";
 import { MultiSelect, Segmented } from "@/components/ui/Controls";
 import { ROUND_OPTIONS, TURN_SECONDS_OPTIONS, WORDS_PER_TURN_OPTIONS } from "@/lib/games/head-rush/engine";
 import { HEAD_RUSH_CATEGORIES, HEAD_RUSH_WORDS, wordIdsIn } from "@/lib/games/head-rush/words";
+import { KIDS_CATEGORIES, KIDS_WORDS } from "@/lib/games/head-rush/kids-words";
 
 const RULES = [
   { title: "Phone on your forehead", body: "One player per team holds the phone to their forehead, screen facing out, without peeking." },
@@ -12,8 +13,18 @@ const RULES = [
   { title: "Swipe it", body: "Got it? Swipe right for a point. Stuck? Swipe left to pass. Most words when the rounds are up wins." },
 ];
 
-export function SetupScreen({ initialTeams, initialSettings, onStart }) {
-  const [settings, setSettings] = useState(initialSettings);
+const KIDS_RULES = [
+  { title: "Phone on your head", body: "One player holds the phone on their forehead, picture facing the friends. No peeking!" },
+  { title: "Give clues", body: "Friends act it out, make the sound, or say what it does. Just don’t say the word!" },
+  { title: "Swipe it", body: "Guessed it? Swipe right for a star. Too tricky? Swipe left for the next one. A grown-up can help with the swipe." },
+];
+
+const KIDS_TEAM_NAMES = ["Team Lion", "Team Elephant", "Team Monkey", "Team Peacock", "Team Tiger", "Team Panda"];
+const kidsTeamName = (i) => KIDS_TEAM_NAMES[i % KIDS_TEAM_NAMES.length];
+
+export function SetupScreen({ kids = false, initialTeams, initialSettings, onStart }) {
+  const [settings, setSettings] = useState({ ...initialSettings, deck: kids ? "kids" : "classic" });
+  const categories = kids ? KIDS_CATEGORIES : HEAD_RUSH_CATEGORIES;
   const set = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const noCategory = settings.categories.length === 0;
   const poolSize = wordIdsIn(settings.categories).length;
@@ -21,14 +32,20 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
   return (
     <TeamSetup
       allowSolo={false}
-      eyebrow={`Party game · ${HEAD_RUSH_WORDS.length} words`}
+      eyebrow={kids ? `For ages 5–7 · ${KIDS_WORDS.length} picture words` : `Party game · ${HEAD_RUSH_WORDS.length} words`}
       title={
         <>
           Head <span className="text-accent-2">Rush</span>
+          {kids ? " Kids" : null}
         </>
       }
-      intro="Phone on your forehead, team shouting clues. Guess as many words as you can before the clock runs out."
-      rules={RULES}
+      intro={
+        kids
+          ? "Phone on your head, friends acting and making noises. Every card has a picture, so little ones who can’t read yet can play too."
+          : "Phone on your forehead, team shouting clues. Guess as many words as you can before the clock runs out."
+      }
+      rules={kids ? KIDS_RULES : RULES}
+      nameFor={kids ? kidsTeamName : undefined}
       initialTeams={initialTeams}
       startDisabled={noCategory}
       onStart={(drafts) => !noCategory && onStart(drafts, settings)}
@@ -82,7 +99,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
             label="Word categories"
             values={settings.categories}
             onChange={(values) => set("categories", values)}
-            options={HEAD_RUSH_CATEGORIES.map((c) => ({ value: c.id, label: c.label, color: c.color }))}
+            options={categories.map((c) => ({ value: c.id, label: c.label, color: c.color }))}
             className="grid-cols-2 sm:grid-cols-3"
           />
           {noCategory ? (
