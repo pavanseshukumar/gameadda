@@ -19,6 +19,7 @@ const SWIPE_PX = 56;
  * phone is on someone's forehead.
  */
 export function TurnStage({ state, dispatch, counting, onCountdownDone }) {
+  const kids = state.settings.deck === "kids";
   const portrait = usePortrait();
   const team = selectActiveTeam(state);
   const playing = state.phase === PHASES.PLAYING;
@@ -148,7 +149,13 @@ export function TurnStage({ state, dispatch, counting, onCountdownDone }) {
               <p className="mb-2 font-semibold uppercase tracking-[0.2em]" style={{ color: category.color, fontSize: "clamp(0.75rem, 3.2dvh, 1.1rem)" }}>
                 {category.label}
               </p>
-              <p className="font-display leading-[0.95] text-balance break-words" style={{ fontSize: wordSize(word.text) }}>
+              {word.emoji ? (
+                // Kids' cards: a big picture, so clue-givers who can't read yet know the word too.
+                <p className="leading-none" style={{ fontSize: "min(22vw, 38dvh)" }} aria-hidden="true">
+                  {word.emoji}
+                </p>
+              ) : null}
+              <p className="font-display leading-[0.95] text-balance break-words" style={{ fontSize: wordSize(word.text, word.emoji ? 16 : 30) }}>
                 {word.text}
               </p>
             </div>
@@ -171,18 +178,18 @@ export function TurnStage({ state, dispatch, counting, onCountdownDone }) {
         </>
       ) : null}
 
-      {flash ? <Flash key={flash.key} kind={flash.kind} onDone={() => setFlash(null)} /> : null}
+      {flash ? <Flash key={flash.key} kind={flash.kind} kids={kids} onDone={() => setFlash(null)} /> : null}
       {portrait ? <RotatePrompt /> : null}
     </div>
   );
 }
 
 /** Font size that keeps a word on one or two lines across a landscape phone. */
-function wordSize(text) {
+function wordSize(text, maxDvh = 30) {
   const longest = Math.max(...text.split(/\s+/).map((w) => w.length), 3);
   const total = text.length;
   const byWidth = Math.round(150 / Math.max(longest, total * 0.55));
-  return `min(${byWidth}vw, 30dvh)`;
+  return `min(${byWidth}vw, ${maxDvh}dvh)`;
 }
 
 function EdgeHint({ side, label, color, onPress }) {
@@ -211,7 +218,7 @@ function EdgeHint({ side, label, color, onPress }) {
   );
 }
 
-function Flash({ kind, onDone }) {
+function Flash({ kind, kids, onDone }) {
   const correct = kind === "correct";
   const done = useEffectEvent(onDone);
   useEffect(() => {
@@ -225,7 +232,7 @@ function Flash({ kind, onDone }) {
       aria-hidden="true"
     >
       <span className="font-display text-white" style={{ fontSize: "min(16vw, 30dvh)" }}>
-        {correct ? "Got it!" : "Pass"}
+        {correct ? (kids ? "Yay! ⭐" : "Got it!") : kids ? "Next one!" : "Pass"}
       </span>
     </div>
   );
