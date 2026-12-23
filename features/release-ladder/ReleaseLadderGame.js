@@ -13,7 +13,7 @@ import { RevealScreen } from "./RevealScreen";
 
 /**
  * Top-level client component: restores the saved session and routes by phase.
- * Movies (and their years) come from the shared Telugu movie pool: Wikidata plus
+ * Movies (and their years) come from the shared Telugu movie pool: TMDB plus
  * the built-in list, or the built-in list alone when offline.
  */
 export function ReleaseLadderGame() {

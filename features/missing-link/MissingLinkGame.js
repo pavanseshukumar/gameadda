@@ -11,7 +11,7 @@ import { SetupScreen } from "./SetupScreen";
 import { PlayScreen } from "./PlayScreen";
 import { RoundCompleteScreen } from "./RoundCompleteScreen";
 
-const NO_MOVIES = "Couldn’t load the movie list from Wikidata. Check the connection and try again.";
+const NO_MOVIES = "Couldn’t load the movie list. Check the connection and try again.";
 
 
 /** Top-level client component: restores the saved session and routes by phase. */

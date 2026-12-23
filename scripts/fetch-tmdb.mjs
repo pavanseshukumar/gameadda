@@ -1,0 +1,232 @@
+/**
+ * Refreshes the Telugu movie snapshot (lib/games/core/tmdb-telugu.json) from TMDB,
+ * and from it the small list of well-known films (lib/games/core/tmdb-famous.json)
+ * that offline games (Dumb Charades, Head Rush) ship in their own bundle.
+ *
+ *   npm run tmdb          refresh by hand
+ *   npm run build         runs this first (the "prebuild" script)
+ *
+ * Needs TMDB_API_KEY (from the environment, .env.local or .env). Without it, or when
+ * TMDB can't be reached, the committed snapshot is kept and the build carries on:
+ * the games never call TMDB while people play, so they work either way.
+ *
+ * Why a snapshot and not a live API call: every film needs its own credits request
+ * (~1,200 of them), which takes 20–40 s: too long for one serverless request.
+ *
+ * Note for Jio connections in India: Jio's DNS blocks api.themoviedb.org. Use another
+ * DNS server (1.1.1.1 or 8.8.8.8) on this machine to refresh the snapshot locally.
+ *
+ * Data from TMDB (https://www.themoviedb.org). This product uses the TMDB API but is
+ * not endorsed or certified by TMDB.
+ */
+
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = join(ROOT, "lib/games/core/tmdb-telugu.json");
+const FAMOUS_OUT = join(ROOT, "lib/games/core/tmdb-famous.json");
+const API = "https://api.themoviedb.org/3";
+
+/** Films TMDB users have rated at least this often: enough to be recognisable. */
+const MIN_VOTES = 3;
+/** Billed cast kept per film (TMDB lists 20+, down to the extras). */
+const MAX_CAST = 12;
+const MAX_ALIASES = 8;
+const CONCURRENCY = 10;
+/** Well-known films for the offline decks: released 2000 on, rated by this many TMDB users. */
+const FAMOUS_MIN_YEAR = 2000;
+const FAMOUS_MIN_VOTES = 25;
+/** Fewer films than this means something went wrong: keep the old snapshot. */
+const MIN_FILMS = 300;
+
+const COMPOSER_JOBS = new Set(["Original Music Composer", "Music Director", "Music"]);
+/** Alternative titles from these countries are English spellings people use. */
+const ALIAS_COUNTRIES = new Set(["IN", "US", "GB", "AU", "CA", "AE", "SG", "MY"]);
+/** Alternative-title types that aren't a Telugu film's English name. */
+const SKIP_ALIAS_TYPES = /working|dub|translit|tamil|hindi|kannada|malayalam|bengali|marathi|translation/i;
+/** Latin letters (accents allowed), digits and ordinary punctuation. */
+const LATIN = /^[\p{Script=Latin}\d\s:;'’".,!?&()/+-]+$/u;
+
+for (const file of [".env.local", ".env"]) {
+  const path = join(ROOT, file);
+  if (existsSync(path)) {
+    try {
+      process.loadEnvFile(path); // never overrides variables already set (e.g. Netlify's)
+    } catch {
+      /* older Node: rely on the real environment */
+    }
+  }
+}
+const KEY = process.env.TMDB_API_KEY?.trim();
+
+function keepSnapshot(reason) {
+  const have = existsSync(OUT);
+  console.warn(`[tmdb] ${reason}. ${have ? "Keeping the committed snapshot." : "No snapshot to fall back on!"}`);
+  process.exit(have ? 0 : 1);
+}
+
+if (!KEY) keepSnapshot("TMDB_API_KEY is not set");
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function tmdb(path, params = {}, { tries = 4, timeoutMs = 15_000 } = {}) {
+  const url = new URL(API + path);
+  for (const [k, v] of Object.entries({ api_key: KEY, ...params })) url.searchParams.set(k, String(v));
+  for (let attempt = 1; ; attempt += 1) {
+    let res;
+    try {
+      res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { Accept: "application/json" } });
+    } catch (error) {
+      if (attempt >= tries) throw error;
+      await sleep(500 * attempt);
+      continue;
+    }
+    if (res.ok) return res.json();
+    // 429: rate limited. 5xx: TMDB hiccup. Both are worth another go.
+    if ((res.status === 429 || res.status >= 500) && attempt < tries) {
+      await sleep((Number(res.headers.get("retry-after")) || attempt) * 1000);
+      continue;
+    }
+    throw new Error(`TMDB ${res.status} for ${path}`);
+  }
+}
+
+/** Run `fn` over `items`, `limit` at a time. */
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i], i);
+      }
+    }),
+  );
+  return out;
+}
+
+const unique = (list) => [...new Set(list)];
+
+function aliasesOf(details) {
+  const title = details.title.trim();
+  const seen = new Set([title.toLowerCase()]);
+  const out = [];
+  const add = (raw) => {
+    const alias = String(raw ?? "").replace(/\s+/g, " ").trim();
+    if (!alias || !LATIN.test(alias) || seen.has(alias.toLowerCase())) return;
+    seen.add(alias.toLowerCase());
+    out.push(alias);
+  };
+  add(details.original_title);
+  for (const alt of details.alternative_titles?.titles ?? []) {
+    if (!ALIAS_COUNTRIES.has(alt.iso_3166_1)) continue;
+    // Working titles ("NTR 30"), dubs ("Arjun Varma"), other languages' titles and transliterations.
+    if (SKIP_ALIAS_TYPES.test(alt.type ?? "")) continue;
+    add(alt.title);
+  }
+  return out.slice(0, MAX_ALIASES);
+}
+
+async function main() {
+  const started = Date.now();
+  let genres;
+  try {
+    // A quick first call: if TMDB is unreachable (or blocked), give up straight away.
+    genres = await tmdb("/genre/movie/list", { language: "en" }, { tries: 2, timeoutMs: 10_000 });
+  } catch (error) {
+    keepSnapshot(`TMDB is unreachable (${error.message})`);
+  }
+  const genreName = new Map(genres.genres.map((g) => [g.id, g.name.toLowerCase()]));
+
+  const discover = (page) =>
+    tmdb("/discover/movie", {
+      with_original_language: "te",
+      "vote_count.gte": MIN_VOTES,
+      include_adult: false,
+      sort_by: "vote_count.desc",
+      page,
+    });
+  const first = await discover(1);
+  const pages = Math.min(first.total_pages, 500);
+  const rest = await mapLimit(Array.from({ length: pages - 1 }, (_, i) => i + 2), CONCURRENCY, discover);
+  const listed = unique([first, ...rest].flatMap((p) => p.results.map((m) => m.id)));
+  console.log(`[tmdb] ${listed.length} Telugu films with ${MIN_VOTES}+ votes; fetching credits…`);
+
+  const people = {};
+  const failed = [];
+  const movies = (
+    await mapLimit(listed, CONCURRENCY, async (id) => {
+      let d;
+      try {
+        d = await tmdb(`/movie/${id}`, { append_to_response: "credits,alternative_titles", language: "en-US" });
+      } catch (error) {
+        failed.push(`${id} (${error.message})`);
+        return null;
+      }
+      if (!d?.title || !d.release_date) return null;
+
+      const name = (person) => {
+        people[person.id] = person.name;
+        return String(person.id);
+      };
+      const cast = [...(d.credits?.cast ?? [])].sort((a, b) => a.order - b.order).slice(0, MAX_CAST).map(name);
+      const crew = d.credits?.crew ?? [];
+      const directors = unique(crew.filter((c) => c.job === "Director").map(name));
+      const composers = unique(crew.filter((c) => c.department === "Sound" && COMPOSER_JOBS.has(c.job)).map(name));
+
+      const movie = { id: d.id, title: d.title.trim(), date: d.release_date, votes: d.vote_count };
+      const aliases = aliasesOf(d);
+      if (aliases.length) movie.aliases = aliases;
+      if (d.poster_path) movie.poster = d.poster_path;
+      const g = (d.genres ?? []).map((x) => genreName.get(x.id) ?? x.name.toLowerCase());
+      if (g.length) movie.genres = g;
+      if (cast.length) movie.cast = cast;
+      if (directors.length) movie.directors = directors;
+      if (composers.length) movie.composers = composers;
+      return movie;
+    })
+  ).filter(Boolean);
+
+  if (failed.length) console.warn(`[tmdb] ${failed.length} films failed: ${failed.slice(0, 5).join(", ")}…`);
+  if (movies.length < MIN_FILMS) keepSnapshot(`Only ${movies.length} films came back`);
+
+  movies.sort((a, b) => b.votes - a.votes || a.id - b.id);
+  // Only people the kept films mention, sorted by id so refreshes diff cleanly.
+  const used = new Set(movies.flatMap((m) => [...(m.cast ?? []), ...(m.directors ?? []), ...(m.composers ?? [])]));
+  const names = Object.keys(people)
+    .filter((id) => used.has(id))
+    .sort((a, b) => a - b);
+
+  // One film / person per line: small, readable diffs when the snapshot is refreshed.
+  const json = [
+    "{",
+    `"source":"tmdb","fetchedAt":${JSON.stringify(new Date().toISOString().slice(0, 10))},`,
+    `"people":{`,
+    names.map((id) => `${JSON.stringify(id)}:${JSON.stringify(people[id])}`).join(",\n"),
+    `},`,
+    `"movies":[`,
+    movies.map((m) => JSON.stringify(m)).join(",\n"),
+    "]}",
+    "",
+  ].join("\n");
+  JSON.parse(json); // never write a broken file
+  const before = existsSync(OUT) ? readFileSync(OUT, "utf8").length : 0;
+  writeFileSync(OUT, json);
+
+  // The offline decks' list: titles, years and the two top-billed leads only (a few KB).
+  // Released films only: a party deck shouldn't hold something people haven't seen yet.
+  const today = new Date().toISOString().slice(0, 10);
+  const famous = movies
+    .filter((m) => Number(m.date.slice(0, 4)) >= FAMOUS_MIN_YEAR && m.votes >= FAMOUS_MIN_VOTES && m.date <= today)
+    .map((m) => ({ id: m.id, title: m.title, year: Number(m.date.slice(0, 4)), leads: (m.cast ?? []).slice(0, 2).map((id) => people[id]) }));
+  writeFileSync(FAMOUS_OUT, `[\n${famous.map((m) => JSON.stringify(m)).join(",\n")}\n]\n`);
+  console.log(`[tmdb] Wrote ${famous.length} well-known films for the offline decks.`);
+  console.log(
+    `[tmdb] Wrote ${movies.length} films and ${names.length} people (${Math.round(json.length / 1024)} KB, was ${Math.round(before / 1024)} KB) in ${Math.round((Date.now() - started) / 1000)} s.`,
+  );
+}
+
+main().catch((error) => keepSnapshot(`Refresh failed (${error.message})`));

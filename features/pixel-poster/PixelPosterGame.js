@@ -10,7 +10,7 @@ import { SetupScreen } from "./SetupScreen";
 import { PlayScreen } from "./PlayScreen";
 import { RoundCompleteScreen } from "./RoundCompleteScreen";
 
-const NO_POSTER = "Couldn’t fetch a poster from Wikipedia. Check the connection and try again.";
+const NO_POSTER = "Couldn’t load a movie poster. Check the connection and try again.";
 
 /** The film pool once loaded (`null` while loading). Starts the request on mount. */
 function usePosterPool() {
