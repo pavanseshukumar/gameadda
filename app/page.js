@@ -312,10 +312,11 @@ export default function Home() {
           </p>
         </header>
 
-        {/* The All / Solo filter lives in GameGrid; the cards are rendered here. */}
+        {/* The Movies / Others and All / Solo filters live in GameGrid; the cards are rendered here. */}
         <GameGrid
           items={GAMES.map((game) => ({
             slug: game.slug,
+            topic: game.topic,
             modes: game.modes,
             card: (
               // Each card wears its game's theme (app/game-themes.css), so the hub previews every look.
