@@ -13,7 +13,7 @@ import { useMoviePool } from "./useMoviePool";
 /** Top-level client component: restores the saved session and routes by phase. */
 export function JumbleRumbleGame() {
   const [state, dispatch] = useGameStore(jumbleRumbleStore);
-  // Fetch Tollywood titles (Wikidata + built-in list) as soon as the page opens.
+  // Fetch Tollywood titles (TMDB + built-in list) as soon as the page opens.
   const pool = useMoviePool();
 
   if (!state) {

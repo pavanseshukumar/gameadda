@@ -18,6 +18,24 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
+## Movie data (TMDB)
+
+The movie games (Poster Puzzle, Hot & Cold, Star Trio, Director's Cut, Missing Link,
+Jumble Rumble, Release Ladder, Fill the Film) read Telugu films, credits and posters
+from a snapshot of [TMDB](https://www.themoviedb.org): `lib/games/core/tmdb-telugu.json`.
+Nothing calls TMDB while people play.
+
+- `npm run build` refreshes the snapshot first (`scripts/fetch-tmdb.mjs`, about a minute).
+  Set `TMDB_API_KEY` in the host's environment variables for this. Without the key, or
+  if TMDB can't be reached, the build keeps the committed snapshot.
+- `npm run tmdb` refreshes it by hand. Put the key in `.env.local` (never commit it,
+  never prefix it with `NEXT_PUBLIC_`).
+- On Jio connections, Jio's DNS blocks `api.themoviedb.org`: switch this machine's DNS to
+  1.1.1.1 or 8.8.8.8 to refresh locally. Players aren't affected: posters load from
+  `image.tmdb.org`, which Jio doesn't block.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

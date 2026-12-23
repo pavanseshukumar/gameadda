@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/fetch-tmdb.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "tmdb": "node scripts/fetch-tmdb.mjs"
   },
   "dependencies": {
     "lucide-react": "1.61.0",

@@ -18,7 +18,7 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
   const result = state.roundResult;
   const winner = selectTeam(state, result?.winnerTeamId);
   const solved = result?.outcome === "solved" && winner;
-  const wikiUrl = movie.article ? `https://en.wikipedia.org/wiki/${encodeURIComponent(movie.article.replace(/ /g, "_"))}` : null;
+  const tmdbUrl = Number.isInteger(movie.tmdb) ? `https://www.themoviedb.org/movie/${movie.tmdb}` : null;
 
   return (
     <GameShell teamColor={winner?.color ?? "#64748b"}>
@@ -52,7 +52,7 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         className="card anim-rise relative mt-8 grid gap-5 rounded-[2rem] p-5 sm:grid-cols-[12rem_1fr] sm:items-center sm:p-8"
         style={{ animationDelay: "120ms" }}
       >
-        {/* Plain <img>: Wikimedia serves browsers directly, and the Next image optimizer would refetch it server-side. */}
+        {/* Plain <img>: TMDB's image CDN serves browsers directly, and the Next image optimizer would refetch it server-side. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={movie.poster}
@@ -64,9 +64,9 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">The movie was</p>
           <p className="mt-2 font-display text-[clamp(1.9rem,6vw,2.75rem)] font-extrabold leading-tight tracking-tight">{movie.title}</p>
           {movie.year || movie.lead ? <p className="mt-1 text-muted">{[movie.year, movie.lead].filter(Boolean).join(" · ")}</p> : null}
-          {wikiUrl ? (
-            <a href={wikiUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-subtle underline underline-offset-4 hover:text-foreground">
-              Poster via Wikipedia
+          {tmdbUrl ? (
+            <a href={tmdbUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-subtle underline underline-offset-4 hover:text-foreground">
+              Poster via TMDB
             </a>
           ) : null}
         </div>

@@ -252,6 +252,15 @@ export default function Home() {
         <p className="mt-6 flex items-center justify-center gap-2 text-sm text-subtle">
           <SparkleIcon size={16} /> More games are on the way
         </p>
+
+        {/* TMDB's terms ask for their logo and this notice wherever their data is used. */}
+        <footer className="mt-10 flex flex-col items-center gap-2 text-center text-xs text-subtle">
+          <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer" aria-label="The Movie Database (TMDB)">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/tmdb-logo.svg" alt="" width={110} height={14} className="h-3.5 w-auto opacity-80" />
+          </a>
+          <p className="max-w-sm">Movie data and posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        </footer>
       </main>
     </div>
   );

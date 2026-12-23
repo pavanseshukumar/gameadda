@@ -13,7 +13,7 @@ import { PlayScreen } from "./PlayScreen";
 /** Top-level client component: restores the saved session and routes by phase. */
 export function FillTheFilmGame() {
   const [state, dispatch] = useGameStore(fillTheFilmStore);
-  // Same Telugu movie pool as Jumble Rumble (built-in list + Wikidata), fetched on open.
+  // Same Telugu movie pool as Jumble Rumble (built-in list + TMDB), fetched on open.
   const pool = useMoviePool();
   const [starting, setStarting] = useState(false);
 
