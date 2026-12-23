@@ -17,7 +17,6 @@ import {
   ACTIONS,
   CLUE_COST,
   END_POINTS,
-  OTHER_GIST,
   START_POINTS,
   TURN,
   canGiveClue,
@@ -26,27 +25,12 @@ import {
   selectActiveTeam,
   selectGist,
   selectMovie,
-  selectOtherGist,
   selectTeam,
   selectWordCount,
   turnSecondsFor,
 } from "@/lib/games/the-gist/engine";
 import { GistCard } from "./GistCard";
 import { feedbackFromEvent } from "./feedback";
-
-/** The usual movie clues, plus the movie's other gist. */
-function clueOptions(movie, gistKind) {
-  const other = gistKind === "story" ? "A scene" : "The story";
-  return [
-    ...movieClueOptions(movie),
-    {
-      kind: OTHER_GIST,
-      label: other,
-      note: gistKind === "story" ? "One moment from it" : "The plot in short",
-      value: movie ? "On the card" : "",
-    },
-  ];
-}
 
 /** @param {{ state: any, dispatch: Function }} props */
 export function PlayScreen({ state, dispatch }) {
@@ -57,8 +41,7 @@ export function PlayScreen({ state, dispatch }) {
   const team = selectActiveTeam(state);
   const movie = selectMovie(state);
   const gist = selectGist(state);
-  const otherGist = selectOtherGist(state);
-  const options = clueOptions(movie, state.gistKind);
+  const options = movieClueOptions(movie);
   const running = state.turn.status === TURN.RUNNING;
   const paused = state.turn.status === TURN.PAUSED;
   const showBoard = running || (held && paused);
@@ -191,7 +174,7 @@ export function PlayScreen({ state, dispatch }) {
                   className="btn btn-secondary h-9 px-3 text-xs sm:text-sm"
                   onClick={() => openDialog("clue")}
                   disabled={!running || !cluesLeft}
-                  aria-label={`Pick a clue: starring, year, director, music or another gist. Costs ${CLUE_COST} points`}
+                  aria-label={`Pick a clue: starring, year, director or music. Costs ${CLUE_COST} points`}
                 >
                   <BulbIcon size={15} /> Clue <span className="text-miss">−{CLUE_COST}</span>
                 </button>
@@ -207,7 +190,7 @@ export function PlayScreen({ state, dispatch }) {
               </div>
             </div>
 
-            <GistCard kind={state.gistKind} text={gist} other={otherGist} className="mt-3 sm:mt-5" />
+            <GistCard text={gist} className="mt-3 sm:mt-5" />
             <p className="mt-2 px-0.5 text-sm font-semibold text-muted">
               {wordCount === 1 ? "One word" : `${wordCount} words`} in the title
             </p>
@@ -256,9 +239,9 @@ export function PlayScreen({ state, dispatch }) {
           seconds={Math.ceil(left / 1000)}
           onStart={startTurn}
         >
-          {/* A blank page with a slug line: what kind of gist is coming, without showing it. */}
+          {/* A blank page with a slug line: the gist is coming, without showing it. */}
           <div className="script-page mx-auto mt-5 max-w-xs rounded-xl py-3 pl-10 pr-4 text-left" aria-hidden="true">
-            <p className="script-text text-xs font-bold uppercase tracking-[0.18em] text-accent-2">{state.gistKind === "story" ? "The story" : "A scene"}</p>
+            <p className="script-text text-xs font-bold uppercase tracking-[0.18em] text-accent-2">The story</p>
             <div className="mt-2 space-y-1.5">
               {[92, 100, 70].map((w) => (
                 <span key={w} className="block h-2 rounded-full bg-[var(--well)]" style={{ width: `${w}%` }} />
@@ -269,7 +252,7 @@ export function PlayScreen({ state, dispatch }) {
             <p className="mt-4 text-sm font-semibold text-accent-3">Same gist · half the time, half the points</p>
           ) : (
             <p className="mt-4 text-sm text-muted">
-              {state.gistKind === "story" ? "The whole movie in a few lines." : "One scene from the movie."} It&rsquo;s worth {START_POINTS} the moment you start.
+              The whole movie in a few lines. It&rsquo;s worth {START_POINTS} the moment you start.
             </p>
           )}
         </ReadyCard>

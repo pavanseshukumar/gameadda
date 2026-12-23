@@ -15,11 +15,11 @@ import {
 const RULES = [
   {
     title: "Read the gist",
-    body: "You get a few lines about a Telugu movie: either the whole story in short, or one scene from it. No names, no title.",
+    body: "You get the story of a Telugu movie (2000 onwards) in a few lines. Every name is blanked out, and so is the title.",
   },
   {
     title: "Name it fast",
-    body: `Type as many guesses as you like. It's worth ${START_POINTS} at the start, sliding to ${END_POINTS} as the clock runs. Stuck? Pick a clue for ${CLUE_COST} each: who's starring, the year, director, music, or the movie's other gist.`,
+    body: `Type as many guesses as you like. It's worth ${START_POINTS} at the start, sliding to ${END_POINTS} as the clock runs. Stuck? Pick a clue for ${CLUE_COST} each: who's starring, the year, director or music.`,
   },
   { title: "Steal it", body: "Playing in teams? Out of time, and the next team gets one steal: half the time, and its points start at half and drop as it goes." },
 ];
@@ -37,7 +37,7 @@ export function SetupScreen({ initialTeams, initialSeconds, onStart }) {
           The <span className="text-accent-2">Gist</span>
         </>
       }
-      intro="A Telugu movie in a few lines, or one scene from it. Name the film before the clock (and your points) run down."
+      intro="A Telugu movie's story in a few lines, names blanked out. Name the film before the clock (and your points) run down."
       rules={RULES}
       initialTeams={initialTeams}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}

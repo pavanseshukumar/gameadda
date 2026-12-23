@@ -1,10 +1,10 @@
 /**
  * Builds the Telugu film-song snapshot from iTunes (https://itunes.apple.com/search):
  *
- *   lib/games/guess-the-song/itunes-songs.json    the song list the games ship:
- *                                                 [title, movie, year, composer] rows
- *   lib/games/guess-the-song/itunes-details.json  server-only: each song's clip,
- *                                                 singers, album and cover art
+ *   lib/games/songs/itunes-songs.json    the song list the games ship:
+ *                                        [title, movie, year, composer] rows
+ *   lib/games/songs/itunes-details.json  server-only: each song's clip,
+ *                                        singers, album and cover art
  *
  *   npm run songs
  *
@@ -30,7 +30,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TMDB = join(ROOT, "lib/games/core/tmdb-telugu.json");
 // A trial run: `node scripts/fetch-itunes.mjs --limit=20 --out=<folder>`.
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=");
-const OUT_DIR = arg("out") ?? join(ROOT, "lib/games/guess-the-song");
+const OUT_DIR = arg("out") ?? join(ROOT, "lib/games/songs");
 const LIMIT = Number(arg("limit")) || Infinity;
 const SONGS_OUT = join(OUT_DIR, "itunes-songs.json");
 const DETAILS_OUT = join(OUT_DIR, "itunes-details.json");
@@ -56,7 +56,7 @@ const OTHER_LANGUAGE = /\b(tamil|hindi|malayalam|kannada)\b/i;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Same id rule as lib/games/guess-the-song/songs.js. */
+/** Same id rule as lib/games/songs/songs.js. */
 const slug = (s) =>
   s
     .toLowerCase()

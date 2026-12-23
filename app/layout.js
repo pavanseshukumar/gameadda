@@ -1,4 +1,4 @@
-import { Baloo_2, Courier_Prime, Playfair_Display, Bricolage_Grotesque, Fraunces, Geist, Geist_Mono, Oswald, Chakra_Petch, Kalam, Lilita_One, Nunito, Righteous,Space_Grotesk, Fredoka, Rubik, Space_Mono, Unbounded, Zilla_Slab } from "next/font/google";
+import { Baloo_2, Courier_Prime, Playfair_Display, Bricolage_Grotesque, Geist, Geist_Mono, Oswald, Chakra_Petch, Kalam, Lilita_One, Nunito, Righteous,Space_Grotesk, Fredoka, Space_Mono, Unbounded, Zilla_Slab } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,7 +18,6 @@ const display = Bricolage_Grotesque({
 
 // Each game's display face (see app/game-themes.css). Not preloaded: a file only
 // downloads on the pages whose theme uses it.
-const songbook = Fraunces({ variable: "--font-songbook", subsets: ["latin"], preload: false });
 const tabletop = Baloo_2({ variable: "--font-tabletop", subsets: ["latin"], preload: false });
 const marquee = Oswald({ variable: "--font-marquee", subsets: ["latin"], preload: false });
 const thermal = Space_Grotesk({ variable: "--font-thermal", subsets: ["latin"], preload: false });
@@ -29,12 +28,11 @@ const listings = Zilla_Slab({ variable: "--font-listings", subsets: ["latin"], w
 const frost = Fredoka({ variable: "--font-frost", subsets: ["latin"], weight: ["500", "600", "700"], preload: false });
 const arcade = Space_Mono({ variable: "--font-arcade", subsets: ["latin"], weight: ["400", "700"], preload: false });
 const carnival = Lilita_One({ variable: "--font-carnival", subsets: ["latin"], weight: "400", preload: false });
-const sticker = Rubik({ variable: "--font-sticker", subsets: ["latin"], preload: false });
 const playroom = Nunito({ variable: "--font-playroom", subsets: ["latin"], preload: false });
 const boxoffice = Righteous({ variable: "--font-boxoffice", subsets: ["latin"], weight: "400", preload: false });
 const felt = Playfair_Display({ variable: "--font-felt", subsets: ["latin"], preload: false });
 const script = Courier_Prime({ variable: "--font-script", subsets: ["latin"], weight: ["400", "700"], preload: false });
-const gameFonts = [songbook, tabletop, marquee, thermal, dial, hideout, chalkboard, listings, frost, arcade, carnival, sticker, playroom, boxoffice, felt, script];
+const gameFonts = [tabletop, marquee, thermal, dial, hideout, chalkboard, listings, frost, arcade, carnival, playroom, boxoffice, felt, script];
 
 export const metadata = {
   title: {

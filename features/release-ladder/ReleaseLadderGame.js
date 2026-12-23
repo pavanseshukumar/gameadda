@@ -1,25 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import { useGameStore } from "@/lib/games/core/useGameStore";
 import { releaseLadderStore } from "@/lib/games/release-ladder/store";
 import { ACTIONS, PHASES } from "@/lib/games/release-ladder/engine";
-import { loadMoviePool } from "@/lib/games/jumble-rumble/moviePool";
+import { LADDER_POOL } from "@/lib/games/release-ladder/movies";
 import { FinalResults } from "@/components/game/FinalResults";
-import { useMoviePool } from "@/features/jumble-rumble/useMoviePool";
 import { SetupScreen } from "./SetupScreen";
 import { PlayScreen } from "./PlayScreen";
 import { RevealScreen } from "./RevealScreen";
 
 /**
  * Top-level client component: restores the saved session and routes by phase.
- * Movies (and their years) come from the shared Telugu movie pool: TMDB plus
- * the built-in list, or the built-in list alone when offline.
+ * Movies (and their years) are every film of the TMDB snapshot, shipped with the app.
  */
 export function ReleaseLadderGame() {
   const [state, dispatch] = useGameStore(releaseLadderStore);
-  const pool = useMoviePool();
-  const [busy, setBusy] = useState(false);
+  const pool = LADDER_POOL;
 
   if (!state) {
     return (
@@ -30,21 +26,14 @@ export function ReleaseLadderGame() {
     );
   }
 
-  // The pool request is shared, so this rarely waits.
-  const withMovies = async (action) => {
-    setBusy(true);
-    const seed = Math.random();
-    const { movies } = await loadMoviePool();
-    dispatch({ ...action, seed, movies });
-    setBusy(false);
-  };
+  const withMovies = (action) => dispatch({ ...action, seed: Math.random(), movies: pool.movies });
 
   switch (state.phase) {
     case PHASES.READY:
     case PHASES.PLAYING:
       return <PlayScreen state={state} dispatch={dispatch} />;
     case PHASES.REVEAL:
-      return <RevealScreen state={state} dispatch={dispatch} nextLoading={busy} onNextRound={() => withMovies({ type: ACTIONS.NEXT_ROUND })} />;
+      return <RevealScreen state={state} dispatch={dispatch} onNextRound={() => withMovies({ type: ACTIONS.NEXT_ROUND })} />;
     case PHASES.FINISHED:
       return <FinalResults teams={state.teams} rounds={state.round} onPlayAgain={() => dispatch({ type: ACTIONS.NEW_GAME })} />;
     default:
