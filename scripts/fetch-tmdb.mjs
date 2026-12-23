@@ -1,5 +1,7 @@
 /**
- * Refreshes the Telugu movie snapshot (lib/games/core/tmdb-telugu.json) from TMDB.
+ * Refreshes the Telugu movie snapshot (lib/games/core/tmdb-telugu.json) from TMDB,
+ * and from it the small list of well-known films (lib/games/core/tmdb-famous.json)
+ * that offline games (Dumb Charades, Head Rush) ship in their own bundle.
  *
  *   npm run tmdb          refresh by hand
  *   npm run build         runs this first (the "prebuild" script)
@@ -24,6 +26,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "lib/games/core/tmdb-telugu.json");
+const FAMOUS_OUT = join(ROOT, "lib/games/core/tmdb-famous.json");
 const API = "https://api.themoviedb.org/3";
 
 /** Films TMDB users have rated at least this often: enough to be recognisable. */
@@ -32,6 +35,9 @@ const MIN_VOTES = 3;
 const MAX_CAST = 12;
 const MAX_ALIASES = 8;
 const CONCURRENCY = 10;
+/** Well-known films for the offline decks: released 2000 on, rated by this many TMDB users. */
+const FAMOUS_MIN_YEAR = 2000;
+const FAMOUS_MIN_VOTES = 25;
 /** Fewer films than this means something went wrong: keep the old snapshot. */
 const MIN_FILMS = 300;
 
@@ -209,6 +215,15 @@ async function main() {
   JSON.parse(json); // never write a broken file
   const before = existsSync(OUT) ? readFileSync(OUT, "utf8").length : 0;
   writeFileSync(OUT, json);
+
+  // The offline decks' list: titles, years and the two top-billed leads only (a few KB).
+  // Released films only: a party deck shouldn't hold something people haven't seen yet.
+  const today = new Date().toISOString().slice(0, 10);
+  const famous = movies
+    .filter((m) => Number(m.date.slice(0, 4)) >= FAMOUS_MIN_YEAR && m.votes >= FAMOUS_MIN_VOTES && m.date <= today)
+    .map((m) => ({ id: m.id, title: m.title, year: Number(m.date.slice(0, 4)), leads: (m.cast ?? []).slice(0, 2).map((id) => people[id]) }));
+  writeFileSync(FAMOUS_OUT, `[\n${famous.map((m) => JSON.stringify(m)).join(",\n")}\n]\n`);
+  console.log(`[tmdb] Wrote ${famous.length} well-known films for the offline decks.`);
   console.log(
     `[tmdb] Wrote ${movies.length} films and ${names.length} people (${Math.round(json.length / 1024)} KB, was ${Math.round(before / 1024)} KB) in ${Math.round((Date.now() - started) / 1000)} s.`,
   );
