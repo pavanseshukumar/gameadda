@@ -8,6 +8,8 @@
  *   lib/games/the-gist/tmdb-gists.json    The Gist: each film's plot, from TMDB's
  *                                         summary, with every name blanked out
  *   lib/games/cast-list/tmdb-casts.json   Cast List: each film's main characters
+ *   lib/games/tagline-trail/tmdb-taglines.json  Tagline Trail: each film's poster
+ *                                         tagline, with any give-away word blanked
  *   lib/games/clue-cards/tmdb-titles.json Lost in Translation: the films listed in
  *                                         lib/games/clue-cards/title-translations.json
  *                                         (English translations of the titles, kept
@@ -27,6 +29,7 @@ const GISTS_OUT = join(ROOT, "lib/games/the-gist/tmdb-gists.json");
 const CASTS_OUT = join(ROOT, "lib/games/cast-list/tmdb-casts.json");
 const TRANSLATIONS_IN = join(ROOT, "lib/games/clue-cards/title-translations.json");
 const TITLES_OUT = join(ROOT, "lib/games/clue-cards/tmdb-titles.json");
+const TAGLINES_OUT = join(ROOT, "lib/games/tagline-trail/tmdb-taglines.json");
 
 /** One record per line: readable diffs when the snapshot is refreshed. */
 function writeList(path, rows) {
@@ -169,16 +172,10 @@ function trimToSentences(text, maxWords = MAX_WORDS) {
 }
 
 /**
- * The summary with every give-away word blanked: words of the title (and its other
- * spellings), of the characters' names and of the cast and crew's names. null when
- * it can't be used: missing, too short, encyclopedia-style, or too many blanks.
+ * `text` with every give-away word blanked: words of the title (and its other spellings),
+ * numbers in it, the characters' names and the cast and crew's names.
  */
-function gistOf(m, people, { minWords = MIN_WORDS, maxWords = MAX_WORDS } = {}) {
-  const overview = String(m.overview ?? "").trim();
-  if (!overview || ENCYCLOPEDIC.test(overview)) return null;
-  const text = trimToSentences(overview, maxWords);
-  if (text.split(/\s+/).length < minWords) return null;
-
+function blankSecrets(text, m, people) {
   const secret = new Set();
   // Ordinary words in a title ("Son of Satyamurthy") stay: blanking them breaks the sentence.
   const titleWords = [m.title, ...(m.aliases ?? [])].flatMap(wordsOf).filter((w) => w.length >= 3 && !COMMON.has(w) && !ROLE_WORDS.has(w));
@@ -199,6 +196,21 @@ function gistOf(m, people, { minWords = MIN_WORDS, maxWords = MAX_WORDS } = {}) 
     })
     // "Kala Bhairava" is one blank, not two.
     .replace(new RegExp(`${BLANK}(?:\\s+${BLANK})+`, "g"), () => BLANK);
+  return blanked;
+}
+
+/**
+ * The summary with every give-away word blanked: words of the title (and its other
+ * spellings), of the characters' names and of the cast and crew's names. null when
+ * it can't be used: missing, too short, encyclopedia-style, or too many blanks.
+ */
+function gistOf(m, people, { minWords = MIN_WORDS, maxWords = MAX_WORDS } = {}) {
+  const overview = String(m.overview ?? "").trim();
+  if (!overview || ENCYCLOPEDIC.test(overview)) return null;
+  const text = trimToSentences(overview, maxWords);
+  if (text.split(/\s+/).length < minWords) return null;
+
+  const blanked = blankSecrets(text, m, people);
   if (blanked.split(BLANK).length - 1 > MAX_BLANKS) return null;
   return blanked;
 }
@@ -242,6 +254,36 @@ function writeTitleCards(movies, people) {
 }
 
 /** Writes every list from the snapshot; `today` drops anything not yet released. */
+/* ------------------------------------------------------------------ */
+/* Tagline Trail                                                        */
+/* ------------------------------------------------------------------ */
+
+/** Latin letters (accents allowed), digits and ordinary punctuation. */
+const LATIN_TEXT = /^[\p{Script=Latin}\d\s:;'’"“”.,!?&()/+…-]+$/u;
+const MAX_TAGLINE_WORDS = 24;
+
+/**
+ * Each film's poster tagline, with any give-away word blanked. Left out: none on TMDB,
+ * not in English letters, too long, or one that only works by naming the film (more than
+ * one blank, or fewer than two words left once it's blanked).
+ */
+function writeTaglines(movies, people) {
+  const out = [];
+  for (const m of movies) {
+    const raw = String(m.tagline ?? "").trim();
+    if (!raw || !LATIN_TEXT.test(raw)) continue;
+    const words = raw.split(/\s+/);
+    if (words.length > MAX_TAGLINE_WORDS) continue;
+    const tagline = blankSecrets(raw, m, people);
+    const blanks = tagline.split(BLANK).length - 1;
+    const kept = tagline.replaceAll(BLANK, " ").match(/[\p{L}\d]+/gu) ?? [];
+    if (blanks > 1 || kept.length < 2) continue;
+    out.push({ ...basics(m, people), votes: m.votes, ...(m.genres?.length ? { genres: m.genres.slice(0, 3) } : {}), tagline });
+  }
+  writeList(TAGLINES_OUT, out);
+  return out.length;
+}
+
 export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const released = movies.filter((m) => m.date >= minDate && m.date <= today);
   // Making-of and other documentaries have no story or characters to guess from.
@@ -250,7 +292,8 @@ export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const gists = writeGists(fiction, people);
   const casts = writeCastLists(fiction, people);
   const titles = writeTitleCards(fiction, people);
+  const taglines = writeTaglines(fiction, people);
   console.log(
-    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation).`,
+    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation), ${taglines} taglines (Tagline Trail).`,
   );
 }

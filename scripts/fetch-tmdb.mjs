@@ -58,6 +58,11 @@ for (const file of [".env.local", ".env"]) {
   }
 }
 const KEY = process.env.TMDB_API_KEY?.trim();
+/**
+ * TMDB takes either key: the v3 "API Key" (sent as ?api_key=) or the longer v4 "API Read
+ * Access Token" (a JWT, starting "eyJ"), sent as a Bearer header. Either goes in TMDB_API_KEY.
+ */
+const BEARER = KEY?.startsWith("eyJ") ?? false;
 
 function keepSnapshot(reason) {
   const have = existsSync(OUT);
@@ -73,11 +78,12 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function tmdb(path, params = {}, { tries = 4, timeoutMs = 15_000 } = {}) {
   const url = new URL(API + path);
-  for (const [k, v] of Object.entries({ api_key: KEY, ...params })) url.searchParams.set(k, String(v));
+  for (const [k, v] of Object.entries(BEARER ? params : { api_key: KEY, ...params })) url.searchParams.set(k, String(v));
   for (let attempt = 1; ; attempt += 1) {
     let res;
     try {
-      res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { Accept: "application/json" } });
+      const headers = { Accept: "application/json", ...(BEARER ? { Authorization: `Bearer ${KEY}` } : {}) };
+      res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers });
     } catch (error) {
       if (attempt >= tries) throw error;
       await sleep(500 * attempt);
@@ -193,6 +199,10 @@ async function main() {
       // The plot in TMDB's English summary: The Gist's text, once it's cleaned up.
       const overview = String(d.overview ?? "").replace(/\s+/g, " ").trim();
       if (overview) movie.overview = overview;
+      // The line on the poster ("Rise, Roar, Revolt."): Tagline Trail's clue. It comes in the
+      // same details response, so it costs no extra request.
+      const tagline = String(d.tagline ?? "").replace(/\s+/g, " ").trim();
+      if (tagline) movie.tagline = tagline;
       if (directors.length) movie.directors = directors;
       if (composers.length) movie.composers = composers;
       return movie;

@@ -1738,3 +1738,61 @@ html[data-page="curtain"] body { background: #fbf1e6; }
 @media (prefers-reduced-motion: reduce) {
   .charades-clock.is-urgent span { animation: none; }
 }
+
+/* ── Tagline Trail · "One-sheet": a film poster's ink-black and gold, on cream ── */
+.theme-onesheet {
+  color-scheme: light;
+  --background: #f6f0e4;
+  --foreground: #16141c;
+  --panel: #fffcf5;
+  --well: #e9e0cd;
+  --shade: #3d3424;
+  --fg-muted: #4a4452;
+  --fg-subtle: #6a6371;
+
+  --accent: #1f2a44;
+  --accent-2: #b7791f;
+  --accent-2-ink: #fff;
+  --accent-3: #7a4b12;
+  --accent-3-ink: #fff;
+  --hit: #15803d;
+  --hit-deep: #116530;
+  --miss: #b91c1c;
+  --miss-deep: #7f1d1d;
+
+  --select-bg: #1f2a44;
+  --select-fg: #fff;
+  --select-mark: #e9b44c;
+  --btn-primary-bg: #1f2a44;
+  --btn-primary-fg: #fff;
+  --btn-primary-depth: #0d1424;
+  --key-bg: #fffcf5;
+  --key-fg: #16141c;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #16141c;
+  --blob-a: #f1d9a6;
+  --blob-b: #cfd6e8;
+  --stage-glow: 20%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-boxoffice), system-ui, sans-serif;
+}
+html[data-page="onesheet"],
+html[data-page="onesheet"] body { background: #f6f0e4; }
+
+.tagline-poster,
+.tagline-reveal {
+  color: #f8efd9;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(233 180 76 / 0.28), transparent 60%),
+    linear-gradient(#20263a, #0f1220);
+  box-shadow: 0 18px 36px -18px rgb(10 12 25 / 0.7), inset 0 0 0 2px rgb(233 180 76 / 0.5);
+}
+.tagline-poster blockquote { color: #f3c66b; }
+.tagline-clue { background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--line); }
+.tagline-option { background: var(--panel); color: var(--foreground); box-shadow: inset 0 0 0 2px var(--line), 0 6px 12px -8px rgb(0 0 0 / 0.3); }
+.tagline-option:not(:disabled):active { transform: scale(0.97); }
+.tagline-option[data-tone="right"] { background: var(--hit); color: #fff; box-shadow: none; opacity: 1; }
+.tagline-option[data-tone="wrong"] { background: var(--miss); color: #fff; box-shadow: none; opacity: 1; }
+.tagline-option[data-tone="dim"] { opacity: 0.45; }
+.tagline-timer { background: var(--accent-2); transition: width 250ms linear; }
