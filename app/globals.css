@@ -1227,27 +1227,46 @@ dialog.sheet > .sheet-panel::before {
   outline-offset: 2px;
 }
 
-/* Multi-select (MultiSelect in components/ui/Controls.js): any number can be on, so
-   "on" is a light raised clay chip and "off" sits flat and faded, rather than a wall of dark pills. */
-.seg-multi {
+/* Multi-select (MultiSelect in components/ui/Controls.js): on is unmistakable (filled
+   in the option's colour with a ticked box), off is plainly empty (dashed, faded, empty box). */
+.pick {
+  color: var(--fg-muted);
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--line);
+  border: 0;
+  transition: background-color 120ms, box-shadow 120ms, color 120ms, transform 120ms;
+  -webkit-tap-highlight-color: transparent;
 }
-.seg-multi[aria-checked="true"] {
-  --clay-y: 8px;
-  --clay-blur: 16px;
-  --clay-in: 6px;
-  background: var(--panel);
+.pick[aria-checked="false"] {
+  outline: 2px dashed color-mix(in oklab, var(--fg-subtle) 45%, transparent);
+  outline-offset: -2px;
+  box-shadow: none;
+  opacity: 0.8;
+}
+.pick:active { transform: scale(0.97); }
+.pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pick[aria-checked="true"] {
   color: var(--foreground);
+  background: color-mix(in oklab, var(--pick) 20%, var(--panel));
   box-shadow:
-    0 8px 16px -8px color-mix(in oklab, var(--shade) 34%, transparent),
-    inset 0 1.5px 0 rgb(255 255 255 / 0.85),
-    inset 6px 6px 11px -6px rgb(255 255 255 / 0.9),
-    inset -6px -6px 11px -6px color-mix(in oklab, var(--shade) 20%, transparent);
+    inset 0 0 0 2.5px var(--pick),
+    0 6px 14px -8px color-mix(in oklab, var(--pick) 60%, transparent);
 }
-.seg-multi[aria-checked="false"] .seg-dot {
-  opacity: 0.35;
+.pick-box {
+  color: transparent;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--fg-subtle) 60%, transparent);
 }
+.pick[aria-checked="true"] .pick-box {
+  color: #fff;
+  background: var(--pick);
+  box-shadow: none;
+}
+.pick-all {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.pick-all:active { transform: scale(0.96); }
 
 /* Hub game cards (app/page.js): each card is filled with its game's own pastel
    page colour and blobs, so the hub previews every game's colour, not just its font. */
@@ -1533,124 +1552,6 @@ dialog.sheet > .sheet-panel::before {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--fg-subtle);
-}
-
-/* ------------------------------------------------------------------ */
-/* Spin Pick: the fidget spinner and its colour buttons                */
-/* ------------------------------------------------------------------ */
-
-.spinner-rotor {
-  will-change: transform;
-  transform-origin: 50% 50%;
-  /* The shape's own drop shadow is painted once into the layer, and turns with it. */
-  filter: drop-shadow(0 6px 6px rgb(60 20 70 / 0.18));
-}
-/* A soft floor shadow under the toy that doesn't turn. */
-.spinner-shadow {
-  position: absolute;
-  inset: 12% 8% 2%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--shade) 30%, transparent), transparent);
-  transform: translateY(6%);
-  filter: blur(10px);
-}
-/* Motion blur: a blurred ring of all six colours, faded in with speed by the spinner. */
-.spinner-blur {
-  position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  background: var(--ring);
-  -webkit-mask: radial-gradient(closest-side, transparent 52%, #000 62%, #000 90%, transparent 100%);
-  mask: radial-gradient(closest-side, transparent 52%, #000 62%, #000 90%, transparent 100%);
-  filter: blur(5px);
-  will-change: opacity;
-}
-/* The flapper at the top: a rounded teardrop that the lobes push past. */
-.spinner-pointer {
-  width: clamp(1.6rem, 6vw, 2.2rem);
-  aspect-ratio: 3 / 4;
-  transform-origin: 50% 25%;
-  background: radial-gradient(circle at 50% 28%, #fff 0 14%, transparent 15%), var(--accent-2);
-  clip-path: polygon(50% 100%, 12% 44%, 13% 24%, 28% 7%, 50% 0, 72% 7%, 87% 24%, 88% 44%);
-  filter: drop-shadow(0 3px 3px rgb(60 20 70 / 0.35));
-}
-/* The colour under the pointer, live, in a little pill under the toy. */
-.spinner-live {
-  position: absolute;
-  left: 50%;
-  bottom: -0.6rem;
-  transform: translate(-50%, 50%);
-  min-width: 5.5rem;
-  padding: 0.25rem 0.85rem;
-  border-radius: 999px;
-  background: var(--panel);
-  color: color-mix(in oklab, var(--live, var(--accent)) 70%, var(--foreground));
-  font-family: var(--font-display-face), sans-serif;
-  font-weight: 800;
-  text-align: center;
-  box-shadow: 0 6px 14px -8px color-mix(in oklab, var(--shade) 45%, transparent), inset 0 0 0 2px color-mix(in oklab, var(--live, var(--accent)) 55%, transparent);
-  transition: color 120ms ease, box-shadow 120ms ease;
-}
-
-/* A colour to call: a raised candy button. */
-.color-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.6rem 0.25rem 0.5rem;
-  border-radius: 1.25rem;
-  background: var(--panel);
-  color: var(--foreground);
-  box-shadow:
-    0 8px 16px -10px color-mix(in oklab, var(--shade) 45%, transparent),
-    inset 0 0 0 2px color-mix(in oklab, var(--chip) 22%, transparent);
-  transition: transform 140ms cubic-bezier(0.3, 0.7, 0.4, 1.4), box-shadow 140ms ease;
-  touch-action: manipulation;
-}
-.color-chip:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 12px 20px -10px color-mix(in oklab, var(--chip) 60%, transparent),
-    inset 0 0 0 2px color-mix(in oklab, var(--chip) 55%, transparent);
-}
-.color-chip:active {
-  transform: translateY(1px) scale(0.95);
-}
-.color-chip:focus-visible {
-  outline: 3px solid var(--chip);
-  outline-offset: 2px;
-}
-.color-chip-swatch {
-  display: grid;
-  place-items: center;
-  width: clamp(2.4rem, 11vw, 3rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: var(--chip-ink);
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.65), transparent 55%), var(--chip);
-  border: 3px solid #fff;
-  box-shadow: 0 4px 8px -4px color-mix(in oklab, var(--chip) 80%, black);
-  transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1.4);
-}
-.color-chip:hover .color-chip-swatch {
-  transform: rotate(-12deg) scale(1.06);
-}
-/* The landing colour on the result card. */
-.result-swatch {
-  flex: none;
-  width: 4rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 4px solid #fff;
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.65), transparent 55%), var(--chip);
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--chip) 25%, transparent), 0 10px 20px -8px color-mix(in oklab, var(--chip) 70%, black);
-}
-.call-won {
-  background: color-mix(in oklab, var(--chip) 16%, var(--panel));
-  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--chip) 60%, transparent);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1958,7 +1859,7 @@ dialog.sheet > .sheet-panel::before {
 .film-seg[data-status="current"] { color: #fff; background: var(--team); box-shadow: 0 0 0 2px color-mix(in oklab, var(--team) 35%, transparent); }
 
 /* ------------------------------------------------------------------ */
-/* Clue cards (Song Story, Meme Dialogue)                              */
+/* Clue cards (Lost in Translation)                                   */
 /* ------------------------------------------------------------------ */
 
 .clue-line {
@@ -1993,23 +1894,6 @@ dialog.sheet > .sheet-panel::before {
 .clue-judge { --btn-fg: #fff; font-weight: 800; }
 .clue-got { --btn-bg: var(--hit); --tint: var(--hit-deep); }
 .clue-missed { --btn-bg: var(--miss); --tint: var(--miss-deep); }
-
-/* Meme Dialogue: the card looks like a meme, with a caption-style answer. */
-.theme-meme .clue-card { border: 3px solid #121212; }
-.theme-meme .clue-answer {
-  background: #121212;
-  color: #fff;
-  box-shadow: none;
-}
-.theme-meme .clue-answer p:nth-child(2) {
-  font-family: var(--font-meme), Impact, sans-serif;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  color: #fff;
-  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
-}
-.theme-meme .clue-answer p:not(:nth-child(2)) { color: #d9d9d9; }
 
 /* ------------------------------------------------------------------ */
 /* Music quizzes: the four options                                     */

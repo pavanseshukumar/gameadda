@@ -50,7 +50,7 @@ export function StarCastGame({ mode }) {
 
   switch (state.phase) {
     case PHASES.PLAYING:
-      return <PlayScreen state={state} dispatch={dispatch} pool={pool} swapping={busy} onSwap={() => deal(ACTIONS.SWAP_MOVIE)} />;
+      return <PlayScreen state={state} dispatch={dispatch} pool={pool} />;
     case PHASES.ROUND_OVER:
       return <RoundCompleteScreen state={state} dispatch={dispatch} loadingNext={busy} error={error} onNextRound={() => deal(ACTIONS.NEXT_ROUND)} />;
     case PHASES.FINISHED:

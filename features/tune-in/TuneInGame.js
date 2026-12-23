@@ -45,7 +45,7 @@ export function TuneInGame() {
 
   switch (state.phase) {
     case PHASES.PLAYING:
-      return <PlayScreen state={state} dispatch={dispatch} skipping={busy} onSkip={() => deal(ACTIONS.SKIP_SONG)} />;
+      return <PlayScreen state={state} dispatch={dispatch} />;
     case PHASES.ROUND_OVER:
       return (
         <RoundCompleteScreen

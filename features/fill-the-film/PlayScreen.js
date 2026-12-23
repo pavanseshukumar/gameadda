@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
 import { TurnTimer } from "@/components/game/TurnTimer";
@@ -11,7 +11,7 @@ import { CluePicker } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 
 import { Eye, Flag, Lightbulb, X } from "lucide-react";
-import { Keyboard } from "@/components/game/Keyboard";
+import { GuessInput } from "@/components/game/TypedGuess";
 import { isSolo, teamText } from "@/lib/games/core/teams";
 import {
   ACTIONS,
@@ -74,6 +74,14 @@ export function PlayScreen({ state, dispatch }) {
     }
     act(ACTIONS.GUESS, { guess: composeGuess(entry, typed) });
   };
+  // The device's own keyboard types into the blanks: letters only, one per blank.
+  const inputRef = useRef(null);
+  const guess = {
+    value: typed.join(""),
+    setValue: (text) => canType && setTyped([...text.toUpperCase().replace(/[^A-Z]/g, "")].slice(0, blanks)),
+    submit,
+  };
+
   const pickLetter = (letterIndex) => {
     setPicking(false);
     act(ACTIONS.REVEAL_LETTER, { letterIndex });
@@ -156,7 +164,7 @@ export function PlayScreen({ state, dispatch }) {
                 </p>
               </div>
 
-              <div className="mt-3">
+              <div className="mt-3" onClick={() => !picking && inputRef.current?.focus()}>
                 <TitleInput entry={entry} typed={typed} picking={picking} onPick={pickLetter} shake={needsAll > 0} key={`shake-${needsAll}`} />
               </div>
 
@@ -169,6 +177,19 @@ export function PlayScreen({ state, dispatch }) {
                   ))}
                 </div>
               ) : null}
+
+              {picking ? null : (
+                <GuessInput
+                  guess={guess}
+                  inputRef={inputRef}
+                  focusKey={tryKey}
+                  id="film-guess"
+                  label="Missing letters"
+                  className="mt-3"
+                  disabled={!live || !!dialog}
+                  placeholder={`Type the ${blanks} missing letter${blanks === 1 ? "" : "s"}`}
+                />
+              )}
 
               <p className="mt-2.5 min-h-4 text-center text-xs text-subtle" aria-live="polite">
                 {picking
@@ -204,13 +225,6 @@ export function PlayScreen({ state, dispatch }) {
             </section>
           ) : null}
 
-          {/* The keyboard, docked at the bottom on phones. */}
-          {entry && !picking ? (
-            <section aria-label="Keyboard" className="dock lg:static lg:mx-0 lg:mt-4 lg:bg-none lg:p-0">
-              <Keyboard letterStates={{}} reusable disabled={!live} onKey={type} onBackspace={backspace} onEnter={submit} enterLabel="Guess" enterDisabled={!full} />
-              <p className="mt-3 hidden text-center text-xs text-subtle lg:block">Type on your keyboard too · Enter to guess</p>
-            </section>
-          ) : null}
         </div>
       </div>
 

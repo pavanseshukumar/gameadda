@@ -10,7 +10,7 @@ import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { CluePicker, ShownClues } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
-import { BulbIcon, EyeIcon, PauseIcon, RefreshIcon } from "@/components/ui/icons";
+import { BulbIcon, EyeIcon, PauseIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
 import { canAutoFocusText } from "@/lib/games/core/autoFocus";
 import { availableClues } from "@/lib/games/core/movieClues";
@@ -33,9 +33,9 @@ import { PosterReveal } from "./PosterReveal";
 import { feedbackFromEvent } from "./feedback";
 
 /**
- * @param {{ state: any, dispatch: Function, onSkip: () => Promise<void>, skipping: boolean }} props
+ * @param {{ state: any, dispatch: Function }} props
  */
-export function PlayScreen({ state, dispatch, onSkip, skipping }) {
+export function PlayScreen({ state, dispatch }) {
   const [dialog, setDialog] = useState(null); // "clue" | "reveal" | "end" | null
   // True while a confirm sheet has the clock stopped mid-turn: the poster stays on
   // screen behind the sheet, and Cancel picks the turn straight back up.
@@ -288,14 +288,6 @@ export function PlayScreen({ state, dispatch, onSkip, skipping }) {
               <p className="mt-4 text-sm text-muted">
                 Starts blurred and shuffled, gets clearer every {Math.round(totalMs / 1000 / STAGE_COUNT)}s. Guess early for more points.
               </p>
-              <button
-                type="button"
-                className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
-                onClick={onSkip}
-                disabled={skipping}
-              >
-                <RefreshIcon size={13} /> {skipping ? "Finding another…" : "Swap for another movie"}
-              </button>
             </>
           )}
         </ReadyCard>

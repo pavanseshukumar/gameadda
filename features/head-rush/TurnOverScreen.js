@@ -59,6 +59,7 @@ export function TurnOverScreen({ state, dispatch }) {
                   aria-label={`${word?.text}: ${correct ? "got it" : "passed"}. Tap to change.`}
                 >
                   <span aria-hidden="true">{correct ? "✓" : "✗"}</span>
+                  {word?.emoji ? <span aria-hidden="true">{word.emoji}</span> : null}
                   {word?.text}
                 </button>
               </li>

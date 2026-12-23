@@ -10,8 +10,8 @@ import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { CluePicker } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
-import { GuessKeyboard, useTypedGuess } from "@/components/game/TypedGuess";
-import { BulbIcon, EyeIcon, PauseIcon, PlusIcon, RefreshIcon } from "@/components/ui/icons";
+import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
+import { BulbIcon, EyeIcon, PauseIcon, PlusIcon } from "@/components/ui/icons";
 import { useClock } from "@/lib/games/core/useClock";
 import { findPoolMovie, suggestTitles } from "@/lib/games/star-cast/pool";
 import { toGuessMovie } from "@/lib/games/hot-and-cold/temperature";
@@ -41,8 +41,8 @@ import { Billing } from "./Billing";
 import { COPY } from "./copy";
 import { feedbackFromEvent } from "./feedback";
 
-/** @param {{ state: any, dispatch: Function, pool: object | null, swapping: boolean, onSwap: () => void }} props */
-export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
+/** @param {{ state: any, dispatch: Function, pool: object | null }} props */
+export function PlayScreen({ state, dispatch, pool }) {
   const [dialog, setDialog] = useState(null); // "clue" | "reveal" | "end" | null
   // True while a sheet has the clock stopped mid-turn: Cancel picks the turn straight back up.
   const [held, setHeld] = useState(false);
@@ -103,7 +103,6 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
 
   const guess = useTypedGuess({
     enabled: running,
-    blocked: !!dialog,
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.secret.id}`,
     onSubmit: (title) => act(ACTIONS.GUESS, { title, movie: findPoolMovie(pool, title), now: Date.now() }),
   });
@@ -245,23 +244,18 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
             </div>
           </section>
 
-          {readings.length ? (
-            <section aria-labelledby="readings-heading" className="mt-4">
-              <h2 id="readings-heading" className="mb-2 px-1 text-xs font-semibold uppercase tracking-[0.16em] text-subtle">
-                Hot or cold · hottest first
-              </h2>
-              <GuessBoard guesses={readings} teams={state.teams} latestIndex={event?.type === "reading" ? state.guesses.length - 1 : -1} />
-            </section>
-          ) : null}
-
-          <GuessKeyboard
+          <GuessInput
             guess={guess}
+            focusKey={event?.seq}
+            id="star-guess"
+            label="Movie name"
+            className="mt-3"
             disabled={!running}
             placeholder="Type the movie name"
             shakeKey={event?.type === "wrong" || event?.type === "unknown" ? `miss-${event.seq}` : null}
             above={
               suggestions.length ? (
-                <ul aria-label="Suggestions" className="mx-auto mb-2.5 flex max-h-9 w-full max-w-2xl flex-wrap gap-1.5 overflow-hidden">
+                <ul aria-label="Suggestions" className="mb-2 flex max-h-9 w-full flex-wrap gap-1.5 overflow-hidden">
                   {suggestions.map((movie) => (
                     <li key={movie.id} className="shrink-0">
                       <button
@@ -281,6 +275,16 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
               ) : null
             }
           />
+
+          {readings.length ? (
+            <section aria-labelledby="readings-heading" className="mt-4">
+              <h2 id="readings-heading" className="mb-2 px-1 text-xs font-semibold uppercase tracking-[0.16em] text-subtle">
+                Hot or cold · hottest first
+              </h2>
+              <GuessBoard guesses={readings} teams={state.teams} latestIndex={event?.type === "reading" ? state.guesses.length - 1 : -1} />
+            </section>
+          ) : null}
+
         </>
       ) : (
         <ReadyCard
@@ -297,16 +301,6 @@ export function PlayScreen({ state, dispatch, pool, swapping, onSwap }) {
           ) : (
             <>
               <p className="mt-4 text-sm text-muted">{copy.readyNote}</p>
-              {state.turn.status === TURN.READY ? (
-                <button
-                  type="button"
-                  className="mx-auto mt-3 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-foreground disabled:opacity-50"
-                  onClick={onSwap}
-                  disabled={swapping}
-                >
-                  <RefreshIcon size={13} /> {swapping ? "Finding another…" : "Swap for another movie"}
-                </button>
-              ) : null}
             </>
           )}
         </ReadyCard>
