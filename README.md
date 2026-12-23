@@ -22,13 +22,22 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 The movie games (Poster Puzzle, Hot & Cold, Star Trio, Director's Cut, Missing Link,
 Odd One Out) read Telugu films, credits and posters from a snapshot of
-[TMDB](https://www.themoviedb.org): `lib/games/core/tmdb-telugu.json`, every film of it,
-any year. Nothing calls TMDB while people play.
+[TMDB](https://www.themoviedb.org): `lib/games/core/tmdb-telugu.json`, every film of it
+released from 2000 on, at any rating. Nothing calls TMDB while people play.
 
 Jumble Rumble, Release Ladder, Fill the Film, Dumb Charades and Head Rush's movie decks
 ship the same films in their own bundle, so they also play offline: a slim list (title,
 year, leads, director, music) in `lib/games/core/tmdb-films.json`, written by the same
 script from the snapshot (also when TMDB can't be reached, so the two always match).
+The same step writes The Gist's plots (`lib/games/the-gist/tmdb-gists.json`: TMDB
+overviews with the title and names blanked out), Cast List's character names
+(`lib/games/cast-list/tmdb-casts.json`) and Lost in Translation's cards
+(`lib/games/clue-cards/tmdb-titles.json`). The rules are in `scripts/tmdb-derived.mjs`.
+
+Lost in Translation's English title translations aren't on TMDB: they're kept by hand
+in `lib/games/clue-cards/title-translations.json`, one line per TMDB film id. `by` says
+who wrote each one (`claude`: written by Claude, not yet checked; `tmdb`: TMDB's own
+translation; `hand`: checked by a person). A refresh never changes this file.
 
 - `npm run build` refreshes the snapshot first (`scripts/fetch-tmdb.mjs`, about a minute).
   Set `TMDB_API_KEY` in the host's environment variables for this. Without the key, or

@@ -8,12 +8,16 @@
  *   lib/games/the-gist/tmdb-gists.json    The Gist: each film's plot, from TMDB's
  *                                         summary, with every name blanked out
  *   lib/games/cast-list/tmdb-casts.json   Cast List: each film's main characters
+ *   lib/games/clue-cards/tmdb-titles.json Lost in Translation: the films listed in
+ *                                         lib/games/clue-cards/title-translations.json
+ *                                         (English translations of the titles, kept
+ *                                         by hand) with a short plot and credits
  *
  * Data from TMDB (https://www.themoviedb.org). This product uses the TMDB API but is
  * not endorsed or certified by TMDB.
  */
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +25,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILMS_OUT = join(ROOT, "lib/games/core/tmdb-films.json");
 const GISTS_OUT = join(ROOT, "lib/games/the-gist/tmdb-gists.json");
 const CASTS_OUT = join(ROOT, "lib/games/cast-list/tmdb-casts.json");
+const TRANSLATIONS_IN = join(ROOT, "lib/games/clue-cards/title-translations.json");
+const TITLES_OUT = join(ROOT, "lib/games/clue-cards/tmdb-titles.json");
 
 /** One record per line: readable diffs when the snapshot is refreshed. */
 function writeList(path, rows) {
@@ -150,13 +156,13 @@ const MAX_WORDS = 70;
 /** More blanks than this and the text stops reading as a story. */
 const MAX_BLANKS = 4;
 
-/** Up to MAX_WORDS words, whole sentences only (the first one always). */
-function trimToSentences(text) {
+/** Up to `maxWords` words, whole sentences only (the first one always). */
+function trimToSentences(text, maxWords = MAX_WORDS) {
   const sentences = text.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g) ?? [text];
   let out = "";
   for (const sentence of sentences) {
     const next = out + sentence;
-    if (out && next.trim().split(/\s+/).length > MAX_WORDS) break;
+    if (out && next.trim().split(/\s+/).length > maxWords) break;
     out = next;
   }
   return out.trim();
@@ -167,11 +173,11 @@ function trimToSentences(text) {
  * spellings), of the characters' names and of the cast and crew's names. null when
  * it can't be used: missing, too short, encyclopedia-style, or too many blanks.
  */
-function gistOf(m, people) {
+function gistOf(m, people, { minWords = MIN_WORDS, maxWords = MAX_WORDS } = {}) {
   const overview = String(m.overview ?? "").trim();
   if (!overview || ENCYCLOPEDIC.test(overview)) return null;
-  const text = trimToSentences(overview);
-  if (text.split(/\s+/).length < MIN_WORDS) return null;
+  const text = trimToSentences(overview, maxWords);
+  if (text.split(/\s+/).length < minWords) return null;
 
   const secret = new Set();
   // Ordinary words in a title ("Son of Satyamurthy") stay: blanking them breaks the sentence.
@@ -207,6 +213,34 @@ function writeGists(movies, people) {
   return out.length;
 }
 
+/* ------------------------------------------------------------------ */
+/* Lost in Translation                                                  */
+/* ------------------------------------------------------------------ */
+
+/** A card's premise is one line, not The Gist's whole paragraph. */
+const PREMISE_WORDS = { minWords: 8, maxWords: 32 };
+
+/**
+ * One card per translated title: the translation (kept by hand, so a refresh never
+ * changes it), the film's short plot (blanked like The Gist's, or its genres when
+ * TMDB's summary can't be used) and its stars and director.
+ */
+function writeTitleCards(movies, people) {
+  const byId = new Map(movies.map((m) => [m.id, m]));
+  const out = [];
+  for (const { id, en, by } of JSON.parse(readFileSync(TRANSLATIONS_IN, "utf8"))) {
+    const m = byId.get(id);
+    if (!m || !en) continue;
+    const card = { ...basics(m, people), en, by };
+    const premise = gistOf(m, people, PREMISE_WORDS);
+    if (premise) card.premise = premise;
+    else if (m.genres?.length) card.genres = m.genres.slice(0, 3);
+    out.push(card);
+  }
+  writeList(TITLES_OUT, out);
+  return out.length;
+}
+
 /** Writes every list from the snapshot; `today` drops anything not yet released. */
 export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const released = movies.filter((m) => m.date >= minDate && m.date <= today);
@@ -215,5 +249,8 @@ export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const films = writeFilmList(released, people);
   const gists = writeGists(fiction, people);
   const casts = writeCastLists(fiction, people);
-  console.log(`[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List).`);
+  const titles = writeTitleCards(fiction, people);
+  console.log(
+    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation).`,
+  );
 }
