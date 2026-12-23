@@ -25,14 +25,11 @@ function heatColor(degrees) {
 function previewText(game, tile) {
   if (game.preview.style === "board") return tile === "★" ? tile : null;
   if (game.preview.style === "lineup") return tile || null;
-  if (game.preview.style === "chalk") return tile || null;
   if (game.preview.style === "fill") return tile || null;
   if (game.preview.style === "ice") return tile || null;
-  if (game.preview.style === "marks") return tile ? tile.split(":")[0] : null;
   if (game.preview.style === "swipe") return tile;
   if (game.preview.style === "picture") return tile;
   if (game.preview.style === "curtain") return tile === "c" ? null : tile || null;
-  if (game.preview.style === "emoji") return tile || "?";
   if (game.preview.style === "script") return tile || null;
   if (game.preview.style === "roll") return tile || null;
   if (game.preview.style === "odd") return tile ? tile.replace("*", "") : null;
@@ -43,10 +40,9 @@ function previewText(game, tile) {
   if (game.preview.style === "lcd") return tile;
   if (game.preview.style === "marble") return null;
   if (game.preview.style === "map") return tile || null;
-  if (game.preview.style === "pegs") return tile === "●" || tile === "○" ? tile : null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
   if (game.preview.style === "twins") return tile ? tile.split("|")[0] : null;
-  return game.preview.style === "hidden" || game.preview.style === "jumble" ? tile : null;
+  return game.preview.style === "jumble" ? tile : null;
 }
 
 function previewStyle(game, tile, i) {
@@ -134,12 +130,6 @@ function previewStyle(game, tile, i) {
     const bg = { w: "#2b1a10", y: "#facc15", g: "#16a34a" }[tile];
     return { background: bg, color: "#fff", fontSize: "clamp(0.6rem,2.6vw,0.9rem)", fontWeight: 800 };
   }
-  if (game.preview.style === "pegs") {
-    // Glossy pegs on the dark board, then the clue marks.
-    if (!tile) return { background: "transparent", boxShadow: "none" };
-    if (tile === "●" || tile === "○") return { background: "#1e2240", color: "#f8fafc", fontSize: "clamp(0.7rem,3vw,1rem)", borderRadius: "999px" };
-    return { background: `radial-gradient(circle at 35% 30%, color-mix(in oklab, ${tile} 55%, #fff), ${tile} 62%)`, borderRadius: "999px", boxShadow: "inset 0 -2px 3px rgb(0 0 0 / 0.3), 0 0 0 2px #1e2240" };
-  }
   if (game.preview.style === "map") {
     // Parchment squares; a dotted trail leads to a red X.
     return {
@@ -203,18 +193,6 @@ function previewStyle(game, tile, i) {
       ? { background: "#fffdf6", color: "#1b1a17", border: "1px solid #d9d0bb", fontFamily: "var(--font-script), 'Courier New', monospace", fontWeight: 700, fontSize: "clamp(0.5rem,2.2vw,0.8rem)", letterSpacing: "-0.03em" }
       : { background: "#1b1a17", border: "1px solid #1b1a17", boxShadow: "none" };
   }
-  if (game.preview.style === "emoji") {
-    // Emoji stickers, tilted; an empty string is a face-down sticker.
-    return tile
-      ? { background: "#fff", border: "1.5px solid #fff", boxShadow: CLAY_NUB, rotate: `${TILT[i % TILT.length] / 2}deg`, fontSize: "clamp(0.85rem,3.6vw,1.25rem)" }
-      : {
-          background: "repeating-linear-gradient(135deg, #ffcf3f 0 5px, #ffd95f 5px 10px)",
-          color: "#6b4a00",
-          border: "1.5px solid #fff",
-          boxShadow: CLAY_NUB,
-          rotate: `${TILT[i % TILT.length] / 2}deg`,
-        };
-  }
   if (game.preview.style === "ladder") {
     // Rungs climbing left to right; one out of order (taller than the next) is highlighted.
     const tiles = game.preview.tiles;
@@ -250,13 +228,6 @@ function previewStyle(game, tile, i) {
     const got = tile === "✓";
     return { background: got ? "var(--hit)" : "var(--miss)", color: "#fff", borderRadius: "999px", boxShadow: CLAY_NUB, transform: `translateY(${got ? -2 : 2}px)` };
   }
-  if (game.preview.style === "marks") {
-    // A marked guess: teal = right spot, pink = wrong spot, slate = not in the word.
-    const mark = tile ? tile.split(":")[1] : null;
-    if (!mark) return { boxShadow: "inset 0 0 0 1.5px var(--line)", borderRadius: "0.35rem" };
-    const fill = { hit: "var(--hit)", near: "var(--near)", miss: "var(--absent)" }[mark];
-    return { background: fill, color: mark === "miss" ? "var(--fg-muted)" : "#fff", borderRadius: "0.35rem" };
-  }
   if (game.preview.style === "ice") {
     // Letters on frosted ice cubes; an empty slot is the gap between words.
     if (!tile) return { background: "transparent" };
@@ -273,14 +244,6 @@ function previewStyle(game, tile, i) {
     return tile
       ? { background: "var(--tile-revealed)", color: "var(--tile-revealed-fg)" }
       : { background: "var(--tile-hidden)", boxShadow: `inset 0 -2.5px 0 ${game.accent[0]}` };
-  }
-  if (game.preview.style === "chalk") {
-    // Chalk letters over blank underlines, like a half-solved hangman word.
-    return {
-      color: "var(--foreground)",
-      borderRadius: 0,
-      boxShadow: `inset 0 -2.5px 0 ${tile ? "var(--fg-subtle)" : game.accent[0]}`,
-    };
   }
   if (game.preview.style === "jumble") {
     return {

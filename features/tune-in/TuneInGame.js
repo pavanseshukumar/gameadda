@@ -5,7 +5,7 @@ import { useGameStore } from "@/lib/games/core/useGameStore";
 import { tuneInStore } from "@/lib/games/tune-in/store";
 import { ACTIONS, PHASES } from "@/lib/games/tune-in/engine";
 import { drawClipSong } from "@/lib/games/tune-in/pool";
-import { SONGS } from "@/lib/games/guess-the-song/songs";
+import { SONGS } from "@/lib/games/songs/songs";
 import { FinalResults } from "@/components/game/FinalResults";
 import { SetupScreen } from "./SetupScreen";
 import { PlayScreen } from "./PlayScreen";

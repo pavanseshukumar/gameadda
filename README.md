@@ -21,13 +21,14 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 ## Movie data (TMDB)
 
 The movie games (Poster Puzzle, Hot & Cold, Star Trio, Director's Cut, Missing Link,
-Odd One Out, Jumble Rumble, Release Ladder, Fill the Film) read Telugu films, credits
-and posters from a snapshot of [TMDB](https://www.themoviedb.org):
-`lib/games/core/tmdb-telugu.json`. Nothing calls TMDB while people play.
+Odd One Out) read Telugu films, credits and posters from a snapshot of
+[TMDB](https://www.themoviedb.org): `lib/games/core/tmdb-telugu.json`, every film of it,
+any year. Nothing calls TMDB while people play.
 
-Dumb Charades and Head Rush work offline, so they ship a small list of well-known
-films (2000 on, 25+ TMDB votes) in their own bundle: `lib/games/core/tmdb-famous.json`,
-written by the same script. Their hand-picked lists come first; TMDB adds the rest.
+Jumble Rumble, Release Ladder, Fill the Film, Dumb Charades and Head Rush's movie decks
+ship the same films in their own bundle, so they also play offline: a slim list (title,
+year, leads, director, music) in `lib/games/core/tmdb-films.json`, written by the same
+script from the snapshot (also when TMDB can't be reached, so the two always match).
 
 - `npm run build` refreshes the snapshot first (`scripts/fetch-tmdb.mjs`, about a minute).
   Set `TMDB_API_KEY` in the host's environment variables for this. Without the key, or
@@ -42,17 +43,19 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Song data (iTunes)
 
-The song games (Guess the Song, Tune In, Music Director, Name the Singer, Hum It) share
-one list: the hand-written songs in `lib/games/guess-the-song/songs.js`, plus the songs
-of a snapshot of iTunes soundtracks, `lib/games/guess-the-song/itunes-songs.json`.
-The snapshot's clips, singers and cover art are in `itunes-details.json` (server only),
-so playing those songs doesn't call iTunes. Hand-written songs that aren't in the
-snapshot are looked up live.
+The song games (Tune In, Music Director, Name the Singer, Hum It) share one list, a
+snapshot of iTunes soundtracks: `lib/games/songs/itunes-songs.json` (read by
+`lib/games/songs/songs.js`). The clips, singers and cover art are in
+`itunes-details.json` (server only, served by `/api/songs/details`), so nothing calls
+iTunes while people play.
 
 - `npm run songs` rebuilds the snapshot (`scripts/fetch-itunes.mjs`): one iTunes search
   for each Telugu film from 2000 on in the TMDB snapshot, up to 5 songs a film, only songs
-  with a clip. iTunes allows about 20 searches a minute, so it takes about half an hour,
-  and it isn't part of the build. Refresh the TMDB snapshot first for newer films.
+  with a clip, from albums that are that film's soundtrack. iTunes allows about 20
+  searches a minute, so it takes about 40 minutes, and it isn't part of the build.
+  Refresh the TMDB snapshot first (`npm run tmdb`) for newer films.
+- `node scripts/fetch-itunes.mjs --refilter` re-applies the script's matching rules to the
+  snapshot on disk without searching again, after changing them.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

@@ -1,0 +1,219 @@
+/**
+ * Game lists built from the TMDB snapshot (lib/games/core/tmdb-telugu.json) by
+ * scripts/fetch-tmdb.mjs, after a refresh and also when TMDB can't be reached, so
+ * they always match the snapshot:
+ *
+ *   lib/games/core/tmdb-films.json        every film, slim (title, year, leads,
+ *                                         director, music): the bundled movie games
+ *   lib/games/the-gist/tmdb-gists.json    The Gist: each film's plot, from TMDB's
+ *                                         summary, with every name blanked out
+ *   lib/games/cast-list/tmdb-casts.json   Cast List: each film's main characters
+ *
+ * Data from TMDB (https://www.themoviedb.org). This product uses the TMDB API but is
+ * not endorsed or certified by TMDB.
+ */
+
+import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const FILMS_OUT = join(ROOT, "lib/games/core/tmdb-films.json");
+const GISTS_OUT = join(ROOT, "lib/games/the-gist/tmdb-gists.json");
+const CASTS_OUT = join(ROOT, "lib/games/cast-list/tmdb-casts.json");
+
+/** One record per line: readable diffs when the snapshot is refreshed. */
+function writeList(path, rows) {
+  writeFileSync(path, `[\n${rows.map((row) => JSON.stringify(row)).join(",\n")}\n]\n`);
+}
+
+/** Lower-case letters only, accents dropped: "Bāhubali" → "bahubali". */
+const plain = (text) =>
+  String(text ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+const wordsOf = (text) => plain(text).match(/[a-z]+/g) ?? [];
+
+/** Words too common to give a film away, so they're never blanked. */
+const COMMON = new Set(
+  "the a an and of in on at to for from with by is it his her their its my our your this that who what when where why how love life story man men woman women boy girl boys girls one two three day days night nights new old big little young return returns part chapter rise rule beginning conclusion".split(
+    " ",
+  ),
+);
+
+/* ------------------------------------------------------------------ */
+/* The bundled film list                                                */
+/* ------------------------------------------------------------------ */
+
+function writeFilmList(movies, people) {
+  const first = (ids) => (ids ?? []).map((id) => people[id]).find(Boolean);
+  const films = movies.map((m) => {
+    const film = { id: m.id, title: m.title, year: Number(m.date.slice(0, 4)), votes: m.votes };
+    const leads = (m.cast ?? []).slice(0, 2).map((id) => people[id]).filter(Boolean);
+    if (leads.length) film.leads = leads;
+    if (first(m.directors)) film.director = first(m.directors);
+    if (first(m.composers)) film.music = first(m.composers);
+    return film;
+  });
+  writeList(FILMS_OUT, films);
+  return films.length;
+}
+
+/** What The Gist and Cast List show besides their own text (each list carries its own, so neither game ships the whole film list). */
+function basics(m, people) {
+  const first = (ids) => (ids ?? []).map((id) => people[id]).find(Boolean);
+  const film = { id: m.id, title: m.title, year: Number(m.date.slice(0, 4)) };
+  const leads = (m.cast ?? []).slice(0, 2).map((id) => people[id]).filter(Boolean);
+  if (leads.length) film.leads = leads;
+  if (first(m.directors)) film.director = first(m.directors);
+  if (first(m.composers)) film.music = first(m.composers);
+  // A few other spellings for typed guesses; the rest only add download size.
+  if (m.aliases?.length) film.aliases = m.aliases.slice(0, 4);
+  return film;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cast List                                                            */
+/* ------------------------------------------------------------------ */
+
+/** Role words: a part named only by these ("Police Inspector", "Hero's Mother") isn't a character anyone remembers. */
+const ROLE_WORDS = new Set(
+  `himself herself self themselves voice cameo special appearance guest item song dancer dancers
+  police policeman cop cops inspector constable officer si ci dsp acp sp commissioner dgp ig sub head
+  doctor dr nurse lawyer advocate judge journalist reporter editor anchor professor teacher lecturer
+  principal student students priest pujari swamiji sarpanch mla mp minister cm pm chief president
+  father mother dad mom amma nanna brother sister wife husband son daughter uncle aunt aunty grandfather
+  grandmother grandma grandpa granny cousin friend friends lover girlfriend boyfriend fiance fiancee
+  bride groom villain henchman henchmen goon goons rowdy gangster don boss owner manager driver
+  servant maid watchman security guard waiter shopkeeper villager villagers farmer neighbour neighbor
+  landlord tenant patient thief killer kid kids child baby little young younger elder old man woman
+  boy girl lady gentleman person people member members group team leader king queen prince princess
+  sir madam mr mrs ms miss`.split(/\s+/),
+);
+
+/** The part's name, or "" when it's a role rather than a character. */
+function characterName(raw) {
+  // "Kala Bhairava / Harsha" (a double role): the first name. "(voice)", "(uncredited)" go.
+  const name = String(raw ?? "")
+    .split("/")[0]
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!name || !/^[A-Za-z][A-Za-z .'’-]*$/.test(name)) return "";
+  if (/['’]s\b/i.test(name)) return ""; // "Harsha's Friend"
+  const words = wordsOf(name);
+  if (!words.some((w) => w.length >= 3 && !ROLE_WORDS.has(w))) return "";
+  return name;
+}
+
+const MIN_CHARACTERS = 3;
+const MAX_CHARACTERS = 4;
+
+function writeCastLists(movies, people) {
+  const out = [];
+  for (const m of movies) {
+    const titleWords = new Set([m.title, ...(m.aliases ?? [])].flatMap(wordsOf).filter((w) => w.length >= 3 && !COMMON.has(w)));
+    const actorWords = new Set((m.cast ?? []).flatMap((id) => wordsOf(people[id])).filter((w) => w.length >= 3));
+    const seen = new Set();
+    const names = [];
+    for (const raw of m.characters ?? []) {
+      const name = characterName(raw);
+      const words = wordsOf(name);
+      // A character named after the film ("Pushpa Raj" in Pushpa) gives the title away;
+      // one named like its actor ("Himself" in another form) isn't a character.
+      if (!name || words.some((w) => titleWords.has(w)) || words.every((w) => actorWords.has(w))) continue;
+      const key = words.join(" ");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      names.push(name);
+      if (names.length === MAX_CHARACTERS) break;
+    }
+    if (names.length < MIN_CHARACTERS) continue;
+    // Billing order puts the leads first; the game reveals the least telling name first.
+    out.push({ ...basics(m, people), characters: names.reverse() });
+  }
+  writeList(CASTS_OUT, out);
+  return out.length;
+}
+
+/* ------------------------------------------------------------------ */
+/* The Gist                                                             */
+/* ------------------------------------------------------------------ */
+
+/** Encyclopedia-style summaries ("X is a 2014 Telugu drama film directed by…") name the film and its makers. */
+const ENCYCLOPEDIC =
+  /\b(is|was) an? [^.]{0,60}\b(film|movie)\b|\b(directed|produced|written|scripted|composed|helmed) by\b|\bstarring\b|\bstars\b|\bco-stars?\b|\bin the lead\b|\btelugu[- ]language\b|\bbox[- ]office\b|\bremake of\b|\bsequel (to|of)\b|\bprequel\b|\bbased on the\b.*\b(film|novel|book)\b|\bdubbed\b|\btitle role\b|\b(this|the) (film|movie)\b|\bflick\b/i;
+const BLANK = "____";
+const MIN_WORDS = 18;
+const MAX_WORDS = 70;
+/** More blanks than this and the text stops reading as a story. */
+const MAX_BLANKS = 4;
+
+/** Up to MAX_WORDS words, whole sentences only (the first one always). */
+function trimToSentences(text) {
+  const sentences = text.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g) ?? [text];
+  let out = "";
+  for (const sentence of sentences) {
+    const next = out + sentence;
+    if (out && next.trim().split(/\s+/).length > MAX_WORDS) break;
+    out = next;
+  }
+  return out.trim();
+}
+
+/**
+ * The summary with every give-away word blanked: words of the title (and its other
+ * spellings), of the characters' names and of the cast and crew's names. null when
+ * it can't be used: missing, too short, encyclopedia-style, or too many blanks.
+ */
+function gistOf(m, people) {
+  const overview = String(m.overview ?? "").trim();
+  if (!overview || ENCYCLOPEDIC.test(overview)) return null;
+  const text = trimToSentences(overview);
+  if (text.split(/\s+/).length < MIN_WORDS) return null;
+
+  const secret = new Set();
+  // Ordinary words in a title ("Son of Satyamurthy") stay: blanking them breaks the sentence.
+  const titleWords = [m.title, ...(m.aliases ?? [])].flatMap(wordsOf).filter((w) => w.length >= 3 && !COMMON.has(w) && !ROLE_WORDS.has(w));
+  for (const w of titleWords) secret.add(w);
+  // Numbers in the title ("28 Degree Celsius", "Murder @ 10 AM") give it away too.
+  for (const n of [m.title, ...(m.aliases ?? [])].flatMap((t) => String(t).match(/\d+/g) ?? [])) secret.add(n);
+  for (const raw of m.characters ?? []) for (const w of wordsOf(raw)) if (w.length >= 3 && !ROLE_WORDS.has(w) && !COMMON.has(w)) secret.add(w);
+  const crew = [...(m.cast ?? []), ...(m.directors ?? []), ...(m.composers ?? [])];
+  for (const id of crew) for (const w of wordsOf(people[id])) if (w.length >= 3) secret.add(w);
+
+  // A longer title word in another form: "degrees" for "Degree", "Venkatesa's".
+  const isSecret = (key) => secret.has(key) || titleWords.some((w) => w.length >= 5 && key.startsWith(w) && key.length - w.length <= 2);
+  const blanked = text
+    .replace(/[\p{L}\d][\p{L}\d'’-]*/gu, (word) => {
+      const key = plain(word).replace(/['’]s$/, "").replace(/[^a-z0-9]/g, "");
+      if (!key || !isSecret(key)) return word;
+      return /['’]s$/i.test(word) ? `${BLANK}’s` : BLANK;
+    })
+    // "Kala Bhairava" is one blank, not two.
+    .replace(new RegExp(`${BLANK}(?:\\s+${BLANK})+`, "g"), () => BLANK);
+  if (blanked.split(BLANK).length - 1 > MAX_BLANKS) return null;
+  return blanked;
+}
+
+function writeGists(movies, people) {
+  const out = [];
+  for (const m of movies) {
+    const story = gistOf(m, people);
+    if (story) out.push({ ...basics(m, people), story });
+  }
+  writeList(GISTS_OUT, out);
+  return out.length;
+}
+
+/** Writes every list from the snapshot; `today` drops anything not yet released. */
+export function writeDerivedLists({ movies, people }, { minDate, today }) {
+  const released = movies.filter((m) => m.date >= minDate && m.date <= today);
+  // Making-of and other documentaries have no story or characters to guess from.
+  const fiction = released.filter((m) => !(m.genres ?? []).includes("documentary"));
+  const films = writeFilmList(released, people);
+  const gists = writeGists(fiction, people);
+  const casts = writeCastLists(fiction, people);
+  console.log(`[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List).`);
+}

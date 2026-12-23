@@ -1,24 +1,25 @@
 /**
  * Builds the Telugu film-song snapshot from iTunes (https://itunes.apple.com/search):
  *
- *   lib/games/guess-the-song/itunes-songs.json    the song list the games ship:
- *                                                 [title, movie, year, composer] rows
- *   lib/games/guess-the-song/itunes-details.json  server-only: each song's clip,
- *                                                 singers, album and cover art
+ *   lib/games/songs/itunes-songs.json    the song list the games ship:
+ *                                        [title, movie, year, composer] rows
+ *   lib/games/songs/itunes-details.json  server-only: each song's clip,
+ *                                        singers, album and cover art
  *
  *   npm run songs
  *
  * How: one iTunes search per well-known Telugu film from the TMDB snapshot
  * (lib/games/core/tmdb-telugu.json, so run `npm run tmdb` first if it's stale).
- * Tracks are kept when their album (or a `From "Movie"` note) is that film's
- * soundtrack, they're in the Telugu genre (Hindi and Tamil dubs are filed under
+ * Tracks are kept when a `From "Movie"` note names that film, or else their album
+ * is the film's soundtrack (see namesFilm), they're in the Telugu genre (Hindi and Tamil dubs are filed under
  * Bollywood / Tamil), they have a 30-second clip, and they aren't a remix, lofi
  * edit, instrumental or background score. The film's year and composer come
- * from TMDB.
+ * from TMDB (with several composers, the one iTunes credits).
  *
  * Not part of `npm run build`: iTunes allows about 20 searches a minute, so ~600
- * films take ~35 minutes. Run it by hand now and then and commit the result.
- * iTunes isn't blocked on Jio.
+ * films take ~40 minutes. Run it by hand now and then and commit the result.
+ * iTunes isn't blocked on Jio. After changing the matching rules,
+ * `node scripts/fetch-itunes.mjs --refilter` re-applies them to the snapshot on disk.
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -29,7 +30,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TMDB = join(ROOT, "lib/games/core/tmdb-telugu.json");
 // A trial run: `node scripts/fetch-itunes.mjs --limit=20 --out=<folder>`.
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=");
-const OUT_DIR = arg("out") ?? join(ROOT, "lib/games/guess-the-song");
+const OUT_DIR = arg("out") ?? join(ROOT, "lib/games/songs");
 const LIMIT = Number(arg("limit")) || Infinity;
 const SONGS_OUT = join(OUT_DIR, "itunes-songs.json");
 const DETAILS_OUT = join(OUT_DIR, "itunes-details.json");
@@ -46,7 +47,7 @@ const MIN_SONGS = 200;
 
 /** Re-recordings, edits and score, never the song itself. */
 const ALTERED =
-  /remix|lo-?fi|reprise|version|cover|instrumental|karaoke|slowed|reverb|unplugged|mashup|medley|\b8d\b|jukebox|theme|bgm|score|dialogue|promo|teaser|trailer|glimpse|ringtone|\bbit\b|sad\b|female|male\b|from the movie|lyric/i;
+  /remix|lo-?fi|reprise|version|cover|instrumental|karaoke|slowed|reverb|unplugged|mashup|medley|\b8d\b|jukebox|theme|bgm|score|dialogue|promo|teaser|trailer|glimpse|ringtone|\bmix\b|\bfight\b|\bbit\b|sad\b|female|male\b|from the movie|lyric/i;
 /** Albums that are score or compilations, even when the film's name is in them. */
 const NOT_A_SOUNDTRACK = /score|bgm|\s-\sOST$|instrumental|jukebox|hits of|best of|tunes of|collection|melodies|karaoke|background/i;
 /** iTunes genres for other languages' versions of a Telugu film's songs. */
@@ -55,7 +56,7 @@ const OTHER_LANGUAGE = /\b(tamil|hindi|malayalam|kannada)\b/i;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Same id rule as lib/games/guess-the-song/songs.js. */
+/** Same id rule as lib/games/songs/songs.js. */
 const slug = (s) =>
   s
     .toLowerCase()
@@ -76,6 +77,7 @@ function cleanName(raw) {
   const text = plain(raw)
     .replace(/\s*[([][^)\]]*[)\]]/g, "")
     .replace(/\s+-\s+telugu$/i, "") // "Kissik - TELUGU"
+    .replace(/\s+(-\s+)?title (song|track)$/i, "") // "Sarkaru Vaari Paata - Title Song"
     .replace(/(\w['’])([A-Z])(?=[a-z])/g, (_, a, b) => a + b.toLowerCase()) // "You’Re" → "You’re"
     .replace(/\s+/g, " ")
     .trim();
@@ -84,9 +86,43 @@ function cleanName(raw) {
 }
 
 /** Where a track says it's from: its album, and any `(From "Movie")` note. */
-function sourcesOf(track) {
-  const note = /from\s+["“]([^"”]+)["”]/i.exec(`${track.trackName} ${track.collectionName ?? ""}`)?.[1] ?? "";
-  return [track.collectionName ?? "", note].filter(Boolean).map(loose);
+const SOUNDTRACK = /soundtrack|\bost\b|motion picture/i;
+
+/** "Malleswari (Original Motion Picture Soundtrack) - EP" → "Malleswari" */
+const albumName = (album) =>
+  String(album ?? "")
+    .replace(/\s*[([][^)\]]*[)\]]/g, "")
+    .replace(/\s+-\s+(single|ep)$/i, "")
+    .replace(/,?\s*vol\.?\s*\d+$/i, "")
+    .trim();
+
+/**
+ * Same name, allowing one letter's difference in names of 6+ letters ("Malleswari" /
+ * "Malliswari", "Ammai" / "Ammayi"). Not a digit (Kick / Kick 2), and not at the end
+ * (Lakshya / Lakshyam are different films).
+ */
+function sameName(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (a[i] === b[i]) i += 1;
+  const restA = a.length >= b.length ? a.slice(i + 1) : a.slice(i);
+  const restB = b.length >= a.length ? b.slice(i + 1) : b.slice(i);
+  if (restA !== restB || !restA) return false;
+  return !/\d/.test(`${a[i] ?? ""}${b[i] ?? ""}`);
+}
+
+/**
+ * Is this track from the film named by `keys`? A `From "Film"` note must name it;
+ * without one, the album must be the film's soundtrack: named after it, and saying
+ * so. That keeps out singles and devotional albums that share a one-word title
+ * ("Style", "Ganesh"), sequels ("Kick 2") and other films starting with the same
+ * word ("Veera Simha Reddy").
+ */
+function namesFilm(keys, trackName, album) {
+  const note = /from\s+["“]\s*([^"”]+)["”]/i.exec(`${trackName ?? ""} ${album ?? ""}`)?.[1];
+  if (note) return keys.some((key) => sameName(key, loose(note)));
+  return SOUNDTRACK.test(album ?? "") && keys.some((key) => sameName(key, loose(albumName(album))));
 }
 
 async function search(term) {
@@ -135,6 +171,8 @@ const GROUPS = [
 ];
 const groupName = (name) => GROUPS.find(([, pattern]) => pattern.test(name))?.[0] ?? name;
 const NOT_A_COMPOSER = /various artists|soundtrack|chorus/i;
+/** "Anup Rubens, Krishna Chaitanya & Bhuvana Chandra" (composer, lyricists) → "Anup Rubens" */
+const firstCredit = (credit) => cleanName(String(credit ?? "").split(/\s*(?:,|&)\s*/)[0]);
 
 /**
  * Who composed this track. One TMDB composer (or one group): that's it. Several
@@ -149,8 +187,51 @@ function composerFor(composers, track) {
     const credited = composers.filter((name) => credits.includes(loose(name)));
     return credited.length === 1 ? credited[0] : null;
   }
-  const albumArtist = cleanName(track.collectionArtistName ?? "");
+  const albumArtist = firstCredit(track.collectionArtistName);
   return albumArtist && !NOT_A_COMPOSER.test(albumArtist) ? albumArtist : null;
+}
+
+/** The film's title, its short name ("Pushpa 2" for "Pushpa 2 - The Rule") and aliases, as loose keys. */
+function filmKeys(film) {
+  const title = cleanName(film.title);
+  const head = title.split(/:|\s[-–]\s/)[0].trim();
+  const names = [title, head, ...(film.aliases ?? []).map(cleanName)].filter((t) => t && loose(t).length >= 3);
+  return [...new Set(names.map(loose))];
+}
+
+function writeSnapshot(rows, details) {
+  rows.sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
+  // One song per line: readable diffs when the snapshot is refreshed.
+  writeFileSync(SONGS_OUT, `[\n${rows.map((r) => JSON.stringify(r)).join(",\n")}\n]\n`);
+  const ids = Object.keys(details).sort();
+  writeFileSync(DETAILS_OUT, `{\n${ids.map((id) => `${JSON.stringify(id)}:${JSON.stringify(details[id])}`).join(",\n")}\n}\n`);
+}
+
+/**
+ * `--refilter`: apply the current film-matching rules to the snapshot already on
+ * disk, without searching iTunes again (they only see the stored album name, so a
+ * `From "Film"` note that was in the track's name no longer counts).
+ */
+function refilter() {
+  const { films } = main();
+  const keysOf = new Map(films.map((film) => [cleanName(film.title), filmKeys(film)]));
+  const rows = JSON.parse(readFileSync(SONGS_OUT, "utf8"));
+  const details = JSON.parse(readFileSync(DETAILS_OUT, "utf8"));
+  const keptRows = [];
+  const keptDetails = {};
+  for (const [title, movie, year, composer] of rows) {
+    const stored = details[slug(`${title}-${movie}`)];
+    const keys = keysOf.get(movie);
+    if (!stored || !keys || ALTERED.test(title) || !namesFilm(keys, title, stored.album)) continue;
+    // Titles and credits as the current cleanup writes them.
+    const songTitle = cleanName(title);
+    const id = slug(`${songTitle}-${movie}`);
+    if (!songTitle || keptDetails[id]) continue;
+    keptRows.push([songTitle, movie, year, firstCredit(composer) || composer]);
+    keptDetails[id] = stored;
+  }
+  writeSnapshot(keptRows, keptDetails);
+  console.log(`[itunes] Kept ${keptRows.length} of ${rows.length} songs.`);
 }
 
 async function run() {
@@ -167,17 +248,14 @@ async function run() {
     const title = cleanName(film.title);
     if (!title) continue;
     const head = title.split(/:|\s[-–]\s/)[0].trim();
-    const names = [title, head, ...(film.aliases ?? []).map(cleanName)].filter((t) => t && loose(t).length >= 3);
-    const keys = [...new Set(names.map(loose))];
+    const keys = filmKeys(film);
     const shared = (sameTitle.get(loose(head)) ?? 0) > 1;
     const composers = [
       ...new Set((film.composers ?? []).map((id) => tmdb.people[id]).filter(Boolean).map(groupName)),
     ];
 
     const isThisFilm = (track) => {
-      // The album or note starts with the film's name; long names may sit anywhere in it.
-      const sources = sourcesOf(track);
-      if (!keys.some((key) => sources.some((s) => s.startsWith(key) || (key.length >= 8 && s.includes(key))))) return false;
+      if (!namesFilm(keys, track.trackName, track.collectionName)) return false;
       const released = track.releaseDate ? new Date(track.releaseDate).getFullYear() : null;
       if (!released) return !shared;
       // Soundtracks come out with the film (or just before). Older films' albums
@@ -241,17 +319,13 @@ async function run() {
     process.exit(existsSync(SONGS_OUT) ? 0 : 1);
   }
 
-  rows.sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
-  // One song per line: readable diffs when the snapshot is refreshed.
-  writeFileSync(SONGS_OUT, `[\n${rows.map((r) => JSON.stringify(r)).join(",\n")}\n]\n`);
-  const ids = Object.keys(details).sort();
-  writeFileSync(DETAILS_OUT, `{\n${ids.map((id) => `${JSON.stringify(id)}:${JSON.stringify(details[id])}`).join(",\n")}\n}\n`);
+  writeSnapshot(rows, details);
   console.log(
     `[itunes] Wrote ${rows.length} songs from ${filmsWithSongs} of ${films.length} films in ${Math.round((Date.now() - started) / 60_000)} min.`,
   );
 }
 
-run().catch((error) => {
+(process.argv.includes("--refilter") ? Promise.resolve().then(refilter) : run()).catch((error) => {
   console.error(`[itunes] Failed: ${error.message}. Keeping the old snapshot.`);
   process.exit(existsSync(SONGS_OUT) ? 0 : 1);
 });

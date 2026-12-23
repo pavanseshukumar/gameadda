@@ -18,11 +18,11 @@ const rulesFor = (solo) => [
 
 const SPREAD_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
-/** @param {{ pool: import("@/lib/games/jumble-rumble/moviePool").MoviePool | null }} props */
+/** @param {{ pool: typeof import("@/lib/games/release-ladder/movies").LADDER_POOL | null }} props */
 export function SetupScreen({ initialTeams, initialSettings, pool, onStart }) {
   const [settings, setSettings] = useState(initialSettings);
   const set = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
-  const poolLabel = !pool ? "loading movies…" : `${pool.movies.length.toLocaleString()} movies${pool.source === "offline" ? " (offline list)" : ""}`;
+  const poolLabel = !pool ? "loading movies…" : `${pool.movies.length.toLocaleString()} movies`;
 
   return (
     <TeamSetup

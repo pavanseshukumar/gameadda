@@ -21,7 +21,7 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(initialSeconds ?? DEFAULT_TURN_SECONDS);
   const poolLabel = !pool
     ? "loading movies…"
-    : `${pool.movies.length.toLocaleString()} movies${pool.source === "offline" ? " (offline list)" : ""}`;
+    : `${pool.movies.length.toLocaleString()} movies`;
 
   return (
     <TeamSetup

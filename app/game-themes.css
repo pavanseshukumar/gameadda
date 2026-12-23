@@ -22,45 +22,6 @@
   background-color: var(--background);
 }
 
-/* ── Guess the Telugu Song · "Songbook": rose petals and honey ─────────────── */
-.theme-songbook {
-  color-scheme: light;
-  --background: #fbe8ee;
-  --foreground: #3d1426;
-  --panel: #fff7f9;
-  --well: #f5dbe3;
-  --shade: #8a3a57;
-  --fg-muted: #6b3a4f;
-  --fg-subtle: #855266;
-
-  --accent: #a8456a;
-  --accent-2: #b0305a;
-  --accent-2-ink: #fff;
-  --accent-3: #9a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #dc3d55;
-  --miss-deep: #a3203a;
-
-  --select-bg: #b0305a;
-  --select-fg: #fff;
-  --select-mark: #e0a12a;
-  --btn-primary-bg: #f4bd4f;
-  --btn-primary-fg: #3d1a05;
-  --btn-primary-depth: #c98a1a;
-  --key-bg: #fffafb;
-  --key-fg: #3d1426;
-
-  --tile-revealed: #fff3dc;
-  --tile-revealed-fg: #3d1a05;
-  --blob-a: #ffd9a8;
-  --blob-b: #f7c4dc;
-  --stage-glow: 30%;
-  --team-text-mix: 65%;
-  --font-display-face: var(--font-songbook), Georgia, serif;
-}
-
 /* ── Jumble Rumble · "Tabletop": sand table, maple letter blocks ─────────── */
 .theme-tabletop {
   color-scheme: light;
@@ -283,45 +244,6 @@
   --font-display-face: var(--font-hideout), system-ui, sans-serif;
 }
 
-/* ── Hangman · "Chalkboard": sage board, chalk-yellow, pencil grey ──────── */
-.theme-chalkboard {
-  color-scheme: light;
-  --background: #e4eee6;
-  --foreground: #1d3326;
-  --panel: #f8fbf8;
-  --well: #d6e4da;
-  --shade: #3d6650;
-  --fg-muted: #3c5546;
-  --fg-subtle: #526b5c;
-
-  --accent: #7a5c00;
-  --accent-2: #c2306a;
-  --accent-2-ink: #fff;
-  --accent-3: #8a6200;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d8434a;
-  --miss-deep: #a3302e;
-
-  --select-bg: #2f5a43;
-  --select-fg: #fff;
-  --select-mark: #e8b92c;
-  --btn-primary-bg: #f6d660;
-  --btn-primary-fg: #2a2205;
-  --btn-primary-depth: #cfa92a;
-  --key-bg: #fcfefc;
-  --key-fg: #1d3326;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #1d3326;
-  --blob-a: #fdeeb0;
-  --blob-b: #c4e6d2;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-chalkboard), system-ui, sans-serif;
-}
-
 /* ── Fill the Film · "Listings": newsprint cream, ink and red ─────────────── */
 .theme-listings {
   color-scheme: light;
@@ -400,50 +322,6 @@
   --font-display-face: var(--font-frost), system-ui, sans-serif;
 }
 
-/* ── Word Swap · "Arcade": lilac cabinet, teal hits and pink near-misses ─── */
-.theme-arcade {
-  color-scheme: light;
-  --background: #ece9fb;
-  --foreground: #1e1a3d;
-  --panel: #fbfaff;
-  --well: #dfdbf3;
-  --shade: #4a428a;
-  --fg-muted: #464170;
-  --fg-subtle: #5e5988;
-
-  --accent: #0a7266;
-  --accent-2: #b5246d;
-  --accent-2-ink: #fff;
-  --accent-3: #9a5a00;
-  --accent-3-ink: #fff;
-  /* Letter marks: right spot (teal), wrong spot (pink), not in word (slate). */
-  --hit: #0f8f82;
-  --hit-deep: #0b6b61;
-  --near: #d6408a;
-  --near-deep: #a3256a;
-  --absent: #cfcbe6;
-  --absent-deep: #9b95c2;
-  --miss: #e0436a;
-  --miss-deep: #9f1239;
-
-  --select-bg: #0f8f82;
-  --select-fg: #fff;
-  --select-mark: #0f8f82;
-  --btn-primary-bg: #3fd9c4;
-  --btn-primary-fg: #04201c;
-  --btn-primary-depth: #18a896;
-  --key-bg: #fdfcff;
-  --key-fg: #1e1a3d;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #1e1a3d;
-  --blob-a: #ffc9e4;
-  --blob-b: #b8f0e6;
-  --stage-glow: 24%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-arcade), ui-monospace, monospace;
-}
-
 /* ── Head Rush · "Carnival": peach fairground, tangerine and berry ────────── */
 .theme-carnival {
   color-scheme: light;
@@ -484,67 +362,6 @@
   /* Lilita One has one (already heavy) weight: never let the browser fake a bold
      on top of it, which smudges the letters (e.g. the hub card's font-bold title). */
   font-synthesis-weight: none;
-}
-
-/* ── Emoji Talkies · "Sticker": mint notebook, sunshine stickers, berry ink ── */
-.theme-sticker {
-  color-scheme: light;
-  --background: #eaf7ef;
-  --foreground: #13261c;
-  --panel: #fbfffc;
-  --well: #d9eee1;
-  --shade: #2f6b4c;
-  --fg-muted: #3b5547;
-  --fg-subtle: #4d6658;
-
-  --accent: #0d7350;
-  --accent-2: #b8266a;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5300;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d6334a;
-  --miss-deep: #a3203a;
-
-  --select-bg: #0d7350;
-  --select-fg: #fff;
-  --select-mark: #ffcf3f;
-  --btn-primary-bg: #ffcf3f;
-  --btn-primary-fg: #2a1d00;
-  --btn-primary-depth: #d9a514;
-  --key-bg: #fffefa;
-  --key-fg: #13261c;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #13261c;
-  --blob-a: #c4efd4;
-  --blob-b: #ffe8a3;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-sticker), system-ui, sans-serif;
-}
-
-/* Emoji stickers: a white die-cut edge, a little tilt and a soft drop (Emoji Talkies only). */
-.sticker {
-  background: #fff;
-  border: 3px solid #fff;
-  rotate: var(--tilt, 0deg);
-  box-shadow:
-    0 0 0 1.5px rgb(47 107 76 / 0.18),
-    0 10px 18px -10px rgb(47 107 76 / 0.55),
-    inset 0 -4px 0 rgb(47 107 76 / 0.08);
-}
-.sticker-back {
-  background: repeating-linear-gradient(135deg, #ffcf3f 0 8px, #ffd95f 8px 16px);
-  color: #6b4a00;
-}
-/* The board the stickers sit on: a dotted notebook page. */
-.sticker-screen {
-  background:
-    radial-gradient(circle, rgb(47 107 76 / 0.16) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
-    var(--well);
-  box-shadow: inset 0 2px 6px rgb(47 107 76 / 0.12);
 }
 
 /* ── Twin Hunt · "Playroom": sand table, indigo card backs, every pair its own colour ── */
@@ -772,8 +589,6 @@
 
 /* Page background and overscroll per game. `data-page` is set by <PageTheme> in each
    game's layout and cleared when the route is hidden, so it never leaks onto the hub. */
-html[data-page="songbook"],
-html[data-page="songbook"] body { background: #fbe8ee; }
 html[data-page="tabletop"],
 html[data-page="tabletop"] body { background: #f6ecdc; }
 html[data-page="marquee"],
@@ -784,18 +599,12 @@ html[data-page="dial"],
 html[data-page="dial"] body { background: #e6ecf5; }
 html[data-page="hideout"],
 html[data-page="hideout"] body { background: #eeeaf8; }
-html[data-page="chalkboard"],
-html[data-page="chalkboard"] body { background: #e4eee6; }
 html[data-page="listings"],
 html[data-page="listings"] body { background: #f4eee3; }
 html[data-page="frost"],
 html[data-page="frost"] body { background: #e3f1fa; }
-html[data-page="arcade"],
-html[data-page="arcade"] body { background: #ece9fb; }
 html[data-page="carnival"],
 html[data-page="carnival"] body { background: #fff0e4; }
-html[data-page="sticker"],
-html[data-page="sticker"] body { background: #eaf7ef; }
 html[data-page="playroom"],
 html[data-page="playroom"] body { background: #f4efe6; }
 html[data-page="boxoffice"],
@@ -1826,73 +1635,6 @@ html[data-page="treasure"] body { background: #f3e9d2; }
 }
 .map-found:active { transform: scale(0.97); }
 .map-pick { background: color-mix(in oklab, var(--player) 70%, #071318); color: #fff; }
-
-/* ------------------------------------------------------------------ */
-/* Code Breaker: a steel vault, indigo light, coloured pegs. */
-/* ------------------------------------------------------------------ */
-.theme-vault {
-  color-scheme: light;
-  --background: #eceef6;
-  --foreground: #141729;
-  --panel: #fbfbfe;
-  --well: #dcdfee;
-  --shade: #1e2240;
-  --fg-muted: #363b5e;
-  --fg-subtle: #5b6083;
-
-  --accent: #4f46e5;
-  --accent-2: #db2777;
-  --accent-2-ink: #fff;
-  --accent-3: #1e2240;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #b91c1c;
-  --miss-deep: #7f1d1d;
-
-  --select-bg: #141729;
-  --select-fg: #fbfbfe;
-  --select-mark: #db2777;
-  --btn-primary-bg: #4f46e5;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #3730a3;
-  --key-bg: #fbfbfe;
-  --key-fg: #141729;
-
-  --tile-revealed: #fbfbfe;
-  --tile-revealed-fg: #141729;
-  --blob-a: #d3d7fb;
-  --blob-b: #f6d4e6;
-  --stage-glow: 20%;
-  --team-text-mix: 55%;
-  --font-display-face: var(--font-hideout), system-ui, sans-serif;
-}
-html[data-page="vault"],
-html[data-page="vault"] body { background: #eceef6; }
-
-.code-board { background: #1e2240; box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.4); max-height: max(8.5rem, calc(100dvh - 26rem)); overflow-y: auto; }
-.code-board li:not(.code-row) { color: #a5abd0; }
-.code-row { background: rgb(255 255 255 / 0.06); color: #e6e8f8; }
-.code-row .text-muted, .code-row .text-subtle { color: #a5abd0; }
-.code-peg { background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--peg) 55%, #fff), var(--peg) 60%); color: rgb(255 255 255 / 0.92); box-shadow: inset 0 -2px 3px rgb(0 0 0 / 0.3), 0 1px 2px rgb(0 0 0 / 0.3); }
-.code-peg[data-light="true"] { color: #1e2240; }
-.code-peg.is-empty { background: rgb(20 23 41 / 0.08); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25); }
-.code-peg.is-hidden { background: #1e2240; color: #a5abd0; box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.5); }
-.code-key:disabled { opacity: 0.3; }
-.code-clue[data-kind="exact"] { background: #f8fafc; }
-.code-clue[data-kind="near"] { box-shadow: inset 0 0 0 2px #f8fafc; }
-.code-clue[data-kind="none"] { background: rgb(255 255 255 / 0.12); }
-/* Code Breaker: each guessed peg says how it did. */
-.code-peg[data-mark="none"] { opacity: 0.35; filter: saturate(0.4); }
-.code-peg[data-mark="exact"] { box-shadow: 0 0 0 2px #22c55e, inset 0 -2px 3px rgb(0 0 0 / 0.3); }
-.code-peg[data-mark="near"] { box-shadow: 0 0 0 2px #f59e0b, inset 0 -2px 3px rgb(0 0 0 / 0.3); }
-.code-mark { color: #fff; font-weight: 800; box-shadow: 0 0 0 1.5px #1e2240; }
-.code-mark[data-kind="exact"] { background: #22c55e; }
-.code-mark[data-kind="near"] { background: #f59e0b; }
-.code-clue[data-kind="exact"] { background: #22c55e; }
-.code-clue[data-kind="near"] { background: transparent; box-shadow: inset 0 0 0 2px #f59e0b; }
-.code-count[data-kind="exact"] { color: #4ade80; }
-.code-count[data-kind="near"] { color: #fbbf24; }
 
 /* ── Head Rush Kids · "Crayon": sunny paper, crayon blue and grape, round letters ── */
 .theme-crayon {

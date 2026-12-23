@@ -1,7 +1,7 @@
 /**
  * Refreshes the Telugu movie snapshot (lib/games/core/tmdb-telugu.json) from TMDB,
- * and from it the small list of well-known films (lib/games/core/tmdb-famous.json)
- * that offline games (Dumb Charades, Head Rush) ship in their own bundle.
+ * and from it the games' own lists (see tmdb-derived.mjs): the slim film list the
+ * bundled movie games ship, The Gist's plots and Cast List's characters.
  *
  *   npm run tmdb          refresh by hand
  *   npm run build         runs this first (the "prebuild" script)
@@ -23,21 +23,19 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeDerivedLists } from "./tmdb-derived.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "lib/games/core/tmdb-telugu.json");
-const FAMOUS_OUT = join(ROOT, "lib/games/core/tmdb-famous.json");
 const API = "https://api.themoviedb.org/3";
 
-/** Films TMDB users have rated at least this often: enough to be recognisable. */
-const MIN_VOTES = 3;
+/** No game shows a film released before this date: every movie game starts at 2000. */
+const MIN_DATE = "2000-01-01";
+const TODAY = new Date().toISOString().slice(0, 10);
 /** Billed cast kept per film (TMDB lists 20+, down to the extras). */
 const MAX_CAST = 12;
 const MAX_ALIASES = 8;
 const CONCURRENCY = 10;
-/** Well-known films for the offline decks: released 2000 on, rated by this many TMDB users. */
-const FAMOUS_MIN_YEAR = 2000;
-const FAMOUS_MIN_VOTES = 25;
 /** Fewer films than this means something went wrong: keep the old snapshot. */
 const MIN_FILMS = 300;
 
@@ -64,6 +62,8 @@ const KEY = process.env.TMDB_API_KEY?.trim();
 function keepSnapshot(reason) {
   const have = existsSync(OUT);
   console.warn(`[tmdb] ${reason}. ${have ? "Keeping the committed snapshot." : "No snapshot to fall back on!"}`);
+  // The game lists always follow the snapshot, even an old one.
+  if (have) writeDerivedLists(JSON.parse(readFileSync(OUT, "utf8")), { minDate: MIN_DATE, today: TODAY });
   process.exit(have ? 0 : 1);
 }
 
@@ -144,7 +144,8 @@ async function main() {
   const discover = (page) =>
     tmdb("/discover/movie", {
       with_original_language: "te",
-      "vote_count.gte": MIN_VOTES,
+      "primary_release_date.gte": MIN_DATE,
+      "primary_release_date.lte": TODAY,
       include_adult: false,
       sort_by: "vote_count.desc",
       page,
@@ -153,7 +154,7 @@ async function main() {
   const pages = Math.min(first.total_pages, 500);
   const rest = await mapLimit(Array.from({ length: pages - 1 }, (_, i) => i + 2), CONCURRENCY, discover);
   const listed = unique([first, ...rest].flatMap((p) => p.results.map((m) => m.id)));
-  console.log(`[tmdb] ${listed.length} Telugu films with ${MIN_VOTES}+ votes; fetching credits…`);
+  console.log(`[tmdb] ${listed.length} Telugu films released from ${MIN_DATE.slice(0, 4)} on; fetching credits…`);
 
   const people = {};
   const failed = [];
@@ -166,13 +167,17 @@ async function main() {
         failed.push(`${id} (${error.message})`);
         return null;
       }
-      if (!d?.title || !d.release_date) return null;
+      // Released films only: nothing announced or still in production.
+      if (!d?.title || !d.release_date || d.release_date < MIN_DATE || d.release_date > TODAY) return null;
 
       const name = (person) => {
         people[person.id] = person.name;
         return String(person.id);
       };
-      const cast = [...(d.credits?.cast ?? [])].sort((a, b) => a.order - b.order).slice(0, MAX_CAST).map(name);
+      const billed = [...(d.credits?.cast ?? [])].sort((a, b) => a.order - b.order).slice(0, MAX_CAST);
+      const cast = billed.map(name);
+      // The role each billed actor plays, in the same order ("" when TMDB has none): Cast List's names.
+      const characters = billed.map((c) => String(c.character ?? "").replace(/\s+/g, " ").trim());
       const crew = d.credits?.crew ?? [];
       const directors = unique(crew.filter((c) => c.job === "Director").map(name));
       const composers = unique(crew.filter((c) => c.department === "Sound" && COMPOSER_JOBS.has(c.job)).map(name));
@@ -184,6 +189,10 @@ async function main() {
       const g = (d.genres ?? []).map((x) => genreName.get(x.id) ?? x.name.toLowerCase());
       if (g.length) movie.genres = g;
       if (cast.length) movie.cast = cast;
+      if (characters.some(Boolean)) movie.characters = characters;
+      // The plot in TMDB's English summary: The Gist's text, once it's cleaned up.
+      const overview = String(d.overview ?? "").replace(/\s+/g, " ").trim();
+      if (overview) movie.overview = overview;
       if (directors.length) movie.directors = directors;
       if (composers.length) movie.composers = composers;
       return movie;
@@ -216,14 +225,7 @@ async function main() {
   const before = existsSync(OUT) ? readFileSync(OUT, "utf8").length : 0;
   writeFileSync(OUT, json);
 
-  // The offline decks' list: titles, years and the two top-billed leads only (a few KB).
-  // Released films only: a party deck shouldn't hold something people haven't seen yet.
-  const today = new Date().toISOString().slice(0, 10);
-  const famous = movies
-    .filter((m) => Number(m.date.slice(0, 4)) >= FAMOUS_MIN_YEAR && m.votes >= FAMOUS_MIN_VOTES && m.date <= today)
-    .map((m) => ({ id: m.id, title: m.title, year: Number(m.date.slice(0, 4)), leads: (m.cast ?? []).slice(0, 2).map((id) => people[id]) }));
-  writeFileSync(FAMOUS_OUT, `[\n${famous.map((m) => JSON.stringify(m)).join(",\n")}\n]\n`);
-  console.log(`[tmdb] Wrote ${famous.length} well-known films for the offline decks.`);
+  writeDerivedLists({ movies, people }, { minDate: MIN_DATE, today: TODAY });
   console.log(
     `[tmdb] Wrote ${movies.length} films and ${names.length} people (${Math.round(json.length / 1024)} KB, was ${Math.round(before / 1024)} KB) in ${Math.round((Date.now() - started) / 1000)} s.`,
   );
