@@ -51,8 +51,11 @@ snapshot are looked up live.
 
 - `npm run songs` rebuilds the snapshot (`scripts/fetch-itunes.mjs`): one iTunes search
   for each Telugu film from 2000 on in the TMDB snapshot, up to 5 songs a film, only songs
-  with a clip. iTunes allows about 20 searches a minute, so it takes about half an hour,
-  and it isn't part of the build. Refresh the TMDB snapshot first for newer films.
+  with a clip, from albums that are that film's soundtrack. iTunes allows about 20
+  searches a minute, so it takes about 40 minutes, and it isn't part of the build.
+  Refresh the TMDB snapshot first (`npm run tmdb`) for newer films.
+- `node scripts/fetch-itunes.mjs --refilter` re-applies the script's matching rules to the
+  snapshot on disk without searching again, after changing them.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
