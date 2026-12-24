@@ -58,14 +58,14 @@ export function NightScreen({ night, dispatch }) {
         : "No winner tonight";
 
   return (
-    <GameShell teamColor={champion?.color} right={finished ? null : <EndGameButton onClick={() => setConfirm("end")} />}>
+    <GameShell gameBar={!champion} teamColor={champion?.color} right={finished ? null : <EndGameButton onClick={() => setConfirm("end")} />}>
       {champions.length ? <Confetti count={60} /> : null}
 
       <section className="relative pt-3 text-center sm:pt-6">
         {finished ? (
           <div
             className="anim-pop mx-auto mb-4 grid size-16 place-items-center rounded-2xl"
-            style={{ color: champion ? teamInk(champion.color) : "#fff", background: champion?.color ?? "var(--accent)" }}
+            style={{ color: champion ? teamInk(champion.color) : "var(--mark-ink)", background: champion?.color ?? "var(--accent)" }}
           >
             <TrophyIcon size={30} />
           </div>

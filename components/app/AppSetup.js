@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import { watchInstall } from "./install";
+import { watchMode } from "./mode";
 
 /** A phone left alone this long may go to sleep as usual. */
 const IDLE_MS = 15 * 60_000;
 
-/** App-wide behaviour with nothing to see: offline copy, install offer, and a screen that stays on during a game. */
+/** App-wide behaviour with nothing to see: light or dark, offline copy, install offer, and a screen that stays on during a game. */
 export function AppSetup() {
   const inGame = /^\/games\/./.test(usePathname() ?? "");
 
   useEffect(() => watchInstall(), []);
+
+  // Before paint: in development React clears what the script in <head> set.
+  useLayoutEffect(() => watchMode(), []);
 
   // For styling: `html[data-offline]` shows which games need internet.
   useEffect(() => {

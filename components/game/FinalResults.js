@@ -36,7 +36,7 @@ export function FinalResults({ teams, rounds, onPlayAgain }) {
       <section className="relative pt-4 text-center sm:pt-8">
         <div
           className="anim-pop mx-auto grid size-16 place-items-center rounded-2xl"
-          style={{ color: champion ? teamInk(champion.color) : "#fff", background: champion?.color ?? "var(--accent)", "--tint": champion?.color ?? "var(--accent)" }}
+          style={{ color: champion ? teamInk(champion.color) : "var(--mark-ink)", background: champion?.color ?? "var(--accent)", "--tint": champion?.color ?? "var(--accent)" }}
         >
           <TrophyIcon size={30} />
         </div>

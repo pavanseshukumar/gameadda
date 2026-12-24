@@ -14,12 +14,20 @@
   --color-ink: #17132e;
   --color-ink-soft: #4a4560;
   --color-ink-muted: #5b5672;
+  /* Text on the yellow, day and night. */
+  --color-on-sun: #17132e;
+  /* Text on a solid coral, which is pale in dark mode. */
+  --color-on-coral: #ffffff;
 
   --color-coral: #f0603d;
   --color-coral-deep: #b8381b;
   --color-ocean: #2e6be6;
   --color-sun: #f2b01e;
   --color-sun-soft: #fdf0cc;
+  --color-sun-deep: #a86f00;
+  /* The whole screen in the last seconds, and when time is up. */
+  --color-alarm: #fde7df;
+  --color-alarm-deep: #fbd6c9;
   --color-mint: #1e9e6a;
   --color-mint-deep: #0e6a45;
   --color-plum: #8a55e0;
@@ -36,7 +44,6 @@
 /* Tokens GameAdda also defines (`line`, body font) are re-pointed inside the game only.
    The display face (Bricolage Grotesque) is already GameAdda's, so it is shared. */
 .pictionary {
-  color-scheme: light;
   --line: #b5daee;
   /* Deep sky tint for GameAdda's shared outlines and edges (app/globals.css). */
   --shade: var(--deep);
@@ -62,13 +69,52 @@
    `data-page` is set by <PageTheme> in the layout and cleared when the route is hidden. */
 html[data-page="pictionary"],
 html[data-page="pictionary"] body {
-  color-scheme: light;
   background: var(--color-cream);
 }
 
 .pictionary ::selection {
   background: var(--color-sun);
-  color: var(--color-ink);
+  color: var(--color-on-sun);
+}
+
+/* Dark mode (see app/dark-mode.css): paper goes dark and ink goes pale. */
+html[data-mode="dark"] .pictionary,
+html[data-mode="dark"][data-page="pictionary"] {
+  --color-cream: #1c2032;
+  --color-cream-deep: #323a56;
+  --color-paper: #262e42;
+  --color-ink: #f4f1ff;
+  --color-ink-soft: #c9c3dc;
+  --color-ink-muted: #aea7c6;
+  --color-sun-soft: #40351c;
+  --color-sun-deep: #ffca76;
+  --color-alarm: #45252b;
+  --color-alarm-deep: #5a2a2e;
+  --color-coral: #ff8f73;
+  --color-on-coral: #17132e;
+  --color-coral-deep: #ffa48c;
+  --line: #44506f;
+}
+/* All Play's navy would vanish into the page. */
+html[data-mode="dark"] .pictionary .legend-dot { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-ink) 45%, transparent); }
+/* A team's pale tint and deep text are set inline, from its colour. */
+html[data-mode="dark"] .pictionary [style*="--team-soft"] {
+  --team-soft: color-mix(in oklab, var(--team) 30%, var(--color-paper)) !important;
+  --team-deep: color-mix(in oklab, var(--team) 45%, white) !important;
+}
+/* Panels that are dark in both modes (the secret word, a step's number) keep the daytime
+   ink, and the white card on them stays white. */
+html[data-mode="dark"] .pictionary .ink-panel {
+  --color-cream: #ddf3ff;
+  --color-cream-deep: #c3e6f9;
+  --color-paper: #ffffff;
+  --color-ink: #0b0915;
+  --color-ink-soft: #4a4560;
+  --color-ink-muted: #5b5672;
+  --color-coral: #f0603d;
+  --color-on-coral: #ffffff;
+  --color-coral-deep: #b8381b;
+  --line: #b5daee;
 }
 
 /* ── Buttons that drop onto their edge when pressed ────────────────────── */

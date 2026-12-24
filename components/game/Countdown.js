@@ -17,7 +17,7 @@ export function Countdown({ remainingMs, totalMs, color = "var(--team)", urgentA
   return (
     <div
       className={`countdown relative grid h-11 min-w-14 shrink-0 place-items-center overflow-hidden rounded-xl px-3 pb-1.5 sm:h-12 sm:min-w-16 ${
-        urgent ? "bg-miss text-white" : "bg-foreground text-panel"
+        urgent ? "bg-miss text-mark-ink" : "bg-foreground text-panel"
       }`}
       data-urgent={urgent}
       role="timer"
@@ -26,7 +26,7 @@ export function Countdown({ remainingMs, totalMs, color = "var(--team)", urgentA
     >
       <span
         className="absolute bottom-0 left-0 h-1.5 w-full origin-left"
-        style={{ background: urgent ? "#fff" : color, transform: `scaleX(${progress})`, transition: "transform 200ms linear" }}
+        style={{ background: urgent ? "var(--mark-ink)" : color, transform: `scaleX(${progress})`, transition: "transform 200ms linear" }}
         aria-hidden="true"
       />
       <span

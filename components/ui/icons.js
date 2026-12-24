@@ -18,6 +18,17 @@ function Icon({ children, size = 20, className, ...props }) {
   );
 }
 
+export const SunIcon = (p) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Icon>
+);
+export const MoonIcon = (p) => (
+  <Icon {...p}>
+    <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+  </Icon>
+);
 export const PlusIcon = (p) => (
   <Icon {...p}>
     <path d="M12 5v14M5 12h14" />

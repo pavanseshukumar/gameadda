@@ -36,7 +36,7 @@ export function ResultsScreen({ session }) {
         style={teamStyle(champ?.color ?? "sun")}
       >
         <Sunburst />
-        <span className="relative mx-auto inline-flex size-16 items-center justify-center rounded-full border-[3px] border-transparent bg-sun text-ink box animate-wiggle">
+        <span className="relative mx-auto inline-flex size-16 items-center justify-center rounded-full border-[3px] border-transparent bg-sun text-on-sun box animate-wiggle">
           <Trophy className="size-12" strokeWidth={2.25} />
         </span>
         <p className="relative mt-5 font-display text-sm font-semibold opacity-85">

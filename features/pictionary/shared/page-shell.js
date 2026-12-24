@@ -42,7 +42,7 @@ export function SectionTitle({ step, children, aside }) {
     <div className="mb-3 flex items-end justify-between gap-3 sm:mb-4">
       <h2 className="flex items-center gap-3 font-display text-lg font-semibold tracking-tight sm:text-xl">
         {step && (
-          <span className="inline-flex size-8 items-center justify-center rounded-full bg-ink text-base text-sun">
+          <span className="inline-flex size-8 items-center justify-center rounded-full ink-panel bg-ink text-base text-sun">
             {step}
           </span>
         )}

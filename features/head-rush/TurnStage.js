@@ -118,7 +118,7 @@ export function TurnStage({ state, dispatch, counting, onCountdownDone }) {
           <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-[max(1rem,env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))]">
             <span
               className={`grid h-12 min-w-16 place-items-center rounded-full px-3 font-display text-xl tabular-nums ${urgent ? "anim-pulse" : ""}`}
-              style={{ background: urgent ? "var(--miss)" : team.color, color: "#fff", "--tint": urgent ? "var(--miss)" : team.color }}
+              style={{ background: urgent ? "var(--miss)" : team.color, color: urgent ? "var(--mark-ink)" : "#fff", "--tint": urgent ? "var(--miss)" : team.color }}
               role="timer"
               aria-label={`${seconds} seconds left`}
             >
@@ -232,7 +232,7 @@ function Flash({ kind, kids, onDone }) {
       style={{ background: correct ? "var(--hit)" : "var(--miss)" }}
       aria-hidden="true"
     >
-      <span className="font-display text-white" style={{ fontSize: "min(16vw, 30dvh)" }}>
+      <span className="font-display text-mark-ink" style={{ fontSize: "min(16vw, 30dvh)" }}>
         {correct ? (kids ? "Yay! ⭐" : "Got it!") : kids ? "Next one!" : "Pass"}
       </span>
     </div>

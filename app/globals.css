@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../features/pictionary/pictionary.css";
 @import "./game-themes.css";
+@import "./dark-mode.css";
 
 /* ------------------------------------------------------------------ */
 /* Design system: the game box                                          */
@@ -41,6 +42,10 @@
   --hit-deep: #137a3f;
   --miss: #e0435a;
   --miss-deep: #a82238;
+  /* Text on a solid --accent, --hit or --miss. */
+  --mark-ink: #fff;
+  /* Behind dialogs. */
+  --scrim: rgb(23 19 46 / 0.55);
 
   /* Selected option in a segmented control: a solid fill. */
   --select-bg: #7a58e8;
@@ -58,6 +63,9 @@
   --tile-revealed-fg: #231c40;
 
   --team-text-mix: 70%;
+  /* How much of `--shade` shows in the bottom edge of a neutral piece, and of the face's own colour in a key's. */
+  --rim: 45%;
+  --key-rim: 60%;
 }
 
 /* Tokens mixed from each theme's own `--shade`. Declared on every theme wrapper too,
@@ -94,6 +102,7 @@
   --color-accent-3: var(--accent-3);
   --color-hit: var(--hit);
   --color-miss: var(--miss);
+  --color-mark-ink: var(--mark-ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-display-face);
@@ -220,7 +229,7 @@ html[data-page] {
 .key,
 .jtile {
   --rise: 3px;
-  --tint: color-mix(in oklab, var(--shade) 45%, var(--panel));
+  --tint: color-mix(in oklab, var(--shade) var(--rim), var(--panel));
   box-shadow:
     inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent),
     0 var(--rise) 0 var(--tint);
@@ -359,7 +368,7 @@ html[data-page] {
 }
 .btn-danger {
   --btn-bg: var(--miss);
-  --btn-fg: #fff;
+  --btn-fg: var(--mark-ink);
   --tint: var(--miss-deep);
 }
 /* Disabled buttons: already flat on the page, text still readable. */
@@ -445,7 +454,7 @@ html[data-page] {
   width: 3.5rem;
   height: 2rem;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--shade) 45%, var(--panel));
+  background: color-mix(in oklab, var(--shade) var(--rim), var(--panel));
   transition: background-color 150ms ease;
 }
 .switch[aria-checked="true"] {
@@ -462,7 +471,7 @@ html[data-page] {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 999px;
-  background: #fff;
+  background: var(--mark-ink);
  
   transition: transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1.4);
 }
@@ -496,7 +505,7 @@ html[data-page] {
 /* ------------------------------------------------------------------ */
 
 .key {
-  --tint: color-mix(in oklab, var(--key-bg) 60%, var(--shade));
+  --tint: color-mix(in oklab, var(--key-bg) var(--key-rim), var(--shade));
   position: relative;
   display: grid;
   place-items: center;
@@ -531,11 +540,11 @@ html[data-page] {
   box-shadow: none;
 }
 .key[data-state="hit"] {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--hit);
 }
 .key[data-state="miss"] {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--miss);
   opacity: 0.8;
 }
@@ -606,7 +615,7 @@ html[data-page] {
   background: var(--tile-revealed);
 }
 .tile[data-state="fresh"] {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--hit);
   animation: tile-flip 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
@@ -659,7 +668,7 @@ html[data-page] {
   background: var(--team);
 }
 .film-row[data-status="solved"] .film-row-num {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--hit);
 }
 .film-row[data-status="gave-up"] .film-row-num {
@@ -685,12 +694,12 @@ html[data-page] {
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 .film-tile[data-state="fresh"] {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--accent);
   animation: tile-flip 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 .film-tile[data-state="solved"] {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--hit);
 }
 /* Given up: the answer, shown without the "solved" green. */
@@ -739,7 +748,7 @@ html[data-page] {
   font-size: clamp(1.9rem, 8.5vw, 3.6rem);
   line-height: 1;
   letter-spacing: 0.02em;
-  color: var(--foreground);
+  color: #17132e;
   background: #d5effb;
   box-shadow: inset 0 0 0 2px #fff, 0 5px 0 #9bcde4;
   transform: rotate(var(--tilt, 0deg));
@@ -764,7 +773,7 @@ dialog.sheet {
   overflow: visible;
 }
 dialog.sheet::backdrop {
-  background: color-mix(in oklab, var(--foreground) 55%, transparent);
+  background: var(--scrim);
 }
 dialog.sheet[open] {
   animation: sheet-up 300ms cubic-bezier(0.2, 0.9, 0.3, 1.05) both;
@@ -961,7 +970,7 @@ dialog.sheet > .sheet-panel::before {
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(var(--disc) var(--progress), color-mix(in oklab, var(--shade) 18%, white) 0);
+  background: conic-gradient(var(--disc) var(--progress), color-mix(in oklab, var(--shade) 18%, var(--panel)) 0);
   transition: transform 120ms ease-out;
   touch-action: manipulation;
 }
@@ -997,9 +1006,9 @@ dialog.sheet > .sheet-panel::before {
 .wave span {
   flex: 1 1 0;
   border-radius: 99px;
-  background: color-mix(in oklab, var(--shade) 22%, white);
+  background: color-mix(in oklab, var(--shade) 22%, var(--panel));
 }
-.wave span[data-on="heard"] { background: color-mix(in oklab, var(--disc) 45%, white); }
+.wave span[data-on="heard"] { background: color-mix(in oklab, var(--disc) 45%, var(--panel)); }
 .wave span[data-on="played"] { background: var(--disc); }
 
 .wave[data-playing="true"] span[data-on="played"] { animation: wave-bob 700ms ease-in-out infinite alternate; }
@@ -1059,7 +1068,7 @@ dialog.sheet > .sheet-panel::before {
     var(--tile-hidden);
 }
 .jslot[data-state="filled"] {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--accent);
   animation: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
   cursor: pointer;
@@ -1071,7 +1080,7 @@ dialog.sheet > .sheet-panel::before {
   box-shadow: inset 0 0 0 2.5px var(--accent-3);
 }
 .jslot[data-state="solved"] {
-  color: #fff;
+  color: var(--mark-ink);
   background: var(--hit);
   animation: tile-flip 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
@@ -1088,7 +1097,7 @@ dialog.sheet > .sheet-panel::before {
   /* --per-row is set from JS: tiles split into even rows of ≤ 8. */
   --size: min(3.5rem, calc((100cqw - (var(--per-row) - 1) * 0.45rem - 1px) / var(--per-row)));
   --rise: 4px;
-  --tint: color-mix(in oklab, var(--key-bg) 60%, var(--shade));
+  --tint: color-mix(in oklab, var(--key-bg) var(--key-rim), var(--shade));
   position: relative;
   display: grid;
   place-items: center;
@@ -1249,6 +1258,16 @@ html[data-hue] body {
 }
 .hub-install::after { content: ""; position: absolute; inset: -0.4rem 0; }
 .hub-install:focus-visible { outline: 3px solid #17132e; outline-offset: 3px; }
+/* Light / dark, beside it. */
+.hub-mode {
+  position: relative;
+  padding: 0.45rem;
+  border-radius: 0.65rem;
+  background: #17132e;
+  color: #ffffff;
+}
+.hub-mode::after { content: ""; position: absolute; inset: -0.4rem; }
+.hub-mode:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 /* Shown only without internet (AppSetup sets data-offline). */
 .hub-card-online { display: none; }
 html[data-offline] .hub-card-online {
@@ -1845,12 +1864,12 @@ html[data-offline] .hub-card-online {
  
   animation: pop 420ms 560ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
-.stamp-hit { background: var(--hit); }
-.stamp-miss { background: var(--miss); }
+.stamp-hit { background: var(--hit); color: var(--mark-ink); }
+.stamp-miss { background: var(--miss); color: var(--mark-ink); }
 .stamp-same { background: #7c8691; }
 
 /* The two big calls. */
-.hilo-btn { --btn-fg: #fff; font-weight: 600; }
+.hilo-btn { --btn-fg: var(--mark-ink); font-weight: 600; }
 .hilo-higher { --btn-bg: var(--hit); --tint: var(--hit-deep); }
 .hilo-lower { --btn-bg: var(--miss); --tint: var(--miss-deep); }
 
@@ -1874,8 +1893,8 @@ html[data-offline] .hub-card-online {
   font-weight: 600;
   line-height: 1;
 }
-.call-hit .call-mark { background: var(--hit); }
-.call-miss .call-mark { background: var(--miss); }
+.call-hit .call-mark { background: var(--hit); color: var(--mark-ink); }
+.call-miss .call-mark { background: var(--miss); color: var(--mark-ink); }
 .call-same .call-mark { background: #7c8691; }
 @media (prefers-reduced-motion: reduce) {
   .deal-flip, .deal-flip .flip-inner { animation-duration: 1ms; }
@@ -1931,7 +1950,7 @@ html[data-offline] .hub-card-online {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: var(--hit);
-  color: #fff;
+  color: var(--mark-ink);
   font-weight: 600;
   vertical-align: 1px;
 }
@@ -2021,7 +2040,7 @@ html[data-offline] .hub-card-online {
   color: var(--fg-subtle);
   background: var(--tile-hidden);
 }
-.film-seg[data-status="solved"] { color: #fff; background: var(--hit); }
+.film-seg[data-status="solved"] { color: var(--mark-ink); background: var(--hit); }
 .film-seg[data-status="gave-up"] { color: var(--fg-subtle); background: var(--surface-strong); }
 .film-seg[data-status="current"] { color: #fff; background: var(--team); box-shadow: 0 0 0 2px color-mix(in oklab, var(--team) 35%, transparent); }
 
@@ -2060,7 +2079,7 @@ html[data-offline] .hub-card-online {
   background: color-mix(in oklab, var(--btn-primary-bg) 22%, var(--panel));
   box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--btn-primary-depth) 55%, transparent);
 }
-.clue-judge { --btn-fg: #fff; font-weight: 600; }
+.clue-judge { --btn-fg: var(--mark-ink); font-weight: 600; }
 .clue-got { --btn-bg: var(--hit); --tint: var(--hit-deep); }
 .clue-missed { --btn-bg: var(--miss); --tint: var(--miss-deep); }
 
@@ -2106,7 +2125,7 @@ html[data-offline] .hub-card-online {
   line-height: 1.2;
   box-shadow:
     inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent),
-    0 var(--rise) 0 color-mix(in oklab, var(--shade) 45%, var(--panel));
+    0 var(--rise) 0 color-mix(in oklab, var(--shade) var(--rim), var(--panel));
   transition: transform 80ms ease-out, box-shadow 80ms ease-out, opacity 150ms ease, background 150ms ease;
   touch-action: manipulation;
 }
@@ -2114,8 +2133,8 @@ html[data-offline] .hub-card-online {
 .quiz-option:active:not(:disabled) { transform: translateY(var(--rise)); box-shadow: none; }
 .quiz-option:disabled { cursor: default; }
 .quiz-option[data-state="idle"]:disabled { opacity: 0.6; }
-.quiz-option[data-state="right"] { background: var(--hit); color: #fff; box-shadow: none; animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
-.quiz-option[data-state="wrong"] { background: var(--miss); color: #fff; box-shadow: none; }
+.quiz-option[data-state="right"] { background: var(--hit); color: var(--mark-ink); box-shadow: none; animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.quiz-option[data-state="wrong"] { background: var(--miss); color: var(--mark-ink); box-shadow: none; }
 .quiz-option[data-state="dim"] { opacity: 0.45; }
 .quiz-key {
   flex: none;
@@ -2128,4 +2147,4 @@ html[data-offline] .hub-card-online {
   color: var(--fg-muted);
   font-size: 0.85rem;
 }
-.quiz-option[data-state="right"] .quiz-key, .quiz-option[data-state="wrong"] .quiz-key { background: rgb(255 255 255 / 0.25); color: #fff; }
+.quiz-option[data-state="right"] .quiz-key, .quiz-option[data-state="wrong"] .quiz-key { background: rgb(255 255 255 / 0.25); color: var(--mark-ink); }

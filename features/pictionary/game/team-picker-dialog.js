@@ -23,7 +23,7 @@ export function TeamPickerDialog({ open, teams, onPick, onCancel }) {
         onCancel();
       }}
       onClick={(e) => e.target === ref.current && onCancel()}
-      className="m-auto w-[min(92vw,26rem)] rounded-2xl open:animate-pop-in border-2 border-transparent bg-paper p-0 text-ink box backdrop:bg-ink/55"
+      className="m-auto w-[min(92vw,26rem)] rounded-2xl open:animate-pop-in border-2 border-transparent bg-paper p-0 text-ink box backdrop:bg-[var(--scrim)]"
     >
       {/* The pop-in runs on the <dialog> (open:animate-pop-in): on this inner box its overshoot overflowed the dialog and flashed a scrollbar. */}
       {open && (

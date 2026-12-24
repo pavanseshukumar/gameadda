@@ -48,7 +48,7 @@ export function CluePicker({ open, onClose, onPick, movie = null, options, shown
       <div className="flex items-center gap-3">
         <span
           className="grid size-11 shrink-0 place-items-center rounded-2xl"
-          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "#fff" }}
+          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "var(--mark-ink)" }}
         >
           <BulbIcon size={22} />
         </span>

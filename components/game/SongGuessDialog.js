@@ -46,7 +46,7 @@ function SongGuessForm({ team, onSubmit, onClose, hint }) {
       <div className="flex items-center gap-3">
         <span
           className="grid size-11 place-items-center rounded-2xl"
-          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "#fff" }}
+          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "var(--mark-ink)" }}
         >
           <MusicIcon size={22} />
         </span>

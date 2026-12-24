@@ -1,5 +1,7 @@
 import { Baloo_2, Courier_Prime, Playfair_Display, Bricolage_Grotesque, Geist, Geist_Mono, Oswald, Chakra_Petch, Kalam, Lilita_One, Nunito, Righteous,Space_Grotesk, Fredoka, Space_Mono, Unbounded, Zilla_Slab } from "next/font/google";
 import { AppSetup } from "@/components/app/AppSetup";
+import { MODE_SCRIPT } from "@/components/app/mode";
+import { HUB_TINT } from "@/lib/games/core/tints";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -53,7 +55,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#ffd21f",
+  themeColor: HUB_TINT.light,
   // Lets pages draw under the notch / home bar; GameShell pads with env(safe-area-inset-*).
   viewportFit: "cover",
 };
@@ -62,8 +64,13 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      // The script below adds data-mode before React starts.
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${gameFonts.map((font) => font.variable).join(" ")} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <AppSetup />

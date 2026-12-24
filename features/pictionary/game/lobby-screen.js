@@ -67,7 +67,7 @@ export function LobbyScreen({ session }) {
         ))}
       </ul>
 
-      <section className="rounded-2xl bg-ink p-5 text-cream sm:p-6">
+      <section className="ink-panel rounded-2xl bg-ink p-5 text-cream sm:p-6">
         <h2 className="font-display text-lg font-semibold">Tonight’s rules</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {rules.map(({ icon: Icon, label }) => (

@@ -6,7 +6,7 @@ const VARIANTS = {
   ink: { "--btn-bg": "var(--hue)", "--btn-fg": "var(--hue-ink)" },
   sun: { "--btn-bg": "var(--hue)", "--btn-fg": "var(--hue-ink)" },
   success: { "--btn-bg": "var(--color-mint)", "--btn-fg": "#fff", "--btn-depth": "var(--color-mint-deep)" },
-  danger: { "--btn-bg": "var(--color-coral)", "--btn-fg": "#fff", "--btn-depth": "var(--color-coral-deep)" },
+  danger: { "--btn-bg": "var(--color-coral)", "--btn-fg": "var(--color-on-coral)", "--btn-depth": "var(--color-coral-deep)" },
   team: { "--btn-bg": "var(--team)", "--btn-fg": "var(--team-fg)", "--btn-depth": "var(--team-deep)" },
   paper: {
     "--btn-bg": "var(--color-paper)",
