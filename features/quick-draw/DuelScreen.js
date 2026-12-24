@@ -201,7 +201,7 @@ function Slice({ player, slice, target, signal, duel, onTap }) {
         style={{ left: slice.x, top: slice.y, transform: `translate(-50%, -50%) rotate(${slice.rotate}deg)` }}
       >
         <ScoreTag player={player} />
-        <span className="draw-big font-display font-semibold leading-none tracking-tight">{big}</span>
+        <span className="draw-big font-display font-semibold leading-none tracking-tight" data-long={isLong(big)}>{big}</span>
         <span className="text-xs font-medium opacity-80">{small}</span>
         <Pips player={player} target={target} />
       </span>
@@ -267,7 +267,7 @@ function Zone({ player, target, signal, duel, flipped, onTap }) {
       onContextMenu={(e) => e.preventDefault()}
       aria-label={`${player.name}: tap`}
     >
-      <span className="draw-big font-display font-semibold leading-none tracking-tight [overflow-wrap:anywhere]">{big}</span>
+      <span className="draw-big font-display font-semibold leading-none tracking-tight [overflow-wrap:anywhere]" data-long={isLong(big)}>{big}</span>
       <span className="text-sm font-medium opacity-80">{small}</span>
       <span className="absolute bottom-3">
         <Pips player={player} target={target} />
@@ -313,3 +313,6 @@ function useSignal(duel) {
   if (status === DUEL.POINT) return "point";
   return live.key === key ? live.value : "wait";
 }
+
+/** A word too long for the big type would break in the middle. */
+const isLong = (text) => text.split(/\s+/).some((word) => word.length > 9);

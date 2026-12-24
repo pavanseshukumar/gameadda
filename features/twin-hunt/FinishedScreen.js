@@ -2,6 +2,8 @@
 
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { Confetti } from "@/components/game/Confetti";
+import { NightActions } from "@/components/game/NightActions";
+import { placesByScore } from "@/lib/games/game-night/engine";
 import { GameShell } from "@/components/game/GameShell";
 import { RefreshIcon, TrophyIcon } from "@/components/ui/icons";
 import { leadingTeams, teamInk } from "@/lib/games/core/teams";
@@ -71,19 +73,21 @@ export function FinishedScreen({ state, dispatch }) {
         </section>
       )}
 
-      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-        <button
-          type="button"
-          autoFocus
-          className="btn btn-primary h-12 text-base sm:flex-1"
-          onClick={() => dispatch({ type: ACTIONS.REMATCH, seed: Math.random(), now: Date.now() })}
-        >
-          <RefreshIcon size={20} /> Play again
-        </button>
-        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
-          Change setup
-        </button>
-      </div>
+      <NightActions places={placesByScore(state.teams)} onReplay={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+        <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+          <button
+            type="button"
+            autoFocus
+            className="btn btn-primary h-12 text-base sm:flex-1"
+            onClick={() => dispatch({ type: ACTIONS.REMATCH, seed: Math.random(), now: Date.now() })}
+          >
+            <RefreshIcon size={20} /> Play again
+          </button>
+          <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+            Change setup
+          </button>
+        </div>
+      </NightActions>
     </GameShell>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
+import { teamText } from "@/lib/games/core/teams";
 import { Confetti } from "@/components/game/Confetti";
+import { NightActions } from "@/components/game/NightActions";
+import { placesBy } from "@/lib/games/game-night/engine";
 import { GameShell } from "@/components/game/GameShell";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { ACTIONS, selectPlayer, selectStandings } from "@/lib/games/steady-hands/engine";
@@ -20,7 +23,7 @@ export function ResultsScreen({ state, dispatch }) {
         <h1 className="anim-rise mt-4 font-display text-title font-semibold">
           {champ ? (
             <>
-              <span style={{ color: champ.color }}>{champ.name}</span> wins!
+              <span style={{ color: teamText(champ.color) }}>{champ.name}</span> wins!
             </>
           ) : (
             "It’s a tie!"
@@ -36,13 +39,13 @@ export function ResultsScreen({ state, dispatch }) {
         <ol className="mt-2 divide-y divide-line">
           {standings.map((p, i) => (
             <li key={p.id} className="flex items-baseline justify-between gap-3 py-2.5">
-              <span className="min-w-0 truncate font-semibold">
+              <span className="min-w-0 break-words font-semibold">
                 <span className="mr-2 text-subtle tabular-nums">{i + 1}.</span>
-                <span style={{ color: p.color }}>{p.name}</span>
+                <span style={{ color: teamText(p.color) }}>{p.name}</span>
               </span>
               <span className="shrink-0 text-right text-sm">
                 <span className="font-semibold">{p.lives > 0 ? `${p.lives} ${p.lives === 1 ? "life" : "lives"} left` : "out"}</span>
-                <span className="ml-2 text-subtle tabular-nums">
+                <span className="block text-xs text-subtle tabular-nums sm:ml-2 sm:inline sm:text-sm">
                   {p.passes} {p.passes === 1 ? "pass" : "passes"}
                 </span>
               </span>
@@ -51,11 +54,13 @@ export function ResultsScreen({ state, dispatch }) {
         </ol>
       </section>
 
-      <div className="relative mt-6">
-        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
-          Play again <ArrowRightIcon size={20} />
-        </button>
-      </div>
+      <NightActions places={placesBy(standings, (p) => `${p.lives}/${p.outAt}/${p.passes}`)} onReplay={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+        <div className="relative mt-6">
+          <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+            Play again <ArrowRightIcon size={20} />
+          </button>
+        </div>
+      </NightActions>
     </GameShell>
   );
 }

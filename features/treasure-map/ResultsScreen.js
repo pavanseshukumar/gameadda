@@ -1,6 +1,9 @@
 "use client";
 
+import { teamText } from "@/lib/games/core/teams";
 import { Confetti } from "@/components/game/Confetti";
+import { NightActions } from "@/components/game/NightActions";
+import { placesBy } from "@/lib/games/game-night/engine";
 import { GameShell } from "@/components/game/GameShell";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { ACTIONS, selectPlayer, selectStandings } from "@/lib/games/treasure-map/engine";
@@ -20,7 +23,7 @@ export function ResultsScreen({ state, dispatch }) {
         <h1 className="anim-rise mt-4 font-display text-title font-semibold">
           {champ ? (
             <>
-              <span style={{ color: champ.color }}>{champ.name}</span> wins!
+              <span style={{ color: teamText(champ.color) }}>{champ.name}</span> wins!
             </>
           ) : (
             "It’s a tie!"
@@ -36,16 +39,16 @@ export function ResultsScreen({ state, dispatch }) {
         <ol className="mt-2 divide-y divide-line">
           {standings.map((p, i) => (
             <li key={p.id} className="flex items-baseline justify-between gap-3 py-2.5">
-              <span className="min-w-0 truncate font-semibold">
+              <span className="min-w-0 break-words font-semibold">
                 <span className="mr-2 text-subtle tabular-nums">{i + 1}.</span>
-                <span style={{ color: p.color }}>{p.name}</span>
+                <span style={{ color: teamText(p.color) }}>{p.name}</span>
               </span>
               <span className="shrink-0 text-right">
                 <span className="font-display font-semibold tabular-nums">
                   {p.score} {p.score === 1 ? "pt" : "pts"}
                 </span>
-                <span className="ml-2 text-sm text-subtle tabular-nums">
-                  {p.finds} {p.finds === 1 ? "find" : "finds"} · {p.hides} {p.hides === 1 ? "hide" : "hides"} unfound
+                <span className="block text-xs text-subtle tabular-nums sm:ml-2 sm:inline sm:text-sm">
+                  {p.finds} {p.finds === 1 ? "find" : "finds"} · {p.hides} unfound
                 </span>
               </span>
             </li>
@@ -53,11 +56,13 @@ export function ResultsScreen({ state, dispatch }) {
         </ol>
       </section>
 
-      <div className="relative mt-6">
-        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
-          Play again <ArrowRightIcon size={20} />
-        </button>
-      </div>
+      <NightActions places={placesBy(standings.filter((p) => p.score > 0), (p) => `${p.score}/${p.finds}`)} onReplay={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+        <div className="relative mt-6">
+          <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+            Play again <ArrowRightIcon size={20} />
+          </button>
+        </div>
+      </NightActions>
     </GameShell>
   );
 }

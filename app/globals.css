@@ -1236,6 +1236,44 @@ html[data-hue] body {
   color: #17132e;
 }
 
+/* Game night: the hub's way in, and each game's small tile in a line-up. */
+.night-banner {
+  --rise: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 1rem;
+  background: #17132e;
+  color: #ffffff;
+  box-shadow: 0 var(--rise) 0 #ffd21f;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.night-banner:active { transform: translateY(var(--rise)); box-shadow: none; }
+.night-banner:focus-visible { outline: 3px solid var(--foreground); outline-offset: 6px; }
+.night-tile {
+  flex: none;
+  padding: 0.2rem;
+  border-radius: 0.6rem;
+  background: var(--hue);
+  color: var(--hue-ink);
+}
+.night-tile svg { display: block; height: auto; }
+.night-picker > summary { list-style: none; }
+.night-picker > summary::-webkit-details-marker { display: none; }
+.night-chip {
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+}
+.night-chip[aria-pressed="true"] { background: var(--select-bg); color: var(--select-fg); box-shadow: none; }
+.night-chip:disabled { opacity: 0.5; }
+
 .hub-cell {
   min-width: 0;
   container-type: inline-size;

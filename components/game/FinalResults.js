@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Scoreboard } from "./Scoreboard";
 import { Confetti } from "./Confetti";
+import { NightActions } from "@/components/game/NightActions";
+import { placesByScore } from "@/lib/games/game-night/engine";
 import { GameShell } from "./GameShell";
 import { RefreshIcon, TrophyIcon } from "@/components/ui/icons";
 import { leadingTeams, teamInk } from "@/lib/games/core/teams";
@@ -50,14 +52,16 @@ export function FinalResults({ teams, rounds, onPlayAgain }) {
         <Scoreboard variant="ranked" teams={teams} />
       </section>
 
-      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={onPlayAgain}>
-          <RefreshIcon size={20} /> Play again
-        </button>
-        <Link href="/" className="btn btn-secondary h-12 px-8 text-base">
-          All games
-        </Link>
-      </div>
+      <NightActions places={placesByScore(teams)} onReplay={onPlayAgain}>
+        <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+          <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={onPlayAgain}>
+            <RefreshIcon size={20} /> Play again
+          </button>
+          <Link href="/" className="btn btn-secondary h-12 px-8 text-base">
+            All games
+          </Link>
+        </div>
+      </NightActions>
     </GameShell>
   );
 }

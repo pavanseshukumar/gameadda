@@ -584,6 +584,7 @@ button.housie-prize { cursor: pointer; }
 }
 .draw-half:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 .draw-big { font-size: clamp(2.4rem, 13vw, 5rem); }
+.draw-big[data-long="true"] { font-size: clamp(1.6rem, 8vw, 3.5rem); }
 .draw-tag { background: var(--player); color: #fff; }
 .draw-arena[data-signal="wait"] .draw-half { background: var(--night); color: #ffffff; }
 /* Fake-outs: only real green (#16a34a) counts. */
@@ -600,6 +601,7 @@ button.housie-prize { cursor: pointer; }
 .draw-arena .draw-half[data-outcome="lost"] { background: var(--well); color: var(--fg-muted); }
 /* Pie (3–4 players): slices meet at a round hub holding the Start button. */
 .draw-arena .draw-slice .draw-big { font-size: clamp(1.6rem, 8vw, 2.4rem); }
+.draw-arena .draw-slice .draw-big[data-long="true"] { font-size: clamp(1rem, 4.6vw, 1.8rem); }
 .draw-arena:is([data-signal="go"], [data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-slice .draw-big { font-size: clamp(2.2rem, 12vw, 3.4rem); }
 .draw-end { background: var(--panel); color: var(--miss); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.15); }
 .draw-ray { stroke: rgb(0 0 0 / 0.22); stroke-width: 2; }

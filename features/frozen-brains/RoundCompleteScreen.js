@@ -64,9 +64,6 @@ export function RoundCompleteScreen({ state, dispatch }) {
             <PointsCell label="Speed" value={`+${result.speedBonus}`} tone="hit" />
             {result.steal ? <PointsCell label="Steal" value="×½" tone="accent" /> : null}
           </div>
-          <p className="mt-3 text-center font-display text-xl font-semibold tabular-nums">
-            <span style={{ color: teamText(winner.color) }}>{winner.name}</span> +{result.points}
-          </p>
         </section>
       ) : null}
 

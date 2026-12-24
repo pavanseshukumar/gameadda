@@ -18,7 +18,7 @@ export function SetupScreen({ mode, initialTeams, initialSeconds, pool, starting
         <>
           {copy.titleTop}
           {" "}
-          <span className="text-accent-2">{copy.titleBottom}</span> <span aria-hidden="true">{copy.emoji}</span>
+          <span className="text-accent-2">{copy.titleBottom}</span>
         </>
       }
       intro={copy.intro}

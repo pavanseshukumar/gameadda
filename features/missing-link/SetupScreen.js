@@ -23,7 +23,7 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
         <>
           Missing
           {" "}
-          <span className="text-accent-2">Link</span> <span aria-hidden="true">🔗</span>
+          <span className="text-accent-2">Link</span>
         </>
       }
       intro="Three Telugu movies, one person behind all of them. Find the missing link."
