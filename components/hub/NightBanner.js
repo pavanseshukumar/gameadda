@@ -15,7 +15,7 @@ export function NightBanner() {
       <span className="min-w-0">
         <span className="block font-display text-lg font-semibold leading-tight">{on ? "Back to game night" : "Game night"}</span>
         <span className="block text-sm leading-snug">
-          {on ? `Game ${night.results.length + 1} of ${night.games.length} is waiting.` : "Pick 3 to 5 games. Same teams, one running score."}
+          {on ? `Game ${night.results.length + 1} of ${night.games.length} is waiting.` : "Pick 3 to 5 movie games. Same teams, one running score."}
         </span>
       </span>
       <ArrowRightIcon size={22} className="shrink-0" />

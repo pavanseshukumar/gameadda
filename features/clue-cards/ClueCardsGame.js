@@ -7,6 +7,8 @@ import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, CLUE_POINTS, PHASES, TURN_SECONDS_OPTIONS, pointsFor } from "@/lib/games/clue-cards/engine";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { GameShell } from "@/components/game/GameShell";
+import { TurnsLeft } from "@/components/game/RoundActions";
+import { useTurnsLeft } from "@/lib/games/game-night/useNight";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
 import { ReadyCard } from "@/components/game/ReadyCard";
@@ -128,6 +130,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
   const left = timed ? Math.max(0, state.endsAt - now) : 0;
   const worth = pointsFor(state.cluesShown);
   const act = (type, extra) => dispatch({ type, ...extra });
+  const turnsToGo = useTurnsLeft(turnsPlayed(state), state.teams.length);
   // The last clue can come with names to tap: that shows the answer and marks it in one go.
   const choices = playing && state.cluesShown >= CLUE_POINTS.length ? card.choices : null;
   const choose = (name) => {
@@ -151,7 +154,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
       if (choices[Number(k) - 1]) choose(choices[Number(k) - 1]);
     } else if (playing && k === "enter") act(ACTIONS.SHOW_ANSWER);
     else if (state.phase === PHASES.JUDGING && (k === "y" || k === "n")) act(ACTIONS.JUDGE, { got: k === "y" });
-    else if (state.phase === PHASES.RESULT && k === "enter") act(ACTIONS.NEXT_TURN, { seed: Math.random() });
+    else if (state.phase === PHASES.RESULT && k === "enter") act(turnsToGo === 0 ? ACTIONS.END_GAME : ACTIONS.NEXT_TURN, { seed: Math.random() });
   });
   useEffect(() => {
     const handler = (e) => onKeyDown(e);
@@ -315,7 +318,12 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
 
 /* ------------------------------------------------------------------ */
 
+/** Teams' turns done, counting the one on screen. */
+const turnsPlayed = (state) => (state.round - 1) * state.teams.length + state.turnInRound + 1;
+
 function Result({ state, dispatch, game, copy, card, Media }) {
+  const turnsToGo = useTurnsLeft(turnsPlayed(state), state.teams.length);
+  const last = turnsToGo === 0;
   const result = state.result;
   const team = game.selectTeam(state, result.teamId);
   const next = game.selectNextTeam(state);
@@ -382,13 +390,18 @@ function Result({ state, dispatch, game, copy, card, Media }) {
         </section>
       )}
 
-      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={() => dispatch({ type: ACTIONS.NEXT_TURN, seed: Math.random() })}>
-          <span className="min-w-0 truncate">{next ? `Next: ${next.name}` : solo ? "Next card" : `Start round ${state.round + 1}`}</span> <ArrowRightIcon size={20} />
+      <div className="relative mt-6">
+        <TurnsLeft left={turnsToGo} />
+      </div>
+      <div className="relative flex flex-col gap-3 sm:flex-row-reverse">
+        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={() => dispatch({ type: last ? ACTIONS.END_GAME : ACTIONS.NEXT_TURN, seed: Math.random() })}>
+          <span className="min-w-0 truncate">{last ? "See results" : next ? `Next: ${next.name}` : solo ? "Next card" : `Start round ${state.round + 1}`}</span> <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
-          <FlagIcon size={18} /> Finish game
-        </button>
+        {last ? null : (
+          <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
+            <FlagIcon size={18} /> Finish game
+          </button>
+        )}
       </div>
     </>
   );

@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { Confetti } from "@/components/game/Confetti";
 import { GameShell } from "@/components/game/GameShell";
+import { RoundActions } from "@/components/game/RoundActions";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
 import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, START_POINTS, STEAL_START, clueText, selectMode, selectReadings, selectStars, selectTeam } from "@/lib/games/star-cast/engine";
 import { GuessBoard } from "@/features/hot-and-cold/GuessBoard";
@@ -118,14 +118,14 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         </p>
       ) : null}
 
-      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={onNextRound} disabled={loadingNext}>
-          {loadingNext ? "Picking a movie…" : "Next round"} <ArrowRightIcon size={20} />
-        </button>
-        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
-          <FlagIcon size={18} /> Finish game
-        </button>
-      </div>
+      <RoundActions
+        state={state}
+        onNext={onNextRound}
+        loading={loadingNext}
+        loadingLabel="Picking a movie…"
+        onFinish={() => setConfirmEnd(true)}
+        onEnd={() => dispatch({ type: ACTIONS.END_GAME })}
+      />
 
       <ConfirmDialog
         open={confirmEnd}

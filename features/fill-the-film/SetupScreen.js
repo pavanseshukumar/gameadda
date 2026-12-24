@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
+import { useNight } from "@/lib/games/game-night/useNight";
 import { Segmented } from "@/components/ui/Controls";
-import { FIRST_FINISH_BONUS, LIST_SIZE_OPTIONS, POINTS_PER_HIDDEN, TURN_SECONDS_OPTIONS } from "@/lib/games/fill-the-film/engine";
+import { DEFAULT_LIST_SIZE, FIRST_FINISH_BONUS, LIST_SIZE_OPTIONS, POINTS_PER_HIDDEN, TURN_SECONDS_OPTIONS } from "@/lib/games/fill-the-film/engine";
 import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
@@ -17,7 +18,8 @@ const RULES = [
 
 /** @param {{ pool: import("@/lib/games/jumble-rumble/moviePool").MoviePool | null, starting: boolean }} props */
 export function SetupScreen({ initialTeams, initialSettings, pool, starting, onStart }) {
-  const [listSize, setListSize] = useState(initialSettings.listSize);
+  const [listSize, setListSize] = useState(LIST_SIZE_OPTIONS.includes(initialSettings.listSize) ? initialSettings.listSize : DEFAULT_LIST_SIZE);
+  const { turns } = useNight();
   const [turnSeconds, setTurnSeconds] = useState(initialSettings.turnSeconds);
   const poolLabel = !pool
     ? "loading movies…"
@@ -38,25 +40,27 @@ export function SetupScreen({ initialTeams, initialSettings, pool, starting, onS
       initialTeams={initialTeams}
       startDisabled={starting}
       startLabel={starting ? "Dealing the lists…" : "Deal the lists"}
-      onStart={(drafts) => onStart(drafts, { listSize, turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { listSize: turns ?? listSize, turnSeconds })}
     >
       <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-          <div>
-            <h2 id="size-heading" className="font-display text-lg font-semibold tracking-tight">
-              Movies per team
-            </h2>
-            <p className="text-sm text-muted">Longer lists, longer game.</p>
+        {turns ? null : (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div>
+              <h2 id="size-heading" className="font-display text-lg font-semibold tracking-tight">
+                Movies per team
+              </h2>
+              <p className="text-sm text-muted">Longer lists, longer game.</p>
+            </div>
+            <Segmented
+              labelledBy="size-heading"
+              value={listSize}
+              onChange={setListSize}
+              options={LIST_SIZE_OPTIONS.map((n) => ({ value: n, label: String(n) }))}
+              className="w-full sm:w-auto sm:min-w-64"
+            />
           </div>
-          <Segmented
-            labelledBy="size-heading"
-            value={listSize}
-            onChange={setListSize}
-            options={LIST_SIZE_OPTIONS.map((n) => ({ value: n, label: String(n) }))}
-            className="w-full sm:w-auto sm:min-w-64"
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-line px-1 pt-5">
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1 not-first:border-t-2 not-first:border-dashed not-first:border-line not-first:pt-5">
           <div>
             <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Turn timer

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
+import { useNight } from "@/lib/games/game-night/useNight";
 import { MultiSelect, Segmented } from "@/components/ui/Controls";
-import { ROUND_OPTIONS, TURN_SECONDS_OPTIONS } from "@/lib/games/dumb-charades/engine";
+import { DEFAULTS, ROUND_OPTIONS, TURN_SECONDS_OPTIONS } from "@/lib/games/dumb-charades/engine";
 import { CHARADES_MOVIES, ERAS, movieIdsIn } from "@/lib/games/dumb-charades/movies";
 import { TimePicker } from "@/components/ui/TimePicker";
 
@@ -14,7 +15,8 @@ const RULES = [
 ];
 
 export function SetupScreen({ initialTeams, initialSettings, onStart }) {
-  const [settings, setSettings] = useState(initialSettings);
+  const [settings, setSettings] = useState(() => (ROUND_OPTIONS.includes(initialSettings.rounds) ? initialSettings : { ...initialSettings, rounds: DEFAULTS.rounds }));
+  const { turns } = useNight();
   const set = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const noEra = settings.eras.length === 0;
   const pool = movieIdsIn(settings.eras).length;
@@ -32,7 +34,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       rules={RULES}
       initialTeams={initialTeams}
       startDisabled={noEra}
-      onStart={(drafts) => !noEra && onStart(drafts, settings)}
+      onStart={(drafts) => !noEra && onStart(drafts, turns ? { ...settings, rounds: turns } : settings)}
     >
       <section className="card flex flex-col gap-5 rounded-2xl p-3.5 sm:gap-6 sm:p-6">
         <div>
@@ -49,18 +51,20 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
           />
         </div>
 
-        <div>
-          <h2 id="rounds-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
-            Rounds
-          </h2>
-          <p className="mb-3 px-1 text-sm text-muted">Every team acts once per round.</p>
-          <Segmented
-            labelledBy="rounds-heading"
-            value={settings.rounds}
-            onChange={(value) => set("rounds", value)}
-            options={ROUND_OPTIONS.map((n) => ({ value: n, label: String(n) }))}
-          />
-        </div>
+        {turns ? null : (
+          <div>
+            <h2 id="rounds-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
+              Rounds
+            </h2>
+            <p className="mb-3 px-1 text-sm text-muted">Every team acts once per round.</p>
+            <Segmented
+              labelledBy="rounds-heading"
+              value={settings.rounds}
+              onChange={(value) => set("rounds", value)}
+              options={ROUND_OPTIONS.map((n) => ({ value: n, label: String(n) }))}
+            />
+          </div>
+        )}
 
         <div>
           <h2 className="px-1 font-display text-base tracking-tight sm:text-lg">Which years?</h2>

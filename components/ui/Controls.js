@@ -57,7 +57,7 @@ export function Stepper({ value, min, max, onChange, label, unit }) {
         className="step-btn size-11"
         onClick={() => onChange(value - 1)}
         disabled={value <= min}
-        aria-label={`Fewer ${unit}`}
+        aria-label={`Fewer ${unit}`.trim()}
       >
         <MinusIcon size={18} strokeWidth={3} />
       </button>
@@ -69,7 +69,7 @@ export function Stepper({ value, min, max, onChange, label, unit }) {
         className="step-btn size-11"
         onClick={() => onChange(value + 1)}
         disabled={value >= max}
-        aria-label={`More ${unit}`}
+        aria-label={`More ${unit}`.trim()}
       >
         <PlusIcon size={18} strokeWidth={3} />
       </button>
