@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Plus, X } from "lucide-react";
+import { defaultTeamName } from "@/lib/games/core/teams";
 import { TEAM_COLOR_IDS, getTeamColor, teamStyle } from "@/lib/games/pictionary/data/team-colors";
 import { cn, uid } from "@/lib/games/pictionary/utils";
 
@@ -32,9 +33,9 @@ export function TeamEditor({ team, index, onChange }) {
         <input
           id={`team-name-${team.key}`}
           value={team.name}
-          maxLength={22}
+          maxLength={24}
           onChange={(e) => onChange({ name: e.target.value })}
-          placeholder={`Team ${index + 1}`}
+          placeholder={defaultTeamName(team.id - 1)}
           className="min-w-0 flex-1 rounded-xl bg-white/20 px-3 py-2 font-display text-lg font-semibold text-[var(--team-fg)] placeholder:text-[var(--team-fg)]/60 focus:bg-white/30 focus:outline-none"
         />
       </div>

@@ -6,6 +6,7 @@ import { TeamBadge } from "@/components/game/TeamBadge";
 import { MultiSelect, Segmented, Stepper, Toggle } from "@/components/ui/Controls";
 import { ArrowRightIcon, ChevronDownIcon, ChevronUpIcon, PlusIcon, ShuffleIcon, XIcon } from "@/components/ui/icons";
 import { shuffleChanged } from "@/lib/games/core/shuffle";
+import { addDraft, fillNames, namedDrafts, saveNames } from "@/lib/games/core/names";
 import { teamColor } from "@/lib/games/core/teams";
 import {
   CREW_WIN,
@@ -31,9 +32,11 @@ const RULES = [
   },
 ];
 
+const START_PLAYERS = 4;
+
 function initialDrafts(players) {
-  if (players?.length >= MIN_PLAYERS) return players.map((p, i) => ({ id: i + 1, name: p.name }));
-  return Array.from({ length: 4 }, (_, i) => ({ id: i + 1, name: defaultPlayerName(i) }));
+  const from = players?.length >= MIN_PLAYERS ? players : undefined;
+  return namedDrafts("players", { from, min: from ? MIN_PLAYERS : START_PLAYERS, max: MAX_PLAYERS, nameFor: defaultPlayerName });
 }
 
 /**
@@ -47,14 +50,13 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
   const imposterCount = canHaveTwo ? settings.imposterCount : 1;
   const noCategory = settings.categories.length === 0;
 
-  const addPlayer = () =>
-    setDrafts((current) => {
-      if (current.length >= MAX_PLAYERS) return current;
-      const id = Math.max(0, ...current.map((d) => d.id)) + 1;
-      return [...current, { id, name: defaultPlayerName(current.length) }];
-    });
+  const addPlayer = () => setDrafts((current) => (current.length >= MAX_PLAYERS ? current : addDraft("players", current, defaultPlayerName)));
   const removePlayer = (id) => setDrafts((current) => (current.length <= MIN_PLAYERS ? current : current.filter((d) => d.id !== id)));
-  const rename = (id, name) => setDrafts((current) => current.map((d) => (d.id === id ? { ...d, name } : d)));
+  const rename = (id, name) => {
+    const next = drafts.map((d) => (d.id === id ? { ...d, name } : d));
+    setDrafts(next);
+    saveNames("players", next, defaultPlayerName);
+  };
   const setCount = (count) => (count > drafts.length ? addPlayer() : removePlayer(drafts[drafts.length - 1].id));
 
   // Reordering: the phone is passed round in list order.
@@ -91,7 +93,10 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
         className="mt-5 flex flex-1 flex-col gap-4 sm:mt-6 sm:gap-6"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!noCategory) onStart(drafts, { ...settings, imposterCount });
+          if (noCategory) return;
+          const named = fillNames(drafts, defaultPlayerName);
+          saveNames("players", named, defaultPlayerName);
+          onStart(named, { ...settings, imposterCount });
         }}
       >
         <section className="card rounded-2xl p-4 sm:p-6" aria-labelledby="players-heading">
@@ -123,7 +128,7 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
                   value={draft.name}
                   maxLength={20}
                   autoComplete="off"
-                  placeholder={defaultPlayerName(index)}
+                  placeholder={defaultPlayerName(draft.id - 1)}
                   onChange={(event) => rename(draft.id, event.target.value)}
                   className="h-10 min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-subtle"
                 />
