@@ -65,7 +65,7 @@ export function ScoreboardScreen({ session }) {
               <TeamToken color={next.color} size={36} />
               <p className="min-w-0 flex-1 leading-tight">
                 <span className="block text-xs font-semibold text-[var(--team-deep)]">Up next</span>
-                <span className="block truncate font-display text-lg font-semibold">
+                <span className="block break-words font-display text-lg font-semibold">
                   {next.players.length ? (
                     <>
                       {drawerFor(next)} <span className="font-medium text-ink-soft">for {next.name}</span>

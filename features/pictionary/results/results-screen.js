@@ -52,7 +52,7 @@ export function ResultsScreen({ session }) {
               ? session.endedEarly
                 ? `Furthest along the board, on space ${champ?.position}`
                 : "First across the finish line"
-              : `${champ?.score} point${champ?.score === 1 ? "" : "s"} — top of the table`}
+              : `${champ?.score} point${champ?.score === 1 ? "" : "s"}, top of the table`}
         </p>
         {!tie && champ?.players.length > 0 && (
           <p className="relative mx-auto mt-5 w-fit rounded-full bg-black/15 px-4 py-1.5 text-sm font-medium">
@@ -78,9 +78,9 @@ export function ResultsScreen({ session }) {
                 <span className="w-9 font-display text-lg font-semibold text-ink-muted">{ordinal(team.rank)}</span>
                 <TeamToken color={team.color} size={32} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-base font-semibold">{team.name}</span>
+                  <span className="block break-words font-display text-base font-semibold leading-tight">{team.name}</span>
                   <span className="block text-sm text-ink-soft">
-                    {team.stats.correct}/{team.stats.turns} drawings guessed · {rate}%
+                    {team.stats.correct}/{team.stats.turns} guessed · {rate}%
                     {team.stats.steals > 0 && ` · ${team.stats.steals} steal${team.stats.steals === 1 ? "" : "s"}`}
                   </span>
                 </span>
@@ -112,7 +112,7 @@ export function ResultsScreen({ session }) {
       </div>
 
       <section>
-        <h2 className="mb-3 font-display text-xl font-semibold tracking-tight">Game night in numbers</h2>
+        <h2 className="mb-3 font-display text-xl font-semibold tracking-tight">This game in numbers</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Turns played" value={stats.turnsPlayed} />
           <Stat label="Guess rate" value={`${Math.round(stats.guessRate * 100)}%`} />

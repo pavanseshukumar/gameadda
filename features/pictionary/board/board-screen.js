@@ -105,7 +105,7 @@ export function BoardScreen({ session }) {
               <span className="size-4 rounded-full border-2 border-transparent bg-[var(--team)]" />
               <p className="min-w-0 flex-1 leading-tight">
                 <span className="block text-xs font-semibold text-ink-muted">Up next</span>
-                <span className="block truncate font-display text-lg font-semibold">{next.name}</span>
+                <span className="block break-words font-display text-lg font-semibold">{next.name}</span>
                 {next.players.length > 0 && (
                   <span className="block text-sm text-ink-soft">{drawerFor(next)} draws</span>
                 )}

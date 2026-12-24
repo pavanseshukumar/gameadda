@@ -46,7 +46,7 @@ export function Standings({ teams, activeId, metric, metricLabel, highlightId })
           >
             <TeamToken color={team.color} size={30} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-display font-semibold">{team.name}</span>
+              <span className="block break-words font-display font-semibold leading-tight">{team.name}</span>
               {active && <span className="block text-xs font-medium text-[var(--team-deep)]">Up now</span>}
             </span>
             <span className="text-right">

@@ -35,7 +35,7 @@ export function TurnOverScreen({ state, dispatch }) {
         <p className="anim-rise text-xs font-medium text-subtle">
           Round {state.round} · {state.turnEnd === "time" ? "Time’s up!" : "All words done!"}
         </p>
-        <h1 className="anim-rise mt-3 font-display text-title">
+        <h1 className="anim-rise mt-3 font-display text-title font-semibold text-balance">
           {team.name} <span style={{ color: teamText(team.color) }}>got {got}</span>
         </h1>
         <p className="anim-rise mx-auto mt-2 max-w-md text-sm text-muted">Mis-swiped one? Tap it to fix before the points count.</p>
@@ -75,7 +75,7 @@ export function TurnOverScreen({ state, dispatch }) {
       </section>
 
       <section className="relative mt-6 sm:mt-6" aria-labelledby="standings-heading">
-        <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg tracking-tight">
+        <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
           Standings
         </h2>
         <Scoreboard variant="ranked" teams={standings} roundPoints={got ? { [team.id]: got } : {}} />

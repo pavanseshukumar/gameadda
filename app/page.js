@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/games/registry";
+import { InstallButton } from "@/components/app/InstallButton";
 import { GameArt } from "@/components/hub/GameArt";
 import { NightBanner } from "@/components/hub/NightBanner";
 import { GameGrid } from "@/components/hub/GameGrid";
@@ -9,7 +10,10 @@ export default function Home() {
     <div className="flex min-h-dvh flex-col">
       <header className="hub-banner pt-[env(safe-area-inset-top)]">
         <div className="mx-auto w-full max-w-6xl px-4 pb-6 pt-4 sm:px-6 sm:pb-10 sm:pt-8">
-          <p className="font-display text-base font-semibold tracking-tight">GameAdda</p>
+          <div className="flex h-6 items-center justify-between gap-4">
+            <p className="font-display text-base font-semibold tracking-tight">GameAdda</p>
+            <InstallButton />
+          </div>
           <h1 className="mt-3 font-display text-title font-semibold sm:mt-6">
             One screen.
             <br />
@@ -37,6 +41,7 @@ export default function Home() {
                 <GameArt slug={game.slug} className="hub-card-art" />
                 <div className="hub-card-text">
                   <h3 className="hub-card-title">{game.title}</h3>
+                  {game.online ? <p className="hub-card-online">Needs internet</p> : null}
                   <p className="hub-card-tagline">{game.tagline}</p>
                   <p className="mt-1 text-[0.8125rem] leading-snug sm:text-sm">
                     {game.players}

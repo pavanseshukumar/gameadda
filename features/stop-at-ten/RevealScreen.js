@@ -5,6 +5,7 @@ import { EndGameButton } from "@/components/game/EndGameButton";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, TWISTS, selectLastRound, selectPlayer, selectStandings } from "@/lib/games/stop-at-ten/engine";
 import { missText, seconds } from "./format";
 
@@ -32,7 +33,7 @@ export function RevealScreen({ state, dispatch }) {
             </>
           ) : (
             <>
-              <span style={{ color: best.color }}>{best.name}</span> {results[0].bullseye ? "hits the bullseye!" : "was closest"}
+              <span style={{ color: teamText(best.color) }}>{best.name}</span> {results[0].bullseye ? "hits the bullseye!" : "was closest"}
             </>
           )}
         </h1>
@@ -70,16 +71,16 @@ export function RevealScreen({ state, dispatch }) {
                   {!solo ? <span className="w-5 text-right text-sm font-semibold text-subtle tabular-nums">{r.place}.</span> : null}
                   <span className="size-3 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden="true" />
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold">{p.name}</span>
+                    <span className="block break-words font-semibold leading-tight">{p.name}</span>
                     <span className="block text-xs text-subtle">
                       {missText(r.elapsedMs, targetMs)}
                       {r.bullseye ? " · Bullseye!" : ""}
                     </span>
                   </span>
                 </span>
-                <span className="flex shrink-0 items-baseline gap-3">
-                  <span className="watch-digits text-lg tabular-nums">{seconds(r.elapsedMs)}</span>
-                  {!solo ? <span className="w-9 text-right font-display font-semibold tabular-nums text-accent">+{r.points}</span> : null}
+                <span className="flex shrink-0 items-baseline gap-1.5 sm:gap-3">
+                  <span className="watch-digits text-base tabular-nums sm:text-lg">{seconds(r.elapsedMs)}</span>
+                  {!solo ? <span className="w-7 text-right font-display font-semibold tabular-nums text-accent">+{r.points}</span> : null}
                 </span>
               </li>
             );
@@ -91,7 +92,7 @@ export function RevealScreen({ state, dispatch }) {
         <section className="anim-rise mt-4 flex flex-wrap justify-center gap-2" style={{ animationDelay: "160ms" }} aria-label="Scores">
           {selectStandings(state).map((p) => (
             <span key={p.id} className="rounded-full bg-panel px-3 py-1 text-sm font-semibold">
-              <span style={{ color: p.color }}>{p.name}</span> <span className="tabular-nums">{p.score}</span>
+              <span style={{ color: teamText(p.color) }}>{p.name}</span> <span className="tabular-nums">{p.score}</span>
             </span>
           ))}
         </section>
