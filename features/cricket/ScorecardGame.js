@@ -18,11 +18,13 @@ const COPY = {
   answerLabel: "The player",
   cardIcon: "🏏",
   sayIt: "Say the player out loud, then show the answer",
+  deckTitle: "Players",
+  deckHint: "Stars are the 100 biggest IPL careers.",
   credit: CREDIT,
   rules: [
-    { title: "Read the numbers", body: "Each card is an IPL career: matches, runs, wickets and catches. Every player has played 30+ IPL matches." },
-    { title: "Fewer clues, more points", body: `Name him on the numbers for ${CLUE_POINTS[0]}. Need his seasons and best scores? ${CLUE_POINTS[1]}. The teams he played for? ${CLUE_POINTS[2]}.` },
-    { title: "Say it, then show", body: "Say the name out loud, show the answer, and mark it Got it or Missed. Close enough counts!" },
+    { title: "Read the numbers", body: "Each card is an IPL career: batter or bowler, the years he played, and his best numbers. Say who it is." },
+    { title: "Fewer clues, more points", body: `Name him on the numbers for ${CLUE_POINTS[0]}. Need the teams he played for? ${CLUE_POINTS[1]}. Still stuck? Pick from four names for ${CLUE_POINTS[2]}.` },
+    { title: "Say it, then show", body: "Say the name out loud, show the answer, and mark it Got it or Missed. Close enough counts! With four names up, just tap one." },
   ],
 };
 

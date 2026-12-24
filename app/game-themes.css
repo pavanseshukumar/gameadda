@@ -247,11 +247,10 @@
 .theme-pitch .clue-line:first-child {
   background: var(--night);
   color: #ffffff;
-  font-family: var(--font-arcade), ui-monospace, monospace;
 }
-.theme-pitch .clue-line:first-child .clue-num {
-  background: var(--hue);
-  color: var(--hue-ink);
+.theme-pitch .clue-stats dd {
+  color: var(--hue);
+  font-family: var(--font-arcade), ui-monospace, monospace;
 }
 /* Stat Duel: the numbers on a scoreboard; after a call, right or wrong. */
 .theme-pitch .duel-card .tabular-nums {

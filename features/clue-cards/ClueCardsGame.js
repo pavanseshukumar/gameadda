@@ -16,6 +16,7 @@ import { Confetti } from "@/components/game/Confetti";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { ArrowRightIcon, EyeIcon, FlagIcon } from "@/components/ui/icons";
+import { Segmented } from "@/components/ui/Controls";
 import { TimePicker } from "@/components/ui/TimePicker";
 
 /**
@@ -31,6 +32,8 @@ import { TimePicker } from "@/components/ui/TimePicker";
  *     cardIcon: string,       emoji on the card
  *     sayIt: string,          prompt while the clues are up
  *     leadClue?: boolean,     show the first clue big, in quotes (Lost in Translation's translated title)
+ *     deckTitle?: string,     heading and hint for the deck choice, when the game has `decks`
+ *     deckHint?: string,
  *     credit?: string,        where the cards come from, under the settings (a data licence's attribution)
  *     step?: string,          what one clue is called on the card: "Clue" (default), "Shot"
  *     nextStep?: string,      the button for the next one: "Next clue" (default), "Zoom out"
@@ -57,7 +60,7 @@ export function ClueCardsGame({ game, copy, Media, ReadyNote }) {
     );
   }
   if (state.phase === PHASES.SETUP) {
-    return <Setup state={state} copy={copy} count={game.cardCount} onStart={(teams, settings) => dispatch({ type: ACTIONS.START_GAME, teams, settings, seed: Math.random() })} />;
+    return <Setup state={state} copy={copy} count={game.cardCount} decks={game.decks} onStart={(teams, settings) => dispatch({ type: ACTIONS.START_GAME, teams, settings, seed: Math.random() })} />;
   }
   if (state.phase === PHASES.FINISHED) {
     return <FinalResults teams={state.teams} rounds={state.round} onPlayAgain={() => dispatch({ type: ACTIONS.NEW_GAME })} />;
@@ -67,18 +70,30 @@ export function ClueCardsGame({ game, copy, Media, ReadyNote }) {
 
 /* ------------------------------------------------------------------ */
 
-function Setup({ state, copy, count, onStart }) {
+function Setup({ state, copy, count, decks, onStart }) {
+  const [deck, setDeck] = useState(state.settings.deck);
   const [turnSeconds, setTurnSeconds] = useState(state.settings.turnSeconds);
   return (
     <TeamSetup
-      eyebrow={`${copy.eyebrow} · ${count} cards`}
+      eyebrow={`${copy.eyebrow} · ${decks.find((d) => d.value === deck)?.ids.length ?? count} cards`}
       title={copy.title}
       intro={copy.intro}
       rules={copy.rules}
       initialTeams={state.teams}
-      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, deck })}
     >
       <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+        {decks.length ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div>
+              <h2 id="deck-heading" className="font-display text-lg font-semibold tracking-tight">
+                {copy.deckTitle}
+              </h2>
+              <p className="text-sm text-muted">{copy.deckHint}</p>
+            </div>
+            <Segmented labelledBy="deck-heading" value={deck} onChange={setDeck} options={decks} className="w-full sm:w-auto sm:min-w-80" />
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
@@ -113,20 +128,28 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
   const left = timed ? Math.max(0, state.endsAt - now) : 0;
   const worth = pointsFor(state.cluesShown);
   const act = (type, extra) => dispatch({ type, ...extra });
+  // The last clue can come with names to tap: that shows the answer and marks it in one go.
+  const choices = playing && state.cluesShown >= CLUE_POINTS.length ? card.choices : null;
+  const choose = (name) => {
+    act(ACTIONS.SHOW_ANSWER);
+    act(ACTIONS.JUDGE, { got: name === card.answer });
+  };
 
   const timedOut = timed && left <= 0;
   useEffect(() => {
     if (timedOut) dispatch({ type: ACTIONS.TIME_UP, now: Date.now() });
   }, [timedOut, dispatch]);
 
-  // Laptop keys: Enter starts / shows the answer / moves on; C for another clue; Y / N to judge.
+  // Laptop keys: Enter starts / shows the answer / moves on; C for another clue; 1–4 picks a name; Y / N to judge.
   const onKeyDown = useEffectEvent((e) => {
     if (confirmEnd || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable], button")) return;
     const k = e.key.toLowerCase();
     if (state.phase === PHASES.READY && k === "enter") act(ACTIONS.START_TURN, { now: Date.now() });
     else if (playing && k === "c") act(ACTIONS.MORE_CLUE);
-    else if (playing && k === "enter") act(ACTIONS.SHOW_ANSWER);
+    else if (choices) {
+      if (choices[Number(k) - 1]) choose(choices[Number(k) - 1]);
+    } else if (playing && k === "enter") act(ACTIONS.SHOW_ANSWER);
     else if (state.phase === PHASES.JUDGING && (k === "y" || k === "n")) act(ACTIONS.JUDGE, { got: k === "y" });
     else if (state.phase === PHASES.RESULT && k === "enter") act(ACTIONS.NEXT_TURN, { seed: Math.random() });
   });
@@ -165,7 +188,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
       ) : (
         <>
           <div className="mt-3 flex items-center justify-between gap-3 sm:mt-5">
-            <TurnIndicator solo={solo} team={team} hint={playing ? copy.sayIt : "Did you say it?"} />
+            <TurnIndicator solo={solo} team={team} hint={choices ? "Tap the right name" : playing ? copy.sayIt : "Did you say it?"} />
             {timed ? <Countdown remainingMs={left} totalMs={state.settings.turnSeconds * 1000} color={team.color} /> : null}
           </div>
 
@@ -189,7 +212,20 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
 
             <ol className="mt-4 flex flex-col gap-2.5" aria-live="polite">
               {card.clues.map((clue, i) =>
-                i < state.cluesShown ? (
+                // The names themselves are the last clue, just below.
+                choices && i === card.clues.length - 1 ? null : i < state.cluesShown && clue.stats ? (
+                  <li key={i} className="clue-line clue-stats anim-rise">
+                    <p className="font-display font-semibold">{clue.title}</p>
+                    <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-2">
+                      {clue.stats.map(([value, label]) => (
+                        <div key={label} className="flex min-w-0 flex-col-reverse">
+                          <dt className="text-xs">{label}</dt>
+                          <dd className="text-lg font-semibold leading-tight tabular-nums">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </li>
+                ) : i < state.cluesShown ? (
                   <li key={i} className="clue-line anim-rise" data-fresh={i === state.cluesShown - 1 && i > 0}>
                     <span className="clue-num">{i + 1}</span>
                     <span className={i === 0 && copy.leadClue ? "font-display text-lg font-semibold leading-snug sm:text-xl" : undefined}>
@@ -217,7 +253,20 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
             ) : null}
           </section>
 
-          {playing ? (
+          {choices ? (
+            <ul className="mt-3 grid grid-cols-2 gap-2.5" aria-label="Pick a name">
+              {choices.map((name, i) => (
+                <li key={name}>
+                  <button type="button" className="quiz-option h-full" data-state="idle" onClick={() => choose(name)}>
+                    <span className="quiz-key max-[419px]:hidden!" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 text-left">{name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : playing ? (
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 type="button"

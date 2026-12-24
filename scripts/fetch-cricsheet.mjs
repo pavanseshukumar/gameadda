@@ -111,7 +111,7 @@ const FULL_NAMES = {
   "MK Lomror": "Mahipal Lomror", "R Dhawan": "Rishi Dhawan", "MS Bisla": "Manvinder Bisla", "R Powell": "Rovman Powell",
   "S Aravind": "Sreenath Aravind", "M Theekshana": "Maheesh Theekshana", "PWH de Silva": "Wanindu Hasaranga", "K Gowtham": "Krishnappa Gowtham",
   "A Raghuvanshi": "Angkrish Raghuvanshi", "R Sathish": "Rajagopal Sathish", "M Pathirana": "Matheesha Pathirana", "R Shepherd": "Romario Shepherd",
-  "DB Ravi Teja": "Ravi Teja",
+  "DB Ravi Teja": "Ravi Teja", "DR Smith": "Dwayne Smith",
 };
 
 const lastWord = (name) => name.trim().split(/\s+/).at(-1).toLowerCase();
