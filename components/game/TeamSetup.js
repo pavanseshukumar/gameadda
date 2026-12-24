@@ -2,32 +2,30 @@
 
 import { useState } from "react";
 import { MAX_TEAMS, MIN_TEAMS, defaultTeamName, teamColor } from "@/lib/games/core/teams";
+import { addDraft, fillNames, namedDrafts, saveNames } from "@/lib/games/core/names";
 import { ArrowRightIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import { Segmented, Stepper } from "@/components/ui/Controls";
 import { GameShell } from "./GameShell";
 import { TeamBadge } from "./TeamBadge";
 
 const SOLO_NAME = "You";
+const soloNameFor = () => SOLO_NAME;
 
 /** Words for the group mode. Defaults are the team games'; Hi-Lo passes "player" ones. */
 const TEAM_WORDS = { one: "team", many: "teams", title: "Teams", full: "Six teams max. That’s a full house." };
 
-function initialDrafts(teams, nameFor) {
-  if (teams?.length >= MIN_TEAMS) return teams.map((team, i) => ({ id: i + 1, name: team.name }));
-  return Array.from({ length: MIN_TEAMS }, (_, i) => ({ id: i + 1, name: nameFor(i) }));
-}
-
 /**
  * Shared setup screen: hero, a Solo / Teams switch, 2–6 editable teams (or one
  * player name in solo), rules and an optional game-specific settings section (`children`).
- * In solo, `onStart` gets a single draft.
+ * In solo, `onStart` gets a single draft. Names people type are remembered on this
+ * device and open every other game too (lib/games/core/names.js).
  *
  * @param {{
  *   eyebrow: string,
  *   title: React.ReactNode,
  *   intro: string,
  *   rules: { title: string, body: string }[] | ((solo: boolean) => { title: string, body: string }[]),
- *   initialTeams?: { name: string }[],
+ *   initialTeams?: { id: string, name: string }[],   this game's last line-up
  *   onStart: (drafts: { id: number, name: string }[]) => void,
  *   children?: React.ReactNode | ((solo: boolean) => React.ReactNode),   settings; a function gets the Solo / Teams choice
  *   startDisabled?: boolean,   e.g. while an async start is in flight
@@ -57,21 +55,35 @@ export function TeamSetup({
   colorFor = teamColor,
   soloNote = "Just you against the clock. No steals, no passing the turn.",
 }) {
-  const [drafts, setDrafts] = useState(() => initialDrafts(initialTeams, nameFor));
+  const kind = words.one === "player" ? "players" : "teams";
+  const [drafts, setDrafts] = useState(() => namedDrafts(kind, { from: initialTeams, min: MIN_TEAMS, max, nameFor }));
   const [soloChoice, setSolo] = useState(initialTeams?.length === 1);
   const solo = allowSolo && soloChoice;
-  const [soloName, setSoloName] = useState(initialTeams?.length === 1 ? initialTeams[0].name : SOLO_NAME);
+  const [soloName, setSoloName] = useState(
+    () => namedDrafts("solo", { from: initialTeams?.length === 1 ? initialTeams : undefined, min: 1, max: 1, nameFor: soloNameFor })[0].name,
+  );
 
-  const addTeam = () =>
-    setDrafts((current) => {
-      if (current.length >= max) return current;
-      const id = Math.max(0, ...current.map((d) => d.id)) + 1;
-      return [...current, { id, name: nameFor(current.length) }];
-    });
+  const addTeam = () => setDrafts((current) => (current.length >= max ? current : addDraft(kind, current, nameFor)));
 
   const removeTeam = (id) => setDrafts((current) => (current.length <= MIN_TEAMS ? current : current.filter((d) => d.id !== id)));
 
-  const rename = (id, name) => setDrafts((current) => current.map((d) => (d.id === id ? { ...d, name } : d)));
+  const rename = (id, name) => {
+    const next = drafts.map((d) => (d.id === id ? { ...d, name } : d));
+    setDrafts(next);
+    saveNames(kind, next, nameFor);
+  };
+
+  const renameSolo = (name) => {
+    setSoloName(name);
+    saveNames("solo", [{ id: 1, name }], soloNameFor);
+  };
+
+  const start = () => {
+    if (solo) return onStart([{ id: 1, name: soloName.trim() || SOLO_NAME }]);
+    const named = fillNames(drafts, nameFor);
+    saveNames(kind, named, nameFor);
+    onStart(named);
+  };
 
   // The stepper adds or removes the last team, one at a time.
   const setTeamCount = (count) => (count > drafts.length ? addTeam() : removeTeam(drafts[drafts.length - 1].id));
@@ -90,7 +102,7 @@ export function TeamSetup({
         className="mt-5 flex flex-1 flex-col gap-4 sm:mt-6 sm:gap-6"
         onSubmit={(event) => {
           event.preventDefault();
-          onStart(solo ? [{ id: 1, name: soloName.trim() || SOLO_NAME }] : drafts);
+          start();
         }}
       >
         <section className="card rounded-2xl p-3.5 sm:p-6" aria-labelledby="teams-heading">
@@ -124,7 +136,7 @@ export function TeamSetup({
                   maxLength={24}
                   autoComplete="off"
                   placeholder={SOLO_NAME}
-                  onChange={(event) => setSoloName(event.target.value)}
+                  onChange={(event) => renameSolo(event.target.value)}
                   className="h-9 min-w-0 flex-1 bg-transparent text-base font-medium sm:h-10 outline-none placeholder:text-subtle"
                 />
               </div>
@@ -150,7 +162,7 @@ export function TeamSetup({
                       value={draft.name}
                       maxLength={24}
                       autoComplete="off"
-                      placeholder={nameFor(index)}
+                      placeholder={nameFor(draft.id - 1)}
                       onChange={(event) => rename(draft.id, event.target.value)}
                       className="h-9 min-w-0 flex-1 bg-transparent text-base font-medium sm:h-10 outline-none placeholder:text-subtle"
                     />
@@ -159,7 +171,7 @@ export function TeamSetup({
                       className="btn btn-ghost size-10 shrink-0 p-0"
                       onClick={() => removeTeam(draft.id)}
                       disabled={drafts.length <= MIN_TEAMS}
-                      aria-label={`Remove ${draft.name || nameFor(index)}`}
+                      aria-label={`Remove ${draft.name || nameFor(draft.id - 1)}`}
                     >
                       <XIcon size={18} />
                     </button>

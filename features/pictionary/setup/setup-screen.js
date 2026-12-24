@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Hourglass, Map } from "lucide-react";
 import { CATEGORY_IDS, STANDARD_CATEGORY_IDS } from "@/lib/games/pictionary/data/categories";
-import { DEFAULT_TEAM_COLORS, DEFAULT_TEAM_NAMES, TEAM_COLOR_IDS } from "@/lib/games/pictionary/data/team-colors";
+import { DEFAULT_TEAM_COLORS, TEAM_COLOR_IDS } from "@/lib/games/pictionary/data/team-colors";
+import { addDraft, fillNames, namedDrafts, saveNames } from "@/lib/games/core/names";
+import { defaultTeamName } from "@/lib/games/core/teams";
 import { BOARD_LENGTHS } from "@/lib/games/pictionary/game-engine/board";
 import { DEFAULT_SETTINGS, ROUND_LIMITS, TEAM_LIMITS, TIMER_OPTIONS } from "@/lib/games/pictionary/game-engine/engine";
 import { loadSetup, saveSetup } from "@/lib/games/pictionary/storage";
@@ -23,8 +25,13 @@ import { ChallengePicker } from "@/features/pictionary/challenges/challenge-visu
 import { TeamEditor } from "./team-editor";
 import { TimePicker } from "@/components/ui/TimePicker";
 
-function defaultTeam(i) {
-  return { key: uid("t"), name: DEFAULT_TEAM_NAMES[i], color: DEFAULT_TEAM_COLORS[i], players: [] };
+/** A team for a name draft (`{ id, name }`): names are shared with the other games. */
+function teamFor(draft, i) {
+  return { ...draft, key: uid("t"), color: DEFAULT_TEAM_COLORS[i], players: [] };
+}
+
+function namedTeams(from) {
+  return namedDrafts("teams", { from, min: TEAM_LIMITS.min, max: TEAM_LIMITS.max, nameFor: defaultTeamName }).map(teamFor);
 }
 
 function initialDraft() {
@@ -32,17 +39,19 @@ function initialDraft() {
   if (saved) {
     return {
       settings: { ...DEFAULT_SETTINGS, ...saved.settings, ...normalizeChallengeSettings(saved.settings) },
-      teams: saved.teams.slice(0, TEAM_LIMITS.max).map((t, i) => ({
-        ...defaultTeam(i),
-        name: typeof t.name === "string" ? t.name : DEFAULT_TEAM_NAMES[i],
-        color: TEAM_COLOR_IDS.includes(t.color) ? t.color : DEFAULT_TEAM_COLORS[i],
-        players: Array.isArray(t.players)
-          ? t.players.filter((p) => typeof p?.name === "string").map((p) => ({ key: uid("p"), name: p.name }))
-          : [],
-      })),
+      teams: namedTeams(saved.teams).map((team, i) => {
+        const t = saved.teams[i];
+        return {
+          ...team,
+          color: TEAM_COLOR_IDS.includes(t?.color) ? t.color : team.color,
+          players: Array.isArray(t?.players)
+            ? t.players.filter((p) => typeof p?.name === "string").map((p) => ({ key: uid("p"), name: p.name }))
+            : [],
+        };
+      }),
     };
   }
-  return { settings: DEFAULT_SETTINGS, teams: [defaultTeam(0), defaultTeam(1)] };
+  return { settings: DEFAULT_SETTINGS, teams: namedTeams() };
 }
 
 export function SetupScreen() {
@@ -69,16 +78,17 @@ function SetupForm() {
   const setTeamCount = (count) =>
     setDraft((d) => {
       if (count <= d.teams.length) return { ...d, teams: d.teams.slice(0, count) };
-      const next = [...d.teams];
+      let next = d.teams;
       while (next.length < count) {
         const color = TEAM_COLOR_IDS.find((c) => !next.some((t) => t.color === c));
-        const name = DEFAULT_TEAM_NAMES.find((n) => !next.some((t) => t.name === n)) ?? `Team ${next.length + 1}`;
-        next.push({ ...defaultTeam(next.length), color, name });
+        const draft = addDraft("teams", next, defaultTeamName).at(-1);
+        next = [...next, { ...teamFor(draft, next.length), color }];
       }
       return { ...d, teams: next };
     });
 
-  const updateTeam = (key, patch) =>
+  const updateTeam = (key, patch) => {
+    if (patch.name !== undefined) saveNames("teams", teams.map((t) => (t.key === key ? { ...t, ...patch } : t)), defaultTeamName);
     setDraft((d) => {
       let next = d.teams.map((t) => (t.key === key ? { ...t, ...patch } : t));
       // Picking a colour another team uses swaps the two teams' colours.
@@ -88,6 +98,7 @@ function SetupForm() {
       }
       return { ...d, teams: next };
     });
+  };
 
   const pool = useMemo(
     () => buildWordPool(customWords, { includeCustom: settings.includeCustomWords }),
@@ -100,9 +111,11 @@ function SetupForm() {
   const quickTurns = settings.rounds * teams.length;
 
   const start = () => {
+    const named = fillNames(teams, defaultTeamName);
+    saveNames("teams", named, defaultTeamName);
     const config = {
       settings,
-      teams: teams.map((t) => ({ name: t.name, color: t.color, players: t.players })),
+      teams: named.map((t) => ({ name: t.name, color: t.color, players: t.players })),
     };
     saveSetup(config);
     gameActions.create(config, customWords);
