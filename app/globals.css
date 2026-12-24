@@ -239,7 +239,6 @@ html[data-page] {
 .btn-primary,
 .btn-danger,
 .hilo-btn,
-.clue-judge,
 .key-primary {
   --rise: 4px;
   --tint: var(--depth);
@@ -256,7 +255,7 @@ html[data-page] {
 }
 
 /* Pressed: the piece drops onto its edge. */
-:is(.btn-primary, .btn-secondary, .btn-danger, .hilo-btn, .clue-judge, .step-btn, .press, .key, .jtile):active:not(:disabled) {
+:is(.btn-primary, .btn-secondary, .btn-danger, .hilo-btn, .step-btn, .press, .key, .jtile):active:not(:disabled) {
   transform: translateY(var(--rise));
   box-shadow: none;
 }
@@ -2075,13 +2074,6 @@ html[data-offline] .hub-card-online {
 }
 .clue-locked { color: var(--fg-subtle); background: transparent; border: 2px dashed var(--line-strong); font-size: 0.9rem; }
 .clue-locked .clue-num { background: var(--line-strong); color: var(--fg-muted); }
-.clue-answer {
-  background: color-mix(in oklab, var(--btn-primary-bg) 22%, var(--panel));
-  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--btn-primary-depth) 55%, transparent);
-}
-.clue-judge { --btn-fg: var(--mark-ink); font-weight: 600; }
-.clue-got { --btn-bg: var(--hit); --tint: var(--hit-deep); }
-.clue-missed { --btn-bg: var(--miss); --tint: var(--miss-deep); }
 
 /* ------------------------------------------------------------------ */
 /* Suggestions under a typed guess (components/game/TypedGuess.js)     */

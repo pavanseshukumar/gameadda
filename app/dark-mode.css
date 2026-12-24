@@ -116,7 +116,6 @@ html[data-mode="dark"] {
 [data-mode="dark"] :is(.scene-frame, .watch-face, .clue-line:first-child) { --night: #0b0915; }
 
 /* ── Washes of a bright colour: strong enough on white, too strong behind pale text ── */
-[data-mode="dark"] .clue-answer { background: color-mix(in oklab, var(--btn-primary-bg) 7%, var(--panel)); }
 [data-mode="dark"] .theme-billing .billing-screen { background: color-mix(in oklab, var(--pop) 7%, var(--well)); }
 [data-mode="dark"] .clue-locked .clue-num { background: var(--surface-strong); }
 

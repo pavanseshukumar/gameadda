@@ -19,7 +19,6 @@ const COPY = {
   thing: "movie",
   answerLabel: "The movie",
   cardIcon: "🎥",
-  sayIt: "Guess as often as you like",
   guessLabel: "Movie name",
   guessPlaceholder: "Type the movie name",
   step: "Shot",
