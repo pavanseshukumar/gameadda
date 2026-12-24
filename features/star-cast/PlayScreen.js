@@ -106,7 +106,10 @@ export function PlayScreen({ state, dispatch, pool }) {
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.secret.id}`,
     onSubmit: (title) => act(ACTIONS.GUESS, { title, movie: findPoolMovie(pool, title), now: Date.now() }),
   });
-  const suggestions = running && mode.suggestions ? suggestTitles(pool, guess.value) : [];
+  const suggestions =
+    running && mode.suggestions
+      ? suggestTitles(pool, guess.value, { skip: state.guesses.map((g) => g.text) }).map(({ id, title, years }) => ({ id, label: title, detail: years }))
+      : [];
 
   // Pause when the tab is hidden or the screen unmounts mid-turn.
   const pauseIfRunning = useEffectEvent(() => {
@@ -253,27 +256,12 @@ export function PlayScreen({ state, dispatch, pool }) {
             disabled={!running}
             placeholder="Type the movie name"
             shakeKey={event?.type === "wrong" || event?.type === "unknown" ? `miss-${event.seq}` : null}
-            above={
-              suggestions.length ? (
-                <ul aria-label="Suggestions" className="mb-2 flex max-h-9 w-full flex-wrap gap-1.5 overflow-hidden">
-                  {suggestions.map((movie) => (
-                    <li key={movie.id} className="shrink-0">
-                      <button
-                        type="button"
-                        className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-medium"
-                        onClick={() => {
-                          guess.clear();
-                          act(ACTIONS.GUESS, { title: movie.title, movie: toGuessMovie(movie), now: Date.now() });
-                        }}
-                      >
-                        {movie.title}
-                        {movie.year ? <span className="ml-1 font-normal text-subtle">{movie.year}</span> : null}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null
-            }
+            suggestions={suggestions}
+            onPick={({ id, label: title }) => {
+              guess.clear();
+              // The film that was tapped, not a better-known one that also goes by this title.
+              act(ACTIONS.GUESS, { title, movie: toGuessMovie(pool.byId.get(id)), now: Date.now() });
+            }}
           />
 
           {readings.length ? (

@@ -362,10 +362,11 @@ function writeSceneCards(movies, people) {
   const out = [];
   for (const m of movies) {
     if (!m.stills?.length || m.votes < MIN_SCENE_VOTES || !cleanTitle(m.title)) continue;
-    const { id, title, year, leads, director } = basics(m, people);
+    const { id, title, year, leads, director, aliases } = basics(m, people);
     const card = { id, title, year, still: m.stills[0] };
     if (leads) card.leads = leads;
     if (director) card.director = director;
+    if (aliases) card.aliases = aliases;
     out.push(card);
   }
   writeList(SCENES_OUT, out);

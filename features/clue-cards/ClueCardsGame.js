@@ -28,7 +28,11 @@ import { TimePicker } from "@/components/ui/TimePicker";
  * screen set, with the deck and the words coming from `game` and `copy`.
  *
  * @param {{
- *   game: ReturnType<typeof import("@/lib/games/clue-cards/engine").createClueGame> & { store: any },
+ *   game: ReturnType<typeof import("@/lib/games/clue-cards/engine").createClueGame> & {
+ *     store: any,
+ *     suggest?: ReturnType<typeof import("@/lib/games/core/titleSearch").createTitleSearch>,
+ *                             a typed movie game: films to list under the box while typing
+ *   },
  *   copy: {
  *     eyebrow: string, title: React.ReactNode, intro: string,
  *     thing: string,          what's being guessed: "song", "dialogue"
@@ -142,13 +146,15 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
     act(ACTIONS.JUDGE, { got: name === card.answer });
   };
 
-  // Typed games: the answer box, until the last clue's names replace it.
+  // Typed games: the answer box, until the last clue's names (if it has any) replace it.
   const typing = game.typed && playing && !choices;
   const guess = useTypedGuess({
     enabled: typing,
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.cardId}`,
     onSubmit: (text) => act(ACTIONS.GUESS, { text, now: Date.now() }),
   });
+  const suggestions = game.suggest && typing ? game.suggest(guess.value, { skip: state.guesses }).map(({ id, title, years }) => ({ id, label: title, detail: years })) : null;
+  const allShown = state.cluesShown >= CLUE_POINTS.length;
   const event = state.lastEvent;
 
   const timedOut = timed && left <= 0;
@@ -293,6 +299,11 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
                 label={copy.guessLabel}
                 placeholder={copy.guessPlaceholder}
                 shakeKey={event?.type === "wrong" ? `miss-${event.seq}` : null}
+                suggestions={suggestions}
+                onPick={({ label: text }) => {
+                  guess.clear();
+                  act(ACTIONS.GUESS, { text, now: Date.now() });
+                }}
                 className="max-w-none!"
               />
               {state.guesses.length ? (
@@ -305,8 +316,8 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
                 </ul>
               ) : null}
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => act(ACTIONS.MORE_CLUE)}>
-                  {copy.nextStep ?? "Next clue"} · {CLUE_POINTS[state.cluesShown]}
+                <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => act(ACTIONS.MORE_CLUE)} disabled={allShown}>
+                  {allShown ? "No more clues" : `${copy.nextStep ?? "Next clue"} · ${CLUE_POINTS[state.cluesShown]}`}
                 </button>
                 <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => act(ACTIONS.GIVE_UP)}>
                   <EyeIcon size={18} /> Give up
@@ -319,9 +330,9 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
                 type="button"
                 className="btn btn-secondary h-12 text-base"
                 onClick={() => act(ACTIONS.MORE_CLUE)}
-                disabled={state.cluesShown >= CLUE_POINTS.length}
+                disabled={allShown}
               >
-                {state.cluesShown >= CLUE_POINTS.length ? "No more clues" : `${copy.nextStep ?? "Next clue"} · ${CLUE_POINTS[state.cluesShown]}`}
+                {allShown ? "No more clues" : `${copy.nextStep ?? "Next clue"} · ${CLUE_POINTS[state.cluesShown]}`}
               </button>
               <button type="button" className="btn btn-primary h-12 text-base" onClick={() => act(ACTIONS.SHOW_ANSWER)}>
                 <EyeIcon size={18} /> Show answer

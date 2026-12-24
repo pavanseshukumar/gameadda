@@ -38,7 +38,7 @@ const NOT_KEEPING = { fit: () => {}, stop: () => {} };
 /**
  * When the phone's keyboard opens, scroll so `el` sits just above it. Browsers
  * only make sure the caret is visible; this keeps the whole answer row (and any
- * suggestions around it) in view. Call `fit` when `el` changes height, `stop` when done.
+ * suggestions under it) in view. Call `fit` when `el` changes height, `stop` when done.
  *
  * `listBelow`: the suggestions open under the box, often the last thing on the page, so
  * this also makes room to scroll them up past the keyboard. The box itself never leaves
@@ -69,8 +69,7 @@ function keepAboveKeyboard(el, listBelow) {
 
 /**
  * The answer box and its Guess button, in the page (not docked), so the phone's
- * keyboard never covers anything fixed to the bottom of the screen. `above` renders
- * just above the box (e.g. tap-to-guess suggestions), so it stays in view while typing.
+ * keyboard never covers anything fixed to the bottom of the screen.
  * `shakeKey` changes on a wrong guess to shake the row.
  *
  * `suggestions` lists answers under the box while it's being typed in: tap one, or arrow
@@ -91,14 +90,13 @@ function keepAboveKeyboard(el, listBelow) {
  *   disabled?: boolean,
  *   placeholder?: string,
  *   shakeKey?: string | null,
- *   above?: import("react").ReactNode,
  *   suggestions?: { id: string, label: string, detail?: string }[],
  *   onPick?: (suggestion: { id: string, label: string }) => void,
  *   onFocusChange?: (focused: boolean) => void,
  *   className?: string,
  * }} props
  */
-export function GuessInput({ guess, focusKey = null, inputRef = null, id, label = "Your answer", disabled = false, placeholder = "Type your answer", shakeKey = null, above = null, suggestions = null, onPick, onFocusChange, className = "" }) {
+export function GuessInput({ guess, focusKey = null, inputRef = null, id, label = "Your answer", disabled = false, placeholder = "Type your answer", shakeKey = null, suggestions = null, onPick, onFocusChange, className = "" }) {
   const ownRef = useRef(null);
   const boxRef = inputRef ?? ownRef;
   const rowRef = useRef(null);
@@ -158,7 +156,6 @@ export function GuessInput({ guess, focusKey = null, inputRef = null, id, label 
 
   return (
     <div ref={rowRef} className={`mx-auto w-full max-w-2xl scroll-mb-4 ${className}`}>
-      {above}
       <form
         ref={formRef}
         className="flex gap-2"

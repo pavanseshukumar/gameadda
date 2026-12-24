@@ -91,7 +91,7 @@ export function PlayScreen({ state, dispatch, pool }) {
     resetKey: `${state.round}-${state.activeTeamIndex}-${puzzle.id}`,
     onSubmit: (text) => act(ACTIONS.GUESS, { text, now: Date.now() }),
   });
-  const suggestions = running ? suggestPeople(pool, guess.value) : [];
+  const suggestions = running ? suggestPeople(pool, guess.value, { skip: state.guesses.map((g) => g.text) }).map(({ id, name }) => ({ id, label: name })) : [];
 
   const pauseIfRunning = useEffectEvent(() => {
     if (running) pause();
@@ -228,33 +228,18 @@ export function PlayScreen({ state, dispatch, pool }) {
 
             <GuessInput
               guess={guess}
-            focusKey={event?.seq}
+              focusKey={event?.seq}
               id="link-guess"
               label="The linking person"
               className="mt-2.5"
               disabled={!running}
               placeholder="Type the name"
               shakeKey={event?.type === "wrong" ? `miss-${event.seq}` : null}
-              above={
-                suggestions.length ? (
-                  <ul aria-label="Suggestions" className="mb-2 flex max-h-9 w-full flex-wrap gap-1.5 overflow-hidden">
-                    {suggestions.map((person) => (
-                      <li key={person.id} className="shrink-0">
-                        <button
-                          type="button"
-                          className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-medium"
-                          onClick={() => {
-                            guess.clear();
-                            act(ACTIONS.GUESS, { text: person.name, now: Date.now() });
-                          }}
-                        >
-                          {person.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null
-              }
+              suggestions={suggestions}
+              onPick={({ label: name }) => {
+                guess.clear();
+                act(ACTIONS.GUESS, { text: name, now: Date.now() });
+              }}
             />
 
             {state.guesses.length ? (
