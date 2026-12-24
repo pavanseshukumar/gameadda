@@ -193,6 +193,9 @@ async function main() {
       // The plot in TMDB's English summary: The Gist's text, once it's cleaned up.
       const overview = String(d.overview ?? "").replace(/\s+/g, " ").trim();
       if (overview) movie.overview = overview;
+      // The line from the poster: Tagline Trail's clue.
+      const tagline = String(d.tagline ?? "").replace(/\s+/g, " ").trim();
+      if (tagline) movie.tagline = tagline;
       if (directors.length) movie.directors = directors;
       if (composers.length) movie.composers = composers;
       return movie;

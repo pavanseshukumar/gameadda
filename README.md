@@ -31,8 +31,11 @@ year, leads, director, music) in `lib/games/core/tmdb-films.json`, written by th
 script from the snapshot (also when TMDB can't be reached, so the two always match).
 The same step writes The Gist's plots (`lib/games/the-gist/tmdb-gists.json`: TMDB
 overviews with the title and names blanked out), Cast List's character names
-(`lib/games/cast-list/tmdb-casts.json`) and Lost in Translation's cards
-(`lib/games/clue-cards/tmdb-titles.json`). The rules are in `scripts/tmdb-derived.mjs`.
+(`lib/games/cast-list/tmdb-casts.json`), Lost in Translation's cards
+(`lib/games/clue-cards/tmdb-titles.json`) and Tagline Trail's cards
+(`lib/games/clue-cards/tmdb-taglines.json`: each film's poster tagline from TMDB, names
+blanked, with three well-known films from the same years as wrong options). The rules
+are in `scripts/tmdb-derived.mjs`.
 
 Lost in Translation's English title translations aren't on TMDB: they're kept by hand
 in `lib/games/clue-cards/title-translations.json`, one line per TMDB film id. `by` says
