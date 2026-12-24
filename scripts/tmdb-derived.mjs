@@ -15,6 +15,8 @@
  *   lib/games/clue-cards/tmdb-taglines.json
  *                                         Tagline Trail: each film's poster tagline,
  *                                         names blanked, with three films to choose from
+ *   lib/games/clue-cards/tmdb-scenes.json  Scene Stealer: a still with no text on it
+ *                                         for each well-known film
  *
  * Data from TMDB (https://www.themoviedb.org). This product uses the TMDB API but is
  * not endorsed or certified by TMDB.
@@ -32,6 +34,7 @@ const CASTS_OUT = join(ROOT, "lib/games/cast-list/tmdb-casts.json");
 const TRANSLATIONS_IN = join(ROOT, "lib/games/clue-cards/title-translations.json");
 const TITLES_OUT = join(ROOT, "lib/games/clue-cards/tmdb-titles.json");
 const TAGLINES_OUT = join(ROOT, "lib/games/clue-cards/tmdb-taglines.json");
+const SCENES_OUT = join(ROOT, "lib/games/clue-cards/tmdb-scenes.json");
 
 /** One record per line: readable diffs when the snapshot is refreshed. */
 function writeList(path, rows) {
@@ -347,6 +350,28 @@ function writeTaglineCards(movies, people) {
   return out.length;
 }
 
+/* ------------------------------------------------------------------ */
+/* Scene Stealer                                                        */
+/* ------------------------------------------------------------------ */
+
+/** Nobody can name a film from a still they've never seen: only films this many TMDB users rated. */
+const MIN_SCENE_VOTES = 10;
+
+/** One card per known film with a still that has no text on it (its best-rated one). */
+function writeSceneCards(movies, people) {
+  const out = [];
+  for (const m of movies) {
+    if (!m.stills?.length || m.votes < MIN_SCENE_VOTES || !cleanTitle(m.title)) continue;
+    const { id, title, year, leads, director } = basics(m, people);
+    const card = { id, title, year, still: m.stills[0] };
+    if (leads) card.leads = leads;
+    if (director) card.director = director;
+    out.push(card);
+  }
+  writeList(SCENES_OUT, out);
+  return out.length;
+}
+
 /** Writes every list from the snapshot; `today` drops anything not yet released. */
 export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const released = movies.filter((m) => m.date >= minDate && m.date <= today);
@@ -357,7 +382,8 @@ export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const casts = writeCastLists(fiction, people);
   const titles = writeTitleCards(fiction, people);
   const taglines = writeTaglineCards(fiction, people);
+  const scenes = writeSceneCards(fiction, people);
   console.log(
-    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation), ${taglines} taglines (Tagline Trail).`,
+    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation), ${taglines} taglines (Tagline Trail), ${scenes} stills (Scene Stealer).`,
   );
 }

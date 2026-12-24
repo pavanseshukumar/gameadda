@@ -20,8 +20,8 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 ## Movie data (TMDB)
 
-The movie games (Poster Puzzle, Hot & Cold, Star Trio, Director's Cut, Missing Link,
-Odd One Out) read Telugu films, credits and posters from a snapshot of
+The movie games (Poster Puzzle, Scene Stealer, Hot & Cold, Star Trio, Director's Cut,
+Missing Link, Odd One Out) read Telugu films, credits, posters and stills from a snapshot of
 [TMDB](https://www.themoviedb.org): `lib/games/core/tmdb-telugu.json`, every film of it
 released from 2000 on, at any rating. Nothing calls TMDB while people play.
 
@@ -34,8 +34,11 @@ overviews with the title and names blanked out), Cast List's character names
 (`lib/games/cast-list/tmdb-casts.json`), Lost in Translation's cards
 (`lib/games/clue-cards/tmdb-titles.json`) and Tagline Trail's cards
 (`lib/games/clue-cards/tmdb-taglines.json`: each film's poster tagline from TMDB, names
-blanked, with three well-known films from the same years as wrong options). The rules
-are in `scripts/tmdb-derived.mjs`.
+blanked, with three well-known films from the same years as wrong options) and Scene
+Stealer's cards (`lib/games/clue-cards/tmdb-scenes.json`: one still per film rated by 10
+or more TMDB users, taken from the wide images TMDB lists with no language, i.e. no title
+or text on them). The rules are in `scripts/tmdb-derived.mjs`. Scene Stealer's stills
+load from `image.tmdb.org` while people play, so it needs a connection.
 
 Lost in Translation's English title translations aren't on TMDB: they're kept by hand
 in `lib/games/clue-cards/title-translations.json`, one line per TMDB film id. `by` says
