@@ -65,6 +65,11 @@ function Note({ x, y, fill = INK, s = 1 }) {
   );
 }
 
+/** A cricket shirt, 52 × 56, from its top left corner. */
+function Jersey({ x, y, fill }) {
+  return <path transform={`translate(${x} ${y})`} d="M17 0q9 8 18 0l17 9-6 17-8-3v29a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V23l-8 3L0 9z" fill={fill} />;
+}
+
 const stroke = (color, width = 4) => ({ fill: "none", stroke: color, strokeWidth: width, strokeLinecap: "round", strokeLinejoin: "round" });
 
 const ART = {
@@ -395,6 +400,15 @@ const ART = {
       </g>
       <circle cx="60" cy="16" r="12" fill={RED} />
       <path d="M53 10q8 6 5 17" {...stroke(WHITE, 2.5)} />
+    </>
+  ),
+  "jersey-journey": (
+    <>
+      <path d="M30 24Q60 -8 90 22" {...stroke(INK, 4)} strokeDasharray="1 9" />
+      <Jersey x={4} y={26} fill={SUN} />
+      <Jersey x={62} y={26} fill={INK} />
+      <Text x={30} y={59} size={22}>7</Text>
+      <Text x={88} y={59} size={24} fill={WHITE}>?</Text>
     </>
   ),
 };

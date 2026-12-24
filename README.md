@@ -74,10 +74,10 @@ iTunes while people play.
 
 ## Cricket data (Cricsheet)
 
-The cricket games (Scorecard, Stat Duel) read IPL career stats from
+The cricket games (Scorecard, Stat Duel, Jersey Journey) read IPL career stats from
 `lib/games/cricket/ipl-players.json`: every player with 30+ IPL matches, built from
 [Cricsheet](https://cricsheet.org)'s ball-by-ball data of every IPL match. Cricsheet's
-data is under the Open Data Commons Attribution License (ODC-By); both games credit it
+data is under the Open Data Commons Attribution License (ODC-By); the games credit it
 on their setup screen.
 
 - `npm run cricket` rebuilds it (`scripts/fetch-cricsheet.mjs`): it downloads
