@@ -28,9 +28,14 @@ import {
   turnSecondsFor,
   worthAfterNextName,
 } from "@/lib/games/cast-list/engine";
+import { ROLL_CALL_MOVIES } from "@/lib/games/cast-list/characters";
 import { availableClues } from "@/lib/games/core/movieClues";
+import { createTitleSearch } from "@/lib/games/core/titleSearch";
 import { CallSheet } from "./CallSheet";
 import { feedbackFromEvent } from "./feedback";
+
+/** Suggestions come from the films that have a cast list, so every one could be the answer. */
+const searchTitles = createTitleSearch(ROLL_CALL_MOVIES);
 
 /** @param {{ state: any, dispatch: Function }} props */
 export function PlayScreen({ state, dispatch }) {
@@ -98,6 +103,9 @@ export function PlayScreen({ state, dispatch }) {
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.movieId}`,
     onSubmit: (title) => act(ACTIONS.GUESS, { title, now: Date.now() }),
   });
+  const suggestions = running
+    ? searchTitles(guess.value, { skip: state.guesses.map((g) => g.text) }).map(({ id, title, years }) => ({ id, label: title, detail: years }))
+    : [];
 
   // Pause when the tab is hidden or the screen unmounts mid-turn.
   const pauseIfRunning = useEffectEvent(() => {
@@ -223,6 +231,11 @@ export function PlayScreen({ state, dispatch }) {
               disabled={!running}
               placeholder="Type the movie name"
               shakeKey={wrongShake ? `miss-${event.seq}` : null}
+              suggestions={suggestions}
+              onPick={({ label: title }) => {
+                guess.clear();
+                act(ACTIONS.GUESS, { title, now: Date.now() });
+              }}
             />
 
             {state.guesses.length ? (
