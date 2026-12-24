@@ -96,7 +96,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Card </span>
             {state.round}
           </span>
@@ -125,15 +125,15 @@ export function PlayScreen({ state, dispatch }) {
 
       <section
         aria-label="Puzzle"
-        className="card mt-3 rounded-[1.75rem] px-4 pb-5 pt-4 sm:mt-5 sm:rounded-[2rem] sm:px-10 sm:py-8"
+        className="card mt-3 rounded-2xl px-4 pb-5 pt-4 sm:mt-5 sm:px-10 sm:py-6"
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="chip inline-flex items-center gap-2 px-3 py-1 text-xs sm:text-sm">
               <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: category.color }} />
-              <span className="font-semibold">{category.label}</span>
+              <span className="font-medium">{category.label}</span>
             </p>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-subtle sm:text-sm">
+            <p className="text-xs font-medium text-subtle sm:text-sm">
               Worth <span className="tabular-nums text-accent-3">{state.steal ? "½ × (" : ""}{potentialBase(state.hintUsed)} + speed{state.steal ? ")" : ""}</span>
             </p>
           </div>
@@ -170,7 +170,7 @@ export function PlayScreen({ state, dispatch }) {
 
           {state.wrongGuesses.length ? (
             <div className="mx-auto mt-3 flex max-w-xl flex-wrap items-center gap-1.5 text-xs">
-              <span className="font-semibold text-subtle">Wrong guesses:</span>
+              <span className="font-medium text-subtle">Wrong guesses:</span>
               {state.wrongGuesses.map((g, i) => (
                 <span key={i} className="wrong-guess" title={selectTeam(state, g.teamId)?.name}>
                   <X size={12} strokeWidth={3} aria-hidden="true" />
@@ -185,8 +185,10 @@ export function PlayScreen({ state, dispatch }) {
               <BulbIcon size={16} /> Hint <span className="text-miss">−{HINT_COST}</span>
             </button>
             <button type="button" className="btn btn-secondary h-12 text-sm" onClick={() => act(ACTIONS.PASS)} disabled={!running}>
-              Pass
-              <span className="text-subtle">{state.steal || solo ? "· ends round" : "· next team steals"}</span>
+              <span>
+                Pass
+                <span className="block text-xs font-medium text-subtle">{state.steal || solo ? "Ends the round" : "Next team steals"}</span>
+              </span>
             </button>
           </div>
         </div>

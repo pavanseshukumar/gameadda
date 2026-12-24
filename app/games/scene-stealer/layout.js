@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#eceae6",
-};
+export const viewport = gameViewport("scene-stealer");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-viewfinder flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="viewfinder" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="scene-stealer">{children}</GameTheme>;
 }

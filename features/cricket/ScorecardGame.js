@@ -10,7 +10,6 @@ const COPY = {
   title: (
     <>
       Score
-      <br />
       <span className="text-accent-2">card</span>
     </>
   ),

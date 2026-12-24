@@ -23,7 +23,7 @@ export function TeamEditor({ team, index, onChange }) {
   return (
     <div className="card-ink overflow-hidden" style={teamStyle(team.color)}>
       <div className="flex items-center gap-3 bg-[var(--team)] px-4 py-3">
-        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-transparent bg-paper font-display text-lg font-extrabold text-[var(--team-deep)]">
+        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-transparent bg-paper font-display text-base font-semibold text-[var(--team-deep)]">
           {index + 1}
         </span>
         <label className="sr-only" htmlFor={`team-name-${team.key}`}>
@@ -35,7 +35,7 @@ export function TeamEditor({ team, index, onChange }) {
           maxLength={22}
           onChange={(e) => onChange({ name: e.target.value })}
           placeholder={`Team ${index + 1}`}
-          className="min-w-0 flex-1 rounded-xl bg-white/20 px-3 py-2 font-display text-xl font-extrabold text-[var(--team-fg)] placeholder:text-[var(--team-fg)]/60 focus:bg-white/30 focus:outline-none"
+          className="min-w-0 flex-1 rounded-xl bg-white/20 px-3 py-2 font-display text-lg font-semibold text-[var(--team-fg)] placeholder:text-[var(--team-fg)]/60 focus:bg-white/30 focus:outline-none"
         />
       </div>
 
@@ -70,7 +70,7 @@ export function TeamEditor({ team, index, onChange }) {
               {team.players.map((p) => (
                 <li
                   key={p.key}
-                  className="inline-flex items-center gap-1 rounded-full py-1 pr-1 pl-3 font-semibold animate-pop-in"
+                  className="inline-flex items-center gap-1 rounded-full py-1 pr-1 pl-3 font-medium animate-pop-in"
                   style={{ background: color.soft, color: color.deep }}
                 >
                   {p.name}

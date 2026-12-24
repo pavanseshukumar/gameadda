@@ -28,7 +28,7 @@ export function Dialog({ open, onClose, labelledBy, children, accent }) {
         if (event.target === ref.current) onClose?.();
       }}
     >
-      {open ? <div className="sheet-panel rounded-[1.75rem] p-6 sm:p-8">{children}</div> : null}
+      {open ? <div className="sheet-panel rounded-2xl p-6 sm:p-6">{children}</div> : null}
     </dialog>
   );
 }
@@ -36,11 +36,11 @@ export function Dialog({ open, onClose, labelledBy, children, accent }) {
 export function ConfirmDialog({ open, title, body, confirmLabel, tone = "primary", onConfirm, onCancel }) {
   return (
     <Dialog open={open} onClose={onCancel} labelledBy="confirm-title">
-      <h2 id="confirm-title" className="font-display text-2xl font-bold tracking-tight">
+      <h2 id="confirm-title" className="font-display text-xl font-semibold tracking-tight">
         {title}
       </h2>
       {body ? <p className="mt-2 text-muted">{body}</p> : null}
-      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button type="button" className="btn btn-secondary h-12 px-6" onClick={onCancel}>
           Cancel
         </button>

@@ -128,7 +128,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -159,13 +159,13 @@ export function PlayScreen({ state, dispatch }) {
             )}
           </div>
 
-          <section aria-label="The gist" className="card mt-3 rounded-[1.5rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-8">
+          <section aria-label="The gist" className="card mt-3 rounded-2xl p-4 sm:mt-5 sm:p-6">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div className="flex min-w-0 items-center gap-3">
                 <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                 <div className="min-w-0">
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth right now</p>
-                  <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">{pointsAt(state, left)}</p>
+                  <p className="text-xs font-medium text-subtle">Worth right now</p>
+                  <p className="font-display text-2xl font-semibold tabular-nums text-accent-3 sm:text-3xl">{pointsAt(state, left)}</p>
                 </div>
               </div>
               <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
@@ -191,7 +191,7 @@ export function PlayScreen({ state, dispatch }) {
             </div>
 
             <GistCard text={gist} className="mt-3 sm:mt-5" />
-            <p className="mt-2 px-0.5 text-sm font-semibold text-muted">
+            <p className="mt-2 px-0.5 text-sm font-medium text-muted">
               {wordCount === 1 ? "One word" : `${wordCount} words`} in the title
             </p>
             <div className="mt-1 min-h-5 px-0.5 text-sm text-muted" aria-live="polite">
@@ -241,7 +241,7 @@ export function PlayScreen({ state, dispatch }) {
         >
           {/* A blank page with a slug line: the gist is coming, without showing it. */}
           <div className="script-page mx-auto mt-5 max-w-xs rounded-xl py-3 pl-10 pr-4 text-left" aria-hidden="true">
-            <p className="script-text text-xs font-bold uppercase tracking-[0.18em] text-accent-2">The story</p>
+            <p className="script-text text-xs font-semibold text-accent-2">The story</p>
             <div className="mt-2 space-y-1.5">
               {[92, 100, 70].map((w) => (
                 <span key={w} className="block h-2 rounded-full bg-[var(--well)]" style={{ width: `${w}%` }} />
@@ -249,7 +249,7 @@ export function PlayScreen({ state, dispatch }) {
             </div>
           </div>
           {state.steal ? (
-            <p className="mt-4 text-sm font-semibold text-accent-3">Same gist · half the time, half the points</p>
+            <p className="mt-4 text-sm font-medium text-accent-3">Same gist · half the time, half the points</p>
           ) : (
             <p className="mt-4 text-sm text-muted">
               The whole movie in a few lines. It&rsquo;s worth {START_POINTS} the moment you start.

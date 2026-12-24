@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#e6f2ee",
-};
+export const viewport = gameViewport("release-ladder");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-boxoffice flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="boxoffice" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="release-ladder">{children}</GameTheme>;
 }

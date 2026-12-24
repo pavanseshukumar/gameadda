@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
 
 import { ACTIONS, selectActiveTeam } from "@/lib/games/head-rush/engine";
+import { formatSeconds } from "@/lib/games/core/turnTime";
 
 /** Between turns: who's up, how to hold the phone, and the Start button. */
 export function ReadyScreen({ state, dispatch, onStart }) {
@@ -20,7 +21,7 @@ export function ReadyScreen({ state, dispatch, onStart }) {
       teamColor={team.color}
       right={
         <>
-          <span className="chip whitespace-nowrap px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="chip whitespace-nowrap px-3 py-1.5 text-sm font-medium tabular-nums">
             Round {state.round}/{rounds}
           </span>
           <EndGameButton onClick={() => setConfirmEnd(true)} />
@@ -36,17 +37,17 @@ export function ReadyScreen({ state, dispatch, onStart }) {
         </div>
         <ol className="mx-auto mt-4 max-w-xs space-y-1.5 text-left text-sm text-muted">
           <li>
-            <span className="font-semibold text-foreground">1.</span> Pick a guesser and hand them the phone.
+            <span className="font-medium text-foreground">1.</span> Pick a guesser and hand them the phone.
           </li>
           <li>
-            <span className="font-semibold text-foreground">2.</span> Tap Start, then hold it to your forehead, sideways, screen out.
+            <span className="font-medium text-foreground">2.</span> Tap Start, then hold it to your forehead, sideways, screen out.
           </li>
           <li>
-            <span className="font-semibold text-foreground">3.</span> Swipe right when you get it, left to pass.
+            <span className="font-medium text-foreground">3.</span> Swipe right when you get it, left to pass.
           </li>
         </ol>
         <p className="mt-3 text-sm text-subtle">
-          {wordsPerTurn} words · {turnSeconds} seconds
+          {wordsPerTurn} words · {turnSeconds < 100 ? `${turnSeconds} seconds` : formatSeconds(turnSeconds)}
         </p>
       </ReadyCard>
 

@@ -26,7 +26,7 @@ export function ScoreboardScreen({ session }) {
       <section className="card-ink p-5">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight">Scoreboard</h2>
+            <h2 className="font-display text-xl font-semibold tracking-tight">Scoreboard</h2>
             <p className="text-sm text-ink-soft">
               {over
                 ? "That’s the last turn!"
@@ -35,10 +35,10 @@ export function ScoreboardScreen({ session }) {
                   : `${roundsLeft} round${roundsLeft === 1 ? "" : "s"} after this one`}
             </p>
           </div>
-          <p className="text-right font-display font-bold tabular-nums">
+          <p className="text-right font-display font-semibold tabular-nums">
             {played}
             <span className="text-ink-muted">/{total}</span>
-            <span className="block text-xs font-semibold text-ink-muted">turns played</span>
+            <span className="block text-xs font-medium text-ink-muted">turns played</span>
           </p>
         </div>
         <RoundTrack session={session} />
@@ -64,11 +64,11 @@ export function ScoreboardScreen({ session }) {
             <div className="flex items-center gap-3 rounded-2xl bg-[var(--team-soft)] px-4 py-3">
               <TeamToken color={next.color} size={36} />
               <p className="min-w-0 flex-1 leading-tight">
-                <span className="block text-xs font-bold tracking-wider text-[var(--team-deep)] uppercase">Up next</span>
-                <span className="block truncate font-display text-xl font-extrabold">
+                <span className="block text-xs font-semibold text-[var(--team-deep)]">Up next</span>
+                <span className="block truncate font-display text-lg font-semibold">
                   {next.players.length ? (
                     <>
-                      {drawerFor(next)} <span className="font-semibold text-ink-soft">for {next.name}</span>
+                      {drawerFor(next)} <span className="font-medium text-ink-soft">for {next.name}</span>
                     </>
                   ) : (
                     next.name

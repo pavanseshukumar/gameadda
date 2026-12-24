@@ -21,7 +21,7 @@ export function Segmented({ value, onChange, options, label, labelledBy, classNa
       role="radiogroup"
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
-      className={`clay-well grid auto-cols-fr grid-flow-col gap-1 rounded-[1.25rem] p-1 ${className}`}
+      className={`box-well grid auto-cols-fr grid-flow-col gap-1 rounded-xl p-1 ${className}`}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -61,7 +61,7 @@ export function Stepper({ value, min, max, onChange, label, unit }) {
       >
         <MinusIcon size={18} strokeWidth={3} />
       </button>
-      <output aria-live="polite" className="min-w-10 text-center font-display text-2xl font-extrabold tabular-nums">
+      <output aria-live="polite" className="min-w-10 text-center font-display text-xl font-semibold tabular-nums">
         {value}
       </output>
       <button
@@ -92,10 +92,10 @@ export function MultiSelect({ values, onChange, options, label, className = "" }
       {/* How many are on, plus one tap to turn them all on or off. */}
       {options.length > 3 ? (
         <div className="mb-2 flex items-center justify-between gap-3 px-1">
-          <span className="text-sm font-semibold tabular-nums text-muted" aria-live="polite">
+          <span className="text-sm font-medium tabular-nums text-muted" aria-live="polite">
             {picked} of {options.length} picked
           </span>
-          <button type="button" className="pick-all rounded-full px-3 py-1.5 text-sm font-bold" onClick={() => onChange(allOn ? [] : all)}>
+          <button type="button" className="pick-all rounded-full px-3 py-1.5 text-sm font-semibold" onClick={() => onChange(allOn ? [] : all)}>
             {allOn ? "Clear all" : "Pick all"}
           </button>
         </div>
@@ -118,7 +118,7 @@ export function MultiSelect({ values, onChange, options, label, className = "" }
                   <path d="M3.5 8.5l3 3 6-7" />
                 </svg>
               </span>
-              <span className="min-w-0 font-display font-bold leading-tight">{option.label}</span>
+              <span className="min-w-0 font-display font-semibold leading-tight">{option.label}</span>
             </button>
           );
         })}
@@ -136,7 +136,7 @@ export function Toggle({ checked, onChange, label, description }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4">
       <span>
-        <span className="block font-display font-bold">{label}</span>
+        <span className="block font-display font-semibold">{label}</span>
         {description ? <span className="block text-sm text-muted">{description}</span> : null}
       </span>
       <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="switch">

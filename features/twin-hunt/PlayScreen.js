@@ -54,7 +54,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums" aria-label={`${found} of ${totalPairs} pairs found`}>
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums" aria-label={`${found} of ${totalPairs} pairs found`}>
             {found}/{totalPairs}
             <span className="hidden min-[360px]:inline"> pairs</span>
           </span>
@@ -76,7 +76,7 @@ export function PlayScreen({ state, dispatch }) {
         ) : (
           <TurnIndicator team={team} hint="Flip two cards. Find twins to go again." />
         )}
-        {paused ? <span className="chip shrink-0 px-3 py-1.5 text-xs font-semibold text-muted sm:text-sm">Paused · flip to go on</span> : null}
+        {paused ? <span className="chip shrink-0 px-3 py-1.5 text-xs font-medium text-muted sm:text-sm">Paused · flip to go on</span> : null}
       </div>
 
       <Board
@@ -108,9 +108,9 @@ export function PlayScreen({ state, dispatch }) {
 function Stat({ label, value, muted = false, small = false }) {
   return (
     <p className="min-w-0">
-      <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-subtle sm:text-xs">{label}</span>
+      <span className="block text-xs font-medium text-subtle">{label}</span>
       <span
-        className={`block whitespace-nowrap font-display font-bold tabular-nums leading-none ${small ? "mt-1 text-lg sm:text-xl" : "text-3xl sm:text-4xl"} ${muted ? "text-subtle" : ""}`}
+        className={`block whitespace-nowrap font-display font-semibold tabular-nums leading-none ${small ? "mt-1 text-base sm:text-lg" : "text-2xl sm:text-3xl"} ${muted ? "text-subtle" : ""}`}
       >
         {value}
       </span>

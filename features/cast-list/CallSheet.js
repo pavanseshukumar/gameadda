@@ -5,8 +5,8 @@
 export function CallSheet({ names, total, shown = names.length, compact = false, className = "", children }) {
   const lines = Array.from({ length: total }, (_, i) => names[i] ?? null);
   return (
-    <div className={`call-sheet rounded-[1.1rem] px-4 pb-4 pt-3 sm:rounded-[1.4rem] sm:px-6 sm:pb-6 sm:pt-4 ${className}`}>
-      <p className="flex items-baseline justify-between text-[0.7rem] font-bold uppercase tracking-[0.18em] text-subtle sm:text-xs">
+    <div className={`call-sheet rounded-2xl px-4 pb-4 pt-3 sm:px-6 sm:pb-6 sm:pt-4 ${className}`}>
+      <p className="flex items-baseline justify-between text-xs font-semibold text-subtle">
         <span>Cast list</span>
         <span className="tabular-nums">
           {Math.min(shown, total)} / {total}
@@ -17,7 +17,7 @@ export function CallSheet({ names, total, shown = names.length, compact = false,
           const seen = i < shown;
           return (
             <li key={i} className="call-line flex items-baseline gap-3">
-              <span className="w-5 shrink-0 text-right text-sm font-bold tabular-nums text-subtle">{i + 1}.</span>
+              <span className="w-5 shrink-0 text-right text-sm font-semibold tabular-nums text-subtle">{i + 1}.</span>
               {name ? (
                 <span
                   className={`call-name anim-rise min-w-0 ${compact ? "text-lg sm:text-xl" : "text-2xl sm:text-3xl"} ${seen ? "" : "opacity-55"}`}

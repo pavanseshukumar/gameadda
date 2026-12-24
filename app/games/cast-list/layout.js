@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#f4efdc",
-};
+export const viewport = gameViewport("cast-list");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-callsheet flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="callsheet" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="cast-list">{children}</GameTheme>;
 }

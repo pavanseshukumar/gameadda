@@ -31,19 +31,19 @@ export function RevealScreen({ state, dispatch, onEnd }) {
 
       <div className="grid flex-1 place-items-center py-6">
         {!shown ? (
-          <section key={`pass-${player.id}`} className="card anim-pop w-full max-w-sm rounded-[1.75rem] p-6 text-center sm:p-8">
-            <TeamBadge color={player.color} className="mx-auto size-16 text-2xl">
+          <section key={`pass-${player.id}`} className="card anim-pop w-full max-w-sm rounded-2xl p-6 text-center sm:p-6">
+            <TeamBadge color={player.color} className="mx-auto size-14 text-xl">
               {playerMark(player.name)}
             </TeamBadge>
-            <p className="mt-5 text-sm font-semibold uppercase tracking-[0.16em] text-subtle">Pass the phone to</p>
-            <h1 className="mt-1 break-words font-display text-4xl font-extrabold tracking-tight" style={{ color: teamText(player.color) }}>
+            <p className="mt-5 text-sm font-medium text-subtle">Pass the phone to</p>
+            <h1 className="mt-1 break-words font-display text-3xl font-semibold tracking-tight" style={{ color: teamText(player.color) }}>
               {player.name}
             </h1>
             <p className="mt-3 text-muted">Only {player.name} should look at the screen.</p>
             <button
               type="button"
               autoFocus
-              className="btn btn-primary mt-7 h-14 w-full text-base"
+              className="btn btn-primary mt-5 h-12 w-full text-base"
               onClick={() => dispatch({ type: ACTIONS.SHOW_CARD })}
             >
               <EyeIcon size={20} /> I’m {player.name}, show me
@@ -52,39 +52,39 @@ export function RevealScreen({ state, dispatch, onEnd }) {
         ) : (
           <section
             key={`card-${player.id}`}
-            className={`card anim-pop w-full max-w-sm rounded-[1.75rem] p-6 text-center sm:p-8 ${imposter ? "clay-ring" : ""}`}
+            className={`card anim-pop w-full max-w-sm rounded-2xl p-6 text-center sm:p-6 ${imposter ? "box-ring" : ""}`}
             style={{ "--ring": "var(--accent-2)" }}
             aria-live="polite"
           >
             {imposter ? (
               <>
-                <span className="mx-auto grid size-16 place-items-center rounded-full border-2 border-edge bg-accent-2 text-[var(--accent-2-ink)]">
+                <span className="mx-auto grid size-14 place-items-center rounded-full border-2 border-edge bg-accent-2 text-[var(--accent-2-ink)]">
                   <MaskIcon size={34} strokeWidth={2.2} />
                 </span>
-                <p className="mt-5 text-sm font-semibold uppercase tracking-[0.16em] text-subtle">{player.name}, you are</p>
-                <h1 className="mt-1 font-display text-4xl font-extrabold tracking-tight text-accent-2">The imposter</h1>
+                <p className="mt-5 text-sm font-medium text-subtle">{player.name}, you are</p>
+                <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-accent-2">The imposter</h1>
                 {state.settings.imposterHint ? (
                   <p className="chip mx-auto mt-4 w-fit px-3 py-1 text-sm">
                     <span className="text-subtle">Category </span>
-                    <span className="font-bold">{categoryLabel(state.word.category)}</span>
+                    <span className="font-semibold">{categoryLabel(state.word.category)}</span>
                   </p>
                 ) : null}
                 <p className="mt-4 text-muted">Blend in. Listen to the clues and fake yours.</p>
               </>
             ) : (
               <>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-subtle">{player.name}, the secret word is</p>
-                <h1 className="mt-3 break-words font-display text-[clamp(2.4rem,11vw,3.5rem)] font-extrabold leading-none tracking-tight">
+                <p className="text-sm font-medium text-subtle">{player.name}, the secret word is</p>
+                <h1 className="mt-3 break-words font-display text-hero font-semibold">
                   {state.word.text}
                 </h1>
-                <p className="chip mx-auto mt-4 w-fit px-3 py-1 text-sm font-semibold">{categoryLabel(state.word.category)}</p>
+                <p className="chip mx-auto mt-4 w-fit px-3 py-1 text-sm font-medium">{categoryLabel(state.word.category)}</p>
                 <p className="mt-4 text-muted">Remember it. Someone at the table doesn’t know it.</p>
               </>
             )}
             <button
               type="button"
               autoFocus
-              className="btn btn-secondary mt-7 h-14 w-full text-base"
+              className="btn btn-secondary mt-5 h-12 w-full text-base"
               onClick={() => dispatch({ type: ACTIONS.HIDE_CARD })}
             >
               {next ? (

@@ -1,4 +1,5 @@
 import { Figtree } from "next/font/google";
+import { gameViewport } from "@/components/game/GameTheme";
 import { PageTheme } from "@/components/game/PageTheme";
 
 const sans = Figtree({
@@ -16,15 +17,15 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#fbf5ea",
+  ...gameViewport("pictionary"),
   viewportFit: "cover",
 };
 
-/** Pictionary Party keeps its own light paper look; styles live in features/pictionary/pictionary.css. */
+/** Pictionary Party has its own components, in its hub card's sky blue; styles live in features/pictionary/pictionary.css. */
 export default function PictionaryLayout({ children }) {
   return (
-    <div className={`pictionary ${sans.variable} flex min-h-dvh flex-1 flex-col`}>
-      <PageTheme name="pictionary" />
+    <div className={`pictionary hue-sky ${sans.variable} flex min-h-dvh flex-1 flex-col`}>
+      <PageTheme name="pictionary" hue="sky" />
       {children}
     </div>
   );

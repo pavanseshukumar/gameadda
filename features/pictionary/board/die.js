@@ -1,4 +1,3 @@
-import { cn } from "@/lib/games/pictionary/utils";
 import { PALETTE } from "@/lib/games/pictionary/data/palette";
 
 const PIPS = {
@@ -17,7 +16,7 @@ export function Die({ value, size = 96, className, color = PALETTE.paper, pip = 
       viewBox="0 0 100 100"
       width={size}
       height={size}
-      className={cn("drop-clay", className)}
+      className={className}
       role="img"
       aria-label={`Die showing ${value}`}
     >

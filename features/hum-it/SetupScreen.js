@@ -5,6 +5,7 @@ import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented } from "@/components/ui/Controls";
 import { GUESS_POINTS, SONGS_PER_TEAM_OPTIONS, STEAL_POINTS, TURN_SECONDS_OPTIONS } from "@/lib/games/hum-it/engine";
 import { HUM_SONGS } from "@/lib/games/hum-it/songs";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Only the hummer looks", body: "Pass the phone to one player from the team. They peek at the song and hide it again." },
@@ -33,25 +34,25 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       soloNote="One group: take turns humming and see how many you get."
       onStart={(drafts) => onStart(drafts, { turnSeconds, songsPerTeam })}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Humming time
             </h2>
             <p className="text-sm text-muted">How long the team has to name it.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: `${s}s` }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="songs-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="songs-heading" className="font-display text-lg font-semibold tracking-tight">
               Songs per team
             </h2>
             <p className="text-sm text-muted">Teams take turns; take turns humming inside the team too.</p>

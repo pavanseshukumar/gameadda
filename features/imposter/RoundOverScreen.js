@@ -38,9 +38,9 @@ export function RoundOverScreen({ state, dispatch }) {
       <Confetti />
 
       <section className="relative pt-4 text-center sm:pt-8">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">Round {state.round} complete</p>
+        <p className="anim-rise text-xs font-medium text-subtle">Round {state.round} complete</p>
         <h1
-          className="anim-rise mt-3 font-display text-[clamp(2.1rem,7vw,3.75rem)] font-extrabold leading-none tracking-[-0.03em]"
+          className="anim-rise mt-3 font-display text-title font-semibold"
           style={{ color: headline.tone }}
         >
           {headline.title}
@@ -48,19 +48,19 @@ export function RoundOverScreen({ state, dispatch }) {
         <p className="anim-rise mx-auto mt-3 max-w-md text-muted">{detail}</p>
       </section>
 
-      <section className="card anim-rise relative mt-7 grid gap-5 rounded-[1.75rem] p-5 sm:grid-cols-2 sm:p-7" style={{ animationDelay: "120ms" }}>
+      <section className="card anim-rise relative mt-5 grid gap-5 rounded-2xl p-5 sm:grid-cols-2 sm:p-5" style={{ animationDelay: "120ms" }}>
         <div className="text-center sm:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">The secret word</p>
-          <p className="mt-2 break-words font-display text-[clamp(2rem,7vw,2.75rem)] font-extrabold leading-tight">{state.word.text}</p>
-          <p className="chip mx-auto mt-2 w-fit px-3 py-1 text-sm font-semibold sm:mx-0">{categoryLabel(state.word.category)}</p>
+          <p className="text-xs font-medium text-subtle">The secret word</p>
+          <p className="mt-2 break-words font-display text-title font-semibold">{state.word.text}</p>
+          <p className="chip mx-auto mt-2 w-fit px-3 py-1 text-sm font-medium sm:mx-0">{categoryLabel(state.word.category)}</p>
         </div>
         <div className="text-center sm:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{many ? "The imposters" : "The imposter"}</p>
+          <p className="text-xs font-medium text-subtle">{many ? "The imposters" : "The imposter"}</p>
           <ul className="mt-3 flex flex-col items-center gap-2 sm:items-start">
             {imposters.map((p) => (
               <li key={p.id} className="flex items-center gap-3">
                 <TeamBadge color={p.color}>{playerMark(p.name)}</TeamBadge>
-                <span className="font-display text-2xl font-bold" style={{ color: teamText(p.color) }}>
+                <span className="font-display text-xl font-semibold" style={{ color: teamText(p.color) }}>
                   {p.name}
                 </span>
               </li>
@@ -69,23 +69,23 @@ export function RoundOverScreen({ state, dispatch }) {
         </div>
       </section>
 
-      <section className="relative mt-8" aria-labelledby="standings-heading">
-        <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
+      <section className="relative mt-6" aria-labelledby="standings-heading">
+        <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
           Standings
         </h2>
         <Scoreboard variant="ranked" teams={state.players} roundPoints={result.points} />
       </section>
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
         <button
           type="button"
           autoFocus
-          className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg"
+          className="btn btn-primary h-12 text-base sm:flex-1"
           onClick={() => dispatch({ type: ACTIONS.NEXT_ROUND, seed: Math.random() })}
         >
           Next round <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => setConfirmEnd(true)}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
           <FlagIcon size={18} /> Finish game
         </button>
       </div>

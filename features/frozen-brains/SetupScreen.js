@@ -5,6 +5,7 @@ import { TeamSetup } from "@/components/game/TeamSetup";
 import { MultiSelect, Segmented } from "@/components/ui/Controls";
 import { BASE_POINTS, DIFFICULTY_OPTIONS, HINT_COST, TURN_SECONDS_OPTIONS } from "@/lib/games/frozen-brains/engine";
 import { CATEGORIES, PUZZLES } from "@/lib/games/frozen-brains/puzzles";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Say it fast", body: "The card shows words that make no sense, like FRY DRY ICE. Say them out loud, faster and faster, until you hear it: Fried Rice!" },
@@ -25,7 +26,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       title={
         <>
           Frozen
-          <br />
+          {" "}
           <span className="text-accent-2">Brains</span>
         </>
       }
@@ -35,9 +36,9 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       startDisabled={noCategory}
       onStart={(drafts) => !noCategory && onStart(drafts, settings)}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div>
-          <h2 className="px-1 font-display text-xl font-bold tracking-tight">Categories</h2>
+          <h2 className="px-1 font-display text-lg font-semibold tracking-tight">Categories</h2>
           <p className="mb-3 px-1 text-sm text-muted">The category shows on every card.</p>
           <MultiSelect
             label="Categories"
@@ -47,14 +48,14 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
             className="grid-cols-2 sm:grid-cols-4"
           />
           {noCategory ? (
-            <p role="alert" className="mt-2 px-1 text-sm font-semibold text-miss">
+            <p role="alert" className="mt-2 px-1 text-sm font-medium text-miss">
               Pick at least one category.
             </p>
           ) : null}
         </div>
 
         <div>
-          <h2 id="difficulty-heading" className="px-1 font-display text-xl font-bold tracking-tight">
+          <h2 id="difficulty-heading" className="px-1 font-display text-lg font-semibold tracking-tight">
             Difficulty
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">Hard cards have longer answers and trickier sounds.</p>
@@ -67,15 +68,15 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
         </div>
 
         <div>
-          <h2 id="timer-heading" className="px-1 font-display text-xl font-bold tracking-tight">
+          <h2 id="timer-heading" className="px-1 font-display text-lg font-semibold tracking-tight">
             Turn timer
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">Starts as soon as the card appears. A steal gets half.</p>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={settings.turnSeconds}
             onChange={(value) => set("turnSeconds", value)}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: `${s}s` }))}
+            options={TURN_SECONDS_OPTIONS}
           />
         </div>
       </section>

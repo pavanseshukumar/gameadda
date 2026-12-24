@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { Segmented } from "@/components/ui/Controls";
 import { CLUE_COST, DEFAULT_TURN_SECONDS, LISTEN_TIERS, TURN_SECONDS_OPTIONS } from "@/lib/games/tune-in/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const [first, second] = LISTEN_TIERS;
 const RULES = [
@@ -27,7 +27,7 @@ export function SetupScreen({ initialTeams, initialSeconds, songCount, starting,
       title={
         <>
           Tune
-          <br />
+          {" "}
           <span className="text-accent-2">In</span>
         </>
       }
@@ -38,20 +38,20 @@ export function SetupScreen({ initialTeams, initialSeconds, songCount, starting,
       startLabel={starting ? "Finding a song…" : undefined}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Turn timer
             </h2>
             <p className="text-sm text-muted">Turn the volume up first.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((seconds) => ({ value: seconds, label: `${seconds}s` }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
         {error ? (

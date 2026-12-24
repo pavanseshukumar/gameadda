@@ -26,7 +26,7 @@ function VoteStep({ state, dispatch, onEnd }) {
   return (
     <RoundShell state={state} teamColor="#ff4d6d" onEnd={onEnd} step="The vote">
       <section className="anim-rise text-center">
-        <h1 className="font-display text-[clamp(1.9rem,7vw,3rem)] font-extrabold leading-tight tracking-tight">
+        <h1 className="font-display text-title font-semibold">
           Who’s {many ? "an" : "the"} imposter?
         </h1>
         <p className="mx-auto mt-2 max-w-md text-muted">Count down from three and everyone points. Tap the player most people chose.</p>
@@ -41,7 +41,7 @@ function VoteStep({ state, dispatch, onEnd }) {
               className="btn btn-secondary h-auto w-full flex-col gap-2 whitespace-normal p-4"
               style={{ "--team": player.color }}
             >
-              <TeamBadge color={player.color} className="size-12 text-lg">
+              <TeamBadge color={player.color} className="size-12 text-base">
                 {playerMark(player.name)}
               </TeamBadge>
               <span className="w-full truncate text-base">{player.name}</span>
@@ -52,7 +52,7 @@ function VoteStep({ state, dispatch, onEnd }) {
 
       <button
         type="button"
-        className="mx-auto mt-6 flex items-center gap-1 text-sm font-semibold text-subtle underline-offset-4 hover:text-foreground hover:underline"
+        className="mx-auto mt-6 flex items-center gap-1 text-sm font-medium text-subtle underline-offset-4 hover:text-foreground hover:underline"
         onClick={() => dispatch({ type: ACTIONS.BACK_TO_DISCUSS })}
       >
         <ChevronLeftIcon size={16} /> Back to the discussion
@@ -81,13 +81,13 @@ function GuessStep({ state, dispatch, onEnd }) {
   return (
     <RoundShell state={state} teamColor={imposter.color} onEnd={onEnd} step="Caught!">
       <section
-        className="card clay-ring anim-pop mx-auto mt-2 w-full max-w-md rounded-[1.75rem] p-6 text-center sm:p-8"
+        className="card box-ring anim-pop mx-auto mt-2 w-full max-w-md rounded-2xl p-6 text-center sm:p-6"
         style={{ "--ring": "var(--accent-2)" }}
       >
-        <span className="mx-auto grid size-16 place-items-center rounded-full border-2 border-edge bg-accent-2 text-[var(--accent-2-ink)]">
+        <span className="mx-auto grid size-14 place-items-center rounded-full border-2 border-edge bg-accent-2 text-[var(--accent-2-ink)]">
           <MaskIcon size={34} strokeWidth={2.2} />
         </span>
-        <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h1 className="mt-5 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           <span style={{ color: teamText(imposter.color) }}>{imposter.name}</span> was {state.imposterIds.length > 1 ? "an" : "the"} imposter!
         </h1>
 
@@ -96,21 +96,21 @@ function GuessStep({ state, dispatch, onEnd }) {
             <p className="mt-3 text-muted">
               One last chance: {imposter.name}, say your guess for the secret word out loud. Then reveal it.
             </p>
-            <button type="button" autoFocus className="btn btn-primary mt-7 h-14 w-full text-base" onClick={() => setRevealed(true)}>
+            <button type="button" autoFocus className="btn btn-primary mt-5 h-12 w-full text-base" onClick={() => setRevealed(true)}>
               <EyeIcon size={20} /> Reveal the word
             </button>
           </>
         ) : (
           <>
-            <p className="mt-5 text-sm font-semibold uppercase tracking-[0.16em] text-subtle">The secret word was</p>
-            <p className="anim-pop mt-2 break-words font-display text-[clamp(2.2rem,10vw,3.25rem)] font-extrabold leading-none">{state.word.text}</p>
-            <p className="chip mx-auto mt-3 w-fit px-3 py-1 text-sm font-semibold">{categoryLabel(state.word.category)}</p>
-            <p className="mt-6 font-semibold">Did {imposter.name} guess it?</p>
+            <p className="mt-5 text-sm font-medium text-subtle">The secret word was</p>
+            <p className="anim-pop mt-2 break-words font-display text-hero font-semibold">{state.word.text}</p>
+            <p className="chip mx-auto mt-3 w-fit px-3 py-1 text-sm font-medium">{categoryLabel(state.word.category)}</p>
+            <p className="mt-6 font-medium">Did {imposter.name} guess it?</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
-              <button type="button" className="btn btn-secondary h-14 text-base" onClick={() => dispatch({ type: ACTIONS.IMPOSTER_GUESS, correct: true })}>
+              <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => dispatch({ type: ACTIONS.IMPOSTER_GUESS, correct: true })}>
                 Got it
               </button>
-              <button type="button" className="btn btn-primary h-14 text-base" onClick={() => dispatch({ type: ACTIONS.IMPOSTER_GUESS, correct: false })}>
+              <button type="button" className="btn btn-primary h-12 text-base" onClick={() => dispatch({ type: ACTIONS.IMPOSTER_GUESS, correct: false })}>
                 Missed it
               </button>
             </div>

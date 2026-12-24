@@ -2,8 +2,9 @@ import Link from "next/link";
 import { cn } from "@/lib/games/pictionary/utils";
 
 const VARIANTS = {
-  ink: { "--btn-bg": "var(--color-ink)", "--btn-fg": "var(--color-cream)" },
-  sun: { "--btn-bg": "var(--color-sun)", "--btn-fg": "var(--color-ink)", "--btn-depth": "#a86f00" },
+  // The main button: the game's own colour, as in every other game.
+  ink: { "--btn-bg": "var(--hue)", "--btn-fg": "var(--hue-ink)" },
+  sun: { "--btn-bg": "var(--hue)", "--btn-fg": "var(--hue-ink)" },
   success: { "--btn-bg": "var(--color-mint)", "--btn-fg": "#fff", "--btn-depth": "var(--color-mint-deep)" },
   danger: { "--btn-bg": "var(--color-coral)", "--btn-fg": "#fff", "--btn-depth": "var(--color-coral-deep)" },
   team: { "--btn-bg": "var(--team)", "--btn-fg": "var(--team-fg)", "--btn-depth": "var(--team-deep)" },
@@ -17,8 +18,8 @@ const VARIANTS = {
 const SIZES = {
   sm: "min-h-10 px-4 text-sm rounded-2xl [--btn-lift:3px]",
   md: "min-h-12 px-5 text-base",
-  lg: "min-h-14 px-6 text-lg",
-  xl: "min-h-16 px-7 text-xl sm:min-h-[4.5rem] sm:text-2xl",
+  lg: "min-h-12 px-6 text-base",
+  xl: "min-h-12 px-7 text-lg sm:text-xl",
 };
 
 function classes({ size = "md", variant = "ink", block, className }) {

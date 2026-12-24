@@ -127,7 +127,7 @@ export function PlayScreen({ state, dispatch, pool }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -154,15 +154,15 @@ export function PlayScreen({ state, dispatch, pool }) {
 
       <div className="mt-3 grid gap-4 sm:mt-5 lg:grid-cols-[minmax(0,24rem)_1fr] lg:items-start lg:gap-8">
         {/* Controls: timer, pot and hints sit right by the guess box. Sticky on laptops so it stays in view as the board grows. */}
-        <section aria-label="Your guess" className="card relative rounded-[1.5rem] p-4 sm:rounded-[2rem] sm:p-6 lg:sticky lg:top-4">
+        <section aria-label="Your guess" className="card relative rounded-2xl p-4 sm:p-6 lg:sticky lg:top-4">
           {showControls ? (
             <>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
                   <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                   <div className="min-w-0">
-                    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Pot</p>
-                    <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">{currentPot(state)}</p>
+                    <p className="text-xs font-medium text-subtle">Pot</p>
+                    <p className="font-display text-2xl font-semibold tabular-nums text-accent-3 sm:text-3xl">{currentPot(state)}</p>
                   </div>
                 </div>
                 <button
@@ -201,7 +201,7 @@ export function PlayScreen({ state, dispatch, pool }) {
               {/* The cold → hot scale every reading lands on. */}
               <div className="mx-auto mt-5 h-3 max-w-60 rounded-full bg-[linear-gradient(90deg,#7cb8fa,#5fdcef_25%,#fcd060_50%,#fb9a5a_75%,#f26b6b)] shadow-[inset_0_2px_3px_rgb(0_0_0/0.12)]" aria-hidden="true" />
               {timedOutTeam ? (
-                <p className="mt-4 text-sm font-semibold" style={{ color: "var(--miss)" }}>
+                <p className="mt-4 text-sm font-medium" style={{ color: "var(--miss)" }}>
                   {timedOutTeam.name} ran out of time. No guess this turn.
                 </p>
               ) : null}
@@ -210,7 +210,7 @@ export function PlayScreen({ state, dispatch, pool }) {
                   "Any Telugu movie will do for a first reading."
                 ) : (
                   <>
-                    Pot is at <span className="font-semibold tabular-nums text-accent-3">{currentPot(state)}</span>. Study the readings first!
+                    Pot is at <span className="font-medium tabular-nums text-accent-3">{currentPot(state)}</span>. Study the readings first!
                   </>
                 )}
               </p>
@@ -223,7 +223,7 @@ export function PlayScreen({ state, dispatch, pool }) {
                 <li key={hint.kind} className="flex items-baseline gap-2 text-sm">
                   <BulbIcon size={14} className="shrink-0 translate-y-0.5 text-accent-3" />
                   <span className="text-muted">{hint.label}</span>
-                  <span className="font-semibold">{hint.text}</span>
+                  <span className="font-medium">{hint.text}</span>
                 </li>
               ))}
             </ul>
@@ -232,7 +232,7 @@ export function PlayScreen({ state, dispatch, pool }) {
 
         <section aria-labelledby="board-heading">
           <div className="mb-2 flex items-baseline justify-between px-1">
-            <h2 id="board-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="board-heading" className="font-display text-lg font-semibold tracking-tight">
               Readings
             </h2>
             <span className="text-sm text-subtle tabular-nums">

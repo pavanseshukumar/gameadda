@@ -1,5 +1,5 @@
 /*
- * Pictionary Party: a light "sketchbook" theme that lives inside dark GameAdda.
+ * Pictionary Party: its own components, in its hub card's sky blue.
  * Imported from app/globals.css so Tailwind generates its utilities; everything
  * that would change page-wide styles is scoped to `.pictionary` (the wrapper in
  * app/games/pictionary/layout.js). Keyframes are prefixed `pic-` so they don't
@@ -8,12 +8,12 @@
 
 /* `static` so the colours exist as CSS variables even where only var() uses them. */
 @theme static {
-  --color-cream: #fbf5ea;
-  --color-cream-deep: #f3e9d6;
-  --color-paper: #fffdf8;
-  --color-ink: #1b2140;
-  --color-ink-soft: #4a5175;
-  --color-ink-muted: #7d8199;
+  --color-cream: #ddf3ff;
+  --color-cream-deep: #c3e6f9;
+  --color-paper: #ffffff;
+  --color-ink: #17132e;
+  --color-ink-soft: #4a4560;
+  --color-ink-muted: #5b5672;
 
   --color-coral: #f0603d;
   --color-coral-deep: #b8381b;
@@ -37,22 +37,28 @@
    The display face (Bricolage Grotesque) is already GameAdda's, so it is shared. */
 .pictionary {
   color-scheme: light;
-  --line: #e6dbc5;
-  /* Warm pencil tint for GameAdda's shared clay shading (app/globals.css). */
-  --shade: #6b5a3a;
+  --line: #b5daee;
+  /* Deep sky tint for GameAdda's shared outlines and edges (app/globals.css). */
+  --shade: var(--deep);
+  /* For the shared time picker. */
+  --well: var(--color-cream);
+  --fg-muted: var(--color-ink-soft);
+  --accent: var(--deep);
   --font-geist-sans: var(--font-figtree), system-ui, sans-serif;
 
   background-color: var(--color-cream);
-  /* Soft sun and ocean blobs behind the page. */
-  background-image:
-    radial-gradient(50vmax 50vmax at 105% 10%, color-mix(in oklab, var(--color-sun) 22%, transparent), transparent 70%),
-    radial-gradient(50vmax 50vmax at -10% 90%, color-mix(in oklab, var(--color-ocean) 14%, transparent), transparent 70%);
-  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
-/* Keep overscroll and the area behind the wrapper on paper, not GameAdda black.
+/* Pictionary's boxes reserve a transparent border for their selected state, so the
+   shared outline goes on that border instead of inside it. */
+.pictionary .box {
+  border-color: color-mix(in oklab, var(--shade) 28%, transparent);
+  box-shadow: none;
+}
+
+/* Keep overscroll and the area behind the wrapper on paper, not the hub's white.
    `data-page` is set by <PageTheme> in the layout and cleared when the route is hidden. */
 html[data-page="pictionary"],
 html[data-page="pictionary"] body {
@@ -65,9 +71,10 @@ html[data-page="pictionary"] body {
   color: var(--color-ink);
 }
 
-/* ── Clay buttons that squish when pressed ─────────────────────────────── */
+/* ── Buttons that drop onto their edge when pressed ────────────────────── */
 @layer components {
   .btn-3d {
+    --rise: 4px;
     --btn-bg: var(--color-ink);
     --btn-fg: var(--color-cream);
 
@@ -76,21 +83,16 @@ html[data-page="pictionary"] body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 1.25rem;
+    border-radius: 0.75rem;
     background: var(--btn-bg);
     color: var(--btn-fg);
     font-family: var(--font-display-face);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
-    box-shadow:
-      0 10px 20px -10px color-mix(in oklab, var(--btn-bg) 70%, transparent),
-      inset 0 1.5px 0 rgb(255 255 255 / 0.35),
-      inset 8px 8px 14px -8px rgb(255 255 255 / 0.4),
-      inset -8px -8px 14px -8px rgb(0 0 0 / 0.25);
-    transform: translateY(0) scale(1);
+    box-shadow: 0 var(--rise) 0 color-mix(in oklab, var(--btn-bg) 65%, black);
     transition:
-      transform 140ms cubic-bezier(0.3, 0.7, 0.4, 1.4),
-      box-shadow 140ms ease-out,
+      transform 80ms ease-out,
+      box-shadow 80ms ease-out,
       filter 150ms ease;
     user-select: none;
     touch-action: manipulation;
@@ -99,34 +101,25 @@ html[data-page="pictionary"] body {
     filter: brightness(1.05);
   }
   .btn-3d:active:not(:disabled) {
-    transform: translateY(2px) scale(0.97);
-    box-shadow:
-      inset 4px 5px 10px rgb(0 0 0 / 0.2),
-      inset -4px -4px 10px rgb(255 255 255 / 0.25);
+    transform: translateY(var(--rise));
+    box-shadow: none;
   }
   .btn-3d:focus-visible {
     outline: 3px solid var(--color-sun);
     outline-offset: 3px;
   }
-  /* Same disabled look as the shared .btn (app/globals.css): flat, dashed, readable. */
+  /* Same disabled look as the shared .btn (app/globals.css): flat, readable. */
   .btn-3d:disabled {
     cursor: not-allowed;
     color: var(--color-ink-muted);
     background: color-mix(in oklab, var(--color-ink) 7%, transparent);
-    box-shadow:
-      inset 3px 3px 8px color-mix(in oklab, var(--color-ink) 10%, transparent),
-      inset -3px -3px 8px rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--color-ink) 12%, transparent);
   }
 
   .card-ink {
     background: var(--color-paper);
-    border-radius: 1.75rem;
-    box-shadow:
-      0 16px 32px -16px color-mix(in oklab, var(--shade) 38%, transparent),
-      0 2px 4px -2px color-mix(in oklab, var(--shade) 22%, transparent),
-      inset 0 1.5px 0 rgb(255 255 255 / 0.9),
-      inset 12px 12px 22px -12px rgb(255 255 255 / 0.95),
-      inset -12px -12px 22px -12px color-mix(in oklab, var(--shade) 18%, transparent);
+    border-radius: 1rem;
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
   }
 
   .hand-underline {

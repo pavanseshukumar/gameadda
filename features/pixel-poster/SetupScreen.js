@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { Segmented } from "@/components/ui/Controls";
 import {
   CLUE_COST,
   DEFAULT_TURN_SECONDS,
   STAGE_POINTS,
   TURN_SECONDS_OPTIONS,
 } from "@/lib/games/pixel-poster/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Squint", body: "A Telugu movie poster (2000 onwards) is cut into shuffled, blurred tiles. Halfway through your turn it clears up a lot." },
@@ -40,7 +40,7 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       title={
         <>
           Poster
-          <br />
+          {" "}
           <span className="text-accent-2">Puzzle</span>
         </>
       }
@@ -51,7 +51,7 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       startLabel={starting ? "Finding a poster…" : undefined}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <Choice
           id="timer"
           title="Turn timer"
@@ -59,7 +59,6 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
           options={TURN_SECONDS_OPTIONS}
           value={turnSeconds}
           onChange={setTurnSeconds}
-          label={(seconds) => `${seconds}s`}
         />
         {error ? (
           <p role="alert" className="rounded-2xl border border-miss/40 bg-miss/10 px-4 py-3 text-sm">
@@ -71,22 +70,22 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
   );
 }
 
-function Choice({ id, title, description, options, value, onChange, label }) {
+function Choice({ id, title, description, options, value, onChange }) {
   const headingId = `${id}-heading`;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-1">
       <div>
-        <h2 id={headingId} className="font-display text-xl font-bold tracking-tight">
+        <h2 id={headingId} className="font-display text-lg font-semibold tracking-tight">
           {title}
         </h2>
         <p className="text-sm text-muted">{description}</p>
       </div>
-      <Segmented
+      <TimePicker
         labelledBy={headingId}
         value={value}
         onChange={onChange}
-        options={options.map((option) => ({ value: option, label: label(option) }))}
-        className="w-full sm:w-auto sm:min-w-64"
+        options={options}
+        className="w-full sm:w-auto sm:min-w-80"
       />
     </div>
   );

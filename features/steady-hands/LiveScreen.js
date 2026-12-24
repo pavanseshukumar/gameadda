@@ -133,17 +133,17 @@ export function LiveScreen({ state, dispatch, beeps, onNoSensor }) {
     <div className="marble-table fixed inset-0 select-none overflow-hidden" data-handoff={handingOff}>
       <div className="absolute inset-x-0 top-0 z-10 px-4 pt-[max(1rem,env(safe-area-inset-top))] text-center">
         {handingOff ? (
-          <div key={state.handoffUntil} className="marble-banner is-pass mx-auto max-w-sm rounded-3xl px-4 py-3" style={{ "--player": holder.color }}>
-            <p className="font-display text-[clamp(1.8rem,9vw,2.6rem)] font-extrabold leading-none">Pass!</p>
-            <p className="mt-1 text-sm font-bold">
+          <div key={state.handoffUntil} className="marble-banner is-pass mx-auto max-w-sm rounded-2xl px-4 py-3" style={{ "--player": holder.color }}>
+            <p className="font-display text-title font-semibold">Pass!</p>
+            <p className="mt-1 text-sm font-semibold">
               to <span className="marble-name">{holder.name}</span> · still {giver.name}’s marble
             </p>
             <span className="marble-handoff mt-2 block h-1.5 rounded-full" style={{ animationDuration: `${HANDOFF_MS}ms` }} />
           </div>
         ) : (
-          <div className="marble-banner mx-auto max-w-sm rounded-3xl px-4 py-3" style={{ "--player": holder.color }}>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-70">Holding</p>
-            <p className="font-display text-[clamp(1.6rem,8vw,2.2rem)] font-extrabold leading-tight">
+          <div className="marble-banner mx-auto max-w-sm rounded-2xl px-4 py-3" style={{ "--player": holder.color }}>
+            <p className="text-xs font-medium opacity-70">Holding</p>
+            <p className="font-display text-title font-semibold">
               <span className="marble-name">{holder.name}</span>
             </p>
           </div>
@@ -157,7 +157,7 @@ export function LiveScreen({ state, dispatch, beeps, onNoSensor }) {
         </div>
       </div>
 
-      <p className="absolute inset-x-0 bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-sm font-semibold text-white/60">
+      <p className="absolute inset-x-0 bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-sm font-medium text-white/60">
         {state.passes} {state.passes === 1 ? "pass" : "passes"} · keep it off the edge
       </p>
       <p className="sr-only" aria-live="assertive">

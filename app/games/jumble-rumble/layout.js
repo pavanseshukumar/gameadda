@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#f6ecdc",
-};
+export const viewport = gameViewport("jumble-rumble");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-tabletop flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="tabletop" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="jumble-rumble">{children}</GameTheme>;
 }

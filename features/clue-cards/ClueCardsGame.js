@@ -15,8 +15,8 @@ import { FinalResults } from "@/components/game/FinalResults";
 import { Confetti } from "@/components/game/Confetti";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { Segmented } from "@/components/ui/Controls";
 import { ArrowRightIcon, EyeIcon, FlagIcon } from "@/components/ui/icons";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 /**
  * A "three clues, say it out loud" game (Song Story, Meme Dialogue): one shared
@@ -78,20 +78,20 @@ function Setup({ state, copy, count, onStart }) {
       initialTeams={state.teams}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Time per card
             </h2>
             <p className="text-sm text-muted">Out of time counts as a miss.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: s ? `${s}s` : "Off" }))}
-            className="w-full sm:w-auto sm:min-w-72"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
       </section>
@@ -143,7 +143,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             {state.round}
           </span>
@@ -169,17 +169,17 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
             {timed ? <Countdown remainingMs={left} totalMs={state.settings.turnSeconds * 1000} color={team.color} /> : null}
           </div>
 
-          <section aria-label="Clue card" className="clue-card card mt-3 rounded-[1.75rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-7">
+          <section aria-label="Clue card" className="clue-card card mt-3 rounded-2xl p-4 sm:mt-5 sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <p className="flex items-center gap-2 font-display text-lg font-bold">
-                <span aria-hidden="true" className="text-2xl">
+              <p className="flex items-center gap-2 font-display text-base font-semibold">
+                <span aria-hidden="true" className="text-xl">
                   {copy.cardIcon}
                 </span>
                 {copy.step ?? "Clue"} {state.cluesShown} of {CLUE_POINTS.length}
               </p>
               <p className="text-right leading-none">
-                <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">Worth</span>
-                <span key={worth} className="anim-pop inline-block font-display text-3xl font-bold tabular-nums text-accent-3">
+                <span className="block text-xs font-medium text-subtle">Worth</span>
+                <span key={worth} className="anim-pop inline-block font-display text-2xl font-semibold tabular-nums text-accent-3">
                   {worth}
                 </span>
               </p>
@@ -192,7 +192,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
                 i < state.cluesShown ? (
                   <li key={i} className="clue-line anim-rise" data-fresh={i === state.cluesShown - 1 && i > 0}>
                     <span className="clue-num">{i + 1}</span>
-                    <span className={i === 0 && copy.leadClue ? "font-display text-xl font-bold leading-snug sm:text-2xl" : undefined}>
+                    <span className={i === 0 && copy.leadClue ? "font-display text-lg font-semibold leading-snug sm:text-xl" : undefined}>
                       {i === 0 && copy.leadClue ? `“${clue}”` : clue}
                     </span>
                   </li>
@@ -207,8 +207,8 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
 
             {state.phase === PHASES.JUDGING ? (
               <div className="clue-answer anim-pop mt-5 rounded-2xl p-4 text-center">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{copy.answerLabel}</p>
-                <p className="mt-1 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{card.answer}</p>
+                <p className="text-xs font-medium text-subtle">{copy.answerLabel}</p>
+                <p className="mt-1 font-display text-xl font-semibold leading-tight sm:text-2xl">{card.answer}</p>
                 <p className="mt-1 text-sm text-muted">
                   {card.movie}
                   {card.year ? ` · ${card.year}` : ""}
@@ -221,25 +221,25 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 type="button"
-                className="btn btn-secondary h-14 text-base"
+                className="btn btn-secondary h-12 text-base"
                 onClick={() => act(ACTIONS.MORE_CLUE)}
                 disabled={state.cluesShown >= CLUE_POINTS.length}
               >
                 {state.cluesShown >= CLUE_POINTS.length ? "No more clues" : `${copy.nextStep ?? "Next clue"} · ${CLUE_POINTS[state.cluesShown]}`}
               </button>
-              <button type="button" className="btn btn-primary h-14 text-base" onClick={() => act(ACTIONS.SHOW_ANSWER)}>
+              <button type="button" className="btn btn-primary h-12 text-base" onClick={() => act(ACTIONS.SHOW_ANSWER)}>
                 <EyeIcon size={18} /> Show answer
               </button>
               <p className="col-span-2 text-center text-xs text-subtle">Say your answer out loud first, then show it.</p>
             </div>
           ) : (
             <div className="mt-4">
-              <p className="mb-2 text-center text-sm font-semibold">{solo ? "Did you get it?" : `Did ${team.name} get it?`}</p>
+              <p className="mb-2 text-center text-sm font-medium">{solo ? "Did you get it?" : `Did ${team.name} get it?`}</p>
               <div className="grid grid-cols-2 gap-3">
-                <button type="button" className="btn clue-judge clue-got h-14 text-base" onClick={() => act(ACTIONS.JUDGE, { got: true })}>
+                <button type="button" className="btn clue-judge clue-got h-12 text-base" onClick={() => act(ACTIONS.JUDGE, { got: true })}>
                   ✓ Got it · +{worth}
                 </button>
-                <button type="button" className="btn clue-judge clue-missed h-14 text-base" onClick={() => act(ACTIONS.JUDGE, { got: false })}>
+                <button type="button" className="btn clue-judge clue-missed h-12 text-base" onClick={() => act(ACTIONS.JUDGE, { got: false })}>
                   ✗ Missed
                 </button>
               </div>
@@ -280,7 +280,7 @@ function Result({ state, dispatch, game, copy, card, Media }) {
     <>
       {got ? <Confetti /> : null}
       <section className="relative pt-5 text-center sm:pt-8">
-        <h1 className="anim-rise font-display text-[clamp(2rem,7vw,3.5rem)] font-extrabold leading-none tracking-[-0.02em]" style={{ color: got ? teamText(team.color) : "var(--miss)" }}>
+        <h1 className="anim-rise font-display text-title font-semibold" style={{ color: got ? teamText(team.color) : "var(--miss)" }}>
           {headline}
         </h1>
         <p className="anim-rise mt-2 text-muted">
@@ -288,14 +288,14 @@ function Result({ state, dispatch, game, copy, card, Media }) {
         </p>
       </section>
 
-      <section className="clue-card card anim-rise relative mt-5 rounded-[1.75rem] p-5 text-center" style={{ animationDelay: "100ms" }}>
+      <section className="clue-card card anim-rise relative mt-5 rounded-2xl p-5 text-center" style={{ animationDelay: "100ms" }}>
         {Media ? (
           <div className="mb-4">
             <Media card={card} step={CLUE_POINTS.length} revealed />
           </div>
         ) : null}
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{copy.answerLabel}</p>
-        <p className="mt-1 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{card.answer}</p>
+        <p className="text-xs font-medium text-subtle">{copy.answerLabel}</p>
+        <p className="mt-1 font-display text-xl font-semibold leading-tight sm:text-2xl">{card.answer}</p>
         <p className="mt-1 text-sm text-muted">
           {card.movie}
           {card.year ? ` · ${card.year}` : ""}
@@ -304,7 +304,7 @@ function Result({ state, dispatch, game, copy, card, Media }) {
 
       {solo ? null : (
         <section className="relative mt-6" aria-labelledby="round-heading">
-          <h2 id="round-heading" className="mb-2 px-1 font-display text-xl font-bold tracking-tight">
+          <h2 id="round-heading" className="mb-2 px-1 font-display text-lg font-semibold tracking-tight">
             Round {state.round}
           </h2>
           <ul className="grid gap-2">
@@ -312,13 +312,13 @@ function Result({ state, dispatch, game, copy, card, Media }) {
               const r = state.roundResults[t.id];
               return (
                 <li key={t.id} className="card flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
-                  <span className="min-w-0 truncate font-semibold" style={{ color: teamText(t.color) }}>
+                  <span className="min-w-0 truncate font-medium" style={{ color: teamText(t.color) }}>
                     {t.name}
                   </span>
                   <span className="shrink-0 text-sm tabular-nums">
                     {r ? (
                       r.points ? (
-                        <span className="font-display text-lg font-bold">+{r.points}</span>
+                        <span className="font-display text-base font-semibold">+{r.points}</span>
                       ) : (
                         <span className="text-miss">{r.outcome === "timeout" ? "Time’s up" : "Missed"}</span>
                       )
@@ -333,11 +333,11 @@ function Result({ state, dispatch, game, copy, card, Media }) {
         </section>
       )}
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg" onClick={() => dispatch({ type: ACTIONS.NEXT_TURN, seed: Math.random() })}>
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={() => dispatch({ type: ACTIONS.NEXT_TURN, seed: Math.random() })}>
           <span className="min-w-0 truncate">{next ? `Next: ${next.name}` : solo ? "Next card" : `Start round ${state.round + 1}`}</span> <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
           <FlagIcon size={18} /> Finish game
         </button>
       </div>

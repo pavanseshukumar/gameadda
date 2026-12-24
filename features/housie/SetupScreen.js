@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { MultiSelect, Segmented, Toggle } from "@/components/ui/Controls";
-import { MAX_PLAYERS, PACE_OPTIONS, defaultPlayerName, playerColor } from "@/lib/games/housie/engine";
+import { MultiSelect, Toggle } from "@/components/ui/Controls";
+import { MAX_PLAYERS, PACE_LIMITS, PACE_OPTIONS, defaultPlayerName, playerColor } from "@/lib/games/housie/engine";
 import { PRIZES } from "@/lib/games/housie/calls";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Bring your tickets", body: "Play on your own Housie tickets: paper, a ticket book, or however your family plays." },
@@ -37,25 +38,27 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       soloNote="Just you and your ticket. We call, you dab."
       onStart={(drafts) => onStart(drafts, { pace, voice, prizes })}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="pace-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="pace-heading" className="font-display text-lg font-semibold tracking-tight">
               Calling
             </h2>
             <p className="text-sm text-muted">Automatic every few seconds, or tap for each number.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="pace-heading"
             value={pace}
             onChange={setPace}
-            options={PACE_OPTIONS.map((s) => ({ value: s, label: s ? `${s}s` : "Tap" }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={PACE_OPTIONS}
+            limits={PACE_LIMITS}
+            offLabel="Tap"
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
         <Toggle checked={voice} onChange={setVoice} label="Read numbers out loud" description="Uses this device's voice, with the classic calls like “Two little ducks, twenty-two”." />
         <div className="px-1">
-          <h2 className="font-display text-xl font-bold tracking-tight">Prizes</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight">Prizes</h2>
           <p className="mb-3 text-sm text-muted">Calling stops once every prize is won.</p>
           <MultiSelect
             label="Prizes"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented } from "@/components/ui/Controls";
 import { FIRST_FINISH_BONUS, LIST_SIZE_OPTIONS, POINTS_PER_HIDDEN, TURN_SECONDS_OPTIONS } from "@/lib/games/fill-the-film/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "A chain of movies", body: "Every team gets its own list of Telugu movies (2000 onwards) as blanks, played top to bottom. Each movie starts with the last letter of the one above it." },
@@ -28,7 +29,7 @@ export function SetupScreen({ initialTeams, initialSettings, pool, starting, onS
       title={
         <>
           Fill the
-          <br />
+          {" "}
           <span className="text-accent-2">Film</span>
         </>
       }
@@ -39,10 +40,10 @@ export function SetupScreen({ initialTeams, initialSettings, pool, starting, onS
       startLabel={starting ? "Dealing the lists…" : "Deal the lists"}
       onStart={(drafts) => onStart(drafts, { listSize, turnSeconds })}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="size-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="size-heading" className="font-display text-lg font-semibold tracking-tight">
               Movies per team
             </h2>
             <p className="text-sm text-muted">Longer lists, longer game.</p>
@@ -57,17 +58,17 @@ export function SetupScreen({ initialTeams, initialSettings, pool, starting, onS
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-line px-1 pt-5">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Turn timer
             </h2>
             <p className="text-sm text-muted">Restarts after every right answer. Time up passes the turn.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: s ? `${s}s` : "Off" }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
       </section>

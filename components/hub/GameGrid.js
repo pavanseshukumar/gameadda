@@ -1,82 +1,110 @@
 "use client";
 
-import { useState } from "react";
-import { GAME_MODES, GAME_TOPICS } from "@/lib/games/registry";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ShuffleIcon } from "@/components/ui/icons";
+import { GAME_SHELVES, GAME_TOPICS } from "@/lib/games/registry";
 
 /**
- * The hub's game grid with two filters side by side: All / Movies / Others (what
- * the game is about) and, to its right, All / Solo (who can play). Cards are
- * rendered by the (server) page and passed in, so this only decides which show.
+ * The hub's games, on shelves by kind, with two filters above: All / Movies / Others
+ * (what the game is about) and a "Solo only" switch. "Pick for us" opens a random game
+ * from whatever is showing. The bar stays at the top of the screen while the shelves scroll,
+ * and each shelf's name stays under it until that shelf's games have gone.
  *
- * The filters are deliberately quiet: rows of small chips sized to their text, with
- * only the chosen one raised, so they don't compete with the heading or the cards.
- * Each count is what that chip would show alongside the other filter's choice.
+ * Cards are rendered by the (server) page and passed in, so this only decides which
+ * show, and where.
  *
- * @param {{ items: { slug: string, topic?: string, modes: string[], card: React.ReactNode }[] }} props
+ * @param {{ items: { slug: string, href: string, topic?: string, modes: string[], shelf: string, card: React.ReactNode }[] }} props
  */
 export function GameGrid({ items }) {
+  const router = useRouter();
   const [topic, setTopic] = useState("all");
-  const [mode, setMode] = useState("all");
+  const [solo, setSolo] = useState(false);
+  const barRef = useRef(null);
+  const shelvesRef = useRef(null);
 
-  const topicOf = (item) => item.topic ?? "others";
-  const matchesTopic = (item, value) => value === "all" || topicOf(item) === value;
-  const matchesMode = (item, value) => value === "all" || item.modes.includes(value);
-  const shown = items.filter((item) => matchesTopic(item, topic) && matchesMode(item, mode));
+  // Filtering from halfway down: go back to the first shelf, or a shorter list would
+  // leave you looking at the footer.
+  const backToStart = () => {
+    const hidden = barRef.current.getBoundingClientRect().bottom - shelvesRef.current.getBoundingClientRect().top;
+    if (hidden > 0) window.scrollBy({ top: -hidden, behavior: "instant" });
+  };
+
+  const shown = items.filter((item) => (topic === "all" || (item.topic ?? "others") === topic) && (!solo || item.modes.includes("solo")));
+  const shelves = GAME_SHELVES.map((shelf) => ({ ...shelf, games: shown.filter((item) => item.shelf === shelf.value) })).filter(
+    (shelf) => shelf.games.length > 0,
+  );
+  const pick = () => router.push(randomFrom(shown).href);
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 sm:mt-6">
-        <ChipGroup
-          label="Show games about"
-          options={GAME_TOPICS}
-          value={topic}
-          onChange={setTopic}
-          count={(value) => items.filter((item) => matchesTopic(item, value) && matchesMode(item, mode)).length}
-        />
-        <span aria-hidden="true" className="mx-1 h-5 w-px bg-line-strong" />
-        <ChipGroup
-          label="Show games for"
-          options={GAME_MODES}
-          value={mode}
-          onChange={setMode}
-          count={(value) => items.filter((item) => matchesTopic(item, topic) && matchesMode(item, value)).length}
-        />
+      <div ref={barRef} className="hub-bar">
+        {/* Phones: always one row, sharing the width left over by the shuffle button. */}
+        <div className="flex gap-1.5 max-sm:min-w-0 max-sm:flex-1 sm:gap-2">
+          <div role="radiogroup" aria-label="Show games about" className="flex flex-[3_1_auto] gap-1.5 sm:gap-2">
+            {GAME_TOPICS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={option.value === topic}
+                onClick={() => {
+                    setTopic(option.value);
+                    backToStart();
+                  }}
+                className="hub-filter"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-pressed={solo}
+            onClick={() => {
+              setSolo(!solo);
+              backToStart();
+            }}
+            className="hub-filter"
+          >
+            Solo only
+          </button>
+        </div>
+        <button type="button" onClick={pick} disabled={shown.length === 0} aria-label="Pick for us" title="Pick for us" className="hub-pick sm:ml-auto">
+          <ShuffleIcon size={20} strokeWidth={2.5} /> <span className="max-sm:hidden">Pick for us</span>
+        </button>
       </div>
+      <p className="sr-only" aria-live="polite">
+        {shown.length} games showing
+      </p>
 
-      <ul className="mt-3 grid grid-cols-2 gap-3.5 sm:mt-5 sm:gap-5 md:grid-cols-3" aria-live="polite">
-        {shown.map((item) => (
-          <li key={item.slug} className="anim-rise min-w-0">
-            {item.card}
-          </li>
+      <div ref={shelvesRef}>
+        {shelves.map((shelf) => (
+          <section key={shelf.value} aria-labelledby={`shelf-${shelf.value}`} className="pt-4 pb-4 sm:pt-5 sm:pb-6">
+            <h2 id={`shelf-${shelf.value}`} className="hub-shelf-title font-display text-xl font-semibold tracking-tight sm:text-2xl">
+              {shelf.label}
+            </h2>
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              {shelf.games.map((item, i) => (
+                <li key={item.slug} className={`hub-cell ${cellSpan(i, shelf.games.length)}`}>
+                  {item.card}
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
-      {shown.length === 0 ? <p className="mt-6 text-center text-sm text-muted">No games match both filters.</p> : null}
+      </div>
     </>
   );
 }
 
-/** One row of radio chips. */
-function ChipGroup({ label, options, value, onChange, count }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-1">
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(option.value)}
-            className={`hub-filter inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-[color,background-color,transform] duration-150 active:scale-95 ${
-              selected ? "clay clay-sm bg-panel text-accent" : "text-muted hover:text-foreground"
-            }`}
-          >
-            {option.label}
-            <span className={`text-xs tabular-nums ${selected ? "text-accent/70" : "text-subtle"}`}>{count(option.value)}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
+function randomFrom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+/** Widens the first cards just enough that a shelf never ends in a gap: 2 columns on phones, 4 from `md`. */
+function cellSpan(i, count) {
+  const phone = i < count % 2 ? "col-span-2" : "";
+  const wide = i < (4 - (count % 4)) % 4 ? "md:col-span-2" : "md:col-span-1";
+  return `${phone} ${wide}`;
 }

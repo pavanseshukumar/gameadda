@@ -50,7 +50,7 @@ export function SettingsScreen() {
                 <button
                   type="button"
                   onClick={() => setConfirm("words")}
-                  className="text-sm font-semibold text-coral-deep hover:underline"
+                  className="text-sm font-medium text-coral-deep hover:underline"
                 >
                   Clear all
                 </button>
@@ -69,8 +69,8 @@ export function SettingsScreen() {
               {customWords.map((w) => (
                 <li key={w.id} className="flex items-center gap-3 rounded-2xl border-2 border-line bg-paper py-2 pr-2 pl-4 animate-pop-in">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-lg font-bold">{w.text}</span>
-                    <span className="text-xs font-semibold text-ink-muted capitalize">{w.difficulty}</span>
+                    <span className="block truncate font-display text-base font-semibold">{w.text}</span>
+                    <span className="text-xs font-medium text-ink-muted capitalize">{w.difficulty}</span>
                   </span>
                   <CategoryBadge category={w.category} size="sm" />
                   <button
@@ -171,19 +171,19 @@ function AddWordForm() {
         </Button>
       </div>
       {error && (
-        <p id="custom-word-error" className="-mt-2 text-sm font-semibold text-coral-deep">
+        <p id="custom-word-error" className="-mt-2 text-sm font-medium text-coral-deep">
           {error}
         </p>
       )}
       <div>
-        <label htmlFor="custom-category" className="mb-1.5 block text-sm font-bold">
+        <label htmlFor="custom-category" className="mb-1.5 block text-sm font-semibold">
           Category
         </label>
         <select
           id="custom-category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="min-h-12 w-full rounded-2xl border-2 border-line bg-cream px-4 font-semibold focus:border-ink focus:outline-none"
+          className="min-h-12 w-full rounded-2xl border-2 border-line bg-cream px-4 font-medium focus:border-ink focus:outline-none"
         >
           {CATEGORY_IDS.map((id) => (
             <option key={id} value={id}>
@@ -193,7 +193,7 @@ function AddWordForm() {
         </select>
       </div>
       <div>
-        <p className="mb-1.5 text-sm font-bold">Difficulty</p>
+        <p className="mb-1.5 text-sm font-semibold">Difficulty</p>
         <Segmented
           label="Difficulty"
           value={difficulty}

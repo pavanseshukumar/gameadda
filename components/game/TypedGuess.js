@@ -140,13 +140,13 @@ export function GuessInput({ guess, focusKey = null, inputRef = null, id, label 
           }}
           disabled={disabled}
           placeholder={placeholder}
-          className="field h-12 min-w-0 flex-1 px-4 text-base font-medium sm:h-14 sm:text-lg"
+          className="field h-12 min-w-0 flex-1 px-4 text-base font-medium"
         />
         <button
           type="submit"
           // Keep the focus (and the phone's keyboard) in the box when Guess is tapped.
           onPointerDown={(e) => document.activeElement === boxRef.current && e.preventDefault()}
-          className="btn btn-primary h-12 shrink-0 px-5 text-base sm:h-14 sm:px-7" disabled={disabled || !guess.value.trim()}>
+          className="btn btn-primary h-12 shrink-0 px-5 text-base sm:px-7" disabled={disabled || !guess.value.trim()}>
           Guess
         </button>
       </form>

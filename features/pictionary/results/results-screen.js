@@ -32,20 +32,20 @@ export function ResultsScreen({ session }) {
       {champ && <Confetti color={getTeamColor(champ.color).hex} />}
 
       <section
-        className="relative overflow-hidden rounded-[2rem] border-2 border-transparent bg-[var(--team)] px-6 pt-10 pb-8 text-center text-[var(--team-fg)] clay animate-pop-in"
+        className="relative overflow-hidden rounded-2xl border-2 border-transparent bg-[var(--team)] px-6 pt-10 pb-8 text-center text-[var(--team-fg)] box animate-pop-in"
         style={teamStyle(champ?.color ?? "sun")}
       >
         <Sunburst />
-        <span className="relative mx-auto inline-flex size-24 items-center justify-center rounded-full border-[3px] border-transparent bg-sun text-ink clay animate-wiggle">
+        <span className="relative mx-auto inline-flex size-16 items-center justify-center rounded-full border-[3px] border-transparent bg-sun text-ink box animate-wiggle">
           <Trophy className="size-12" strokeWidth={2.25} />
         </span>
-        <p className="relative mt-5 font-display text-sm font-bold tracking-[0.16em] uppercase opacity-85">
+        <p className="relative mt-5 font-display text-sm font-semibold opacity-85">
           {session.endedEarly ? "Game called early" : "Game over"}
         </p>
-        <h1 className="relative mt-1 font-display text-[2.75rem] leading-none font-extrabold tracking-tight text-balance sm:text-6xl">
+        <h1 className="relative mt-1 font-display text-title font-semibold text-balance">
           {tie ? "It’s a tie!" : `${champ?.name ?? "Nobody"} wins!`}
         </h1>
-        <p className="relative mt-3 text-lg font-semibold opacity-90">
+        <p className="relative mt-3 text-base font-medium opacity-90">
           {tie
             ? `${winners.map((w) => w.name).join(" & ")} share the crown`
             : classic
@@ -55,14 +55,14 @@ export function ResultsScreen({ session }) {
               : `${champ?.score} point${champ?.score === 1 ? "" : "s"} — top of the table`}
         </p>
         {!tie && champ?.players.length > 0 && (
-          <p className="relative mx-auto mt-5 w-fit rounded-full bg-black/15 px-4 py-1.5 text-sm font-semibold">
+          <p className="relative mx-auto mt-5 w-fit rounded-full bg-black/15 px-4 py-1.5 text-sm font-medium">
             Starring {champ.players.map((p) => p.name).join(", ")}
           </p>
         )}
       </section>
 
       <section>
-        <h2 className="mb-3 font-display text-2xl font-extrabold tracking-tight">Final standings</h2>
+        <h2 className="mb-3 font-display text-xl font-semibold tracking-tight">Final standings</h2>
         <ol className="flex flex-col gap-2">
           {ranked.map((team, i) => {
             const rate = team.stats.turns ? Math.round((team.stats.correct / team.stats.turns) * 100) : 0;
@@ -72,23 +72,23 @@ export function ResultsScreen({ session }) {
                 style={{ ...teamStyle(team.color), animationDelay: `${150 + i * 90}ms` }}
                 className={cn(
                   "flex items-center gap-3 rounded-2xl border-2 border-transparent px-4 py-3 animate-rise",
-                  team.rank === 1 ? "bg-[var(--team-soft)] clay" : "bg-paper",
+                  team.rank === 1 ? "bg-[var(--team-soft)] box" : "bg-paper",
                 )}
               >
-                <span className="w-9 font-display text-xl font-extrabold text-ink-muted">{ordinal(team.rank)}</span>
+                <span className="w-9 font-display text-lg font-semibold text-ink-muted">{ordinal(team.rank)}</span>
                 <TeamToken color={team.color} size={32} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-lg font-extrabold">{team.name}</span>
+                  <span className="block truncate font-display text-base font-semibold">{team.name}</span>
                   <span className="block text-sm text-ink-soft">
                     {team.stats.correct}/{team.stats.turns} drawings guessed · {rate}%
                     {team.stats.steals > 0 && ` · ${team.stats.steals} steal${team.stats.steals === 1 ? "" : "s"}`}
                   </span>
                 </span>
                 <span className="text-right">
-                  <span className="block font-display text-2xl font-extrabold tabular-nums">
+                  <span className="block font-display text-xl font-semibold tabular-nums">
                     {classic ? team.position : team.score}
                   </span>
-                  <span className="block text-[11px] font-semibold text-ink-muted">{classic ? "space" : "points"}</span>
+                  <span className="block text-[11px] font-medium text-ink-muted">{classic ? "space" : "points"}</span>
                 </span>
               </li>
             );
@@ -112,7 +112,7 @@ export function ResultsScreen({ session }) {
       </div>
 
       <section>
-        <h2 className="mb-3 font-display text-2xl font-extrabold tracking-tight">Game night in numbers</h2>
+        <h2 className="mb-3 font-display text-xl font-semibold tracking-tight">Game night in numbers</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Turns played" value={stats.turnsPlayed} />
           <Stat label="Guess rate" value={`${Math.round(stats.guessRate * 100)}%`} />
@@ -144,8 +144,8 @@ export function ResultsScreen({ session }) {
 function Stat({ label, value, detail, wide }) {
   return (
     <div className={cn("rounded-2xl border-2 border-line bg-paper p-4", wide && "col-span-2")}>
-      <p className="text-xs font-bold tracking-wider text-ink-muted uppercase">{label}</p>
-      <p className="mt-1 font-display text-3xl font-extrabold tracking-tight">{value}</p>
+      <p className="text-xs font-semibold text-ink-muted">{label}</p>
+      <p className="mt-1 font-display text-2xl font-semibold tracking-tight">{value}</p>
       {detail && <p className="mt-0.5 truncate text-sm text-ink-soft">{detail}</p>}
     </div>
   );

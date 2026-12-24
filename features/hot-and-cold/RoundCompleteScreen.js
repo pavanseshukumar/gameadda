@@ -30,12 +30,12 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
   const trail = selectRankedGuesses(state).filter((g) => g.movie.id !== secret.id).slice(0, 5);
 
   return (
-    <GameShell teamColor={winner?.color ?? "#64748b"}>
+    <GameShell teamColor={winner?.color}>
       {solved ? <Confetti /> : null}
 
-      <section className="relative pt-6 text-center sm:pt-10">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">Round {state.round} complete</p>
-        <h1 className="anim-rise mt-4 font-display text-[clamp(2.1rem,7vw,3.75rem)] font-extrabold leading-none tracking-[-0.03em]">
+      <section className="relative pt-6 text-center sm:pt-6">
+        <p className="anim-rise text-xs font-medium text-subtle">Round {state.round} complete</p>
+        <h1 className="anim-rise mt-4 font-display text-title font-semibold">
           {solved ? (
             <>
               {winner.name} <span style={{ color: teamText(winner.color) }}>found it!</span>
@@ -55,9 +55,9 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         </p>
       </section>
 
-      <section className="card anim-rise relative mt-8 rounded-[2rem] p-5 text-center sm:p-8" style={{ animationDelay: "120ms" }}>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">The secret movie</p>
-        <p className="mt-2 font-display text-[clamp(2rem,7vw,3rem)] font-extrabold leading-tight tracking-tight">{secret.title}</p>
+      <section className="card anim-rise relative mt-6 rounded-2xl p-5 text-center sm:p-6" style={{ animationDelay: "120ms" }}>
+        <p className="text-xs font-medium text-subtle">The secret movie</p>
+        <p className="mt-2 font-display text-title font-semibold">{secret.title}</p>
         {secret.year ? <p className="text-muted">{secret.year}</p> : null}
         {facts.length ? (
           <dl className="mx-auto mt-5 grid max-w-lg gap-x-4 gap-y-1.5 text-left text-sm sm:grid-cols-[auto_1fr]">
@@ -73,15 +73,15 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
 
       {trail.length ? (
         <section className="anim-rise relative mt-6" style={{ animationDelay: "240ms" }} aria-labelledby="trail-heading">
-          <h2 id="trail-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
+          <h2 id="trail-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
             Closest guesses
           </h2>
           <GuessBoard guesses={trail} teams={state.teams} />
         </section>
       ) : null}
 
-      <section className="relative mt-8" aria-labelledby="standings-heading">
-        <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
+      <section className="relative mt-6" aria-labelledby="standings-heading">
+        <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
           Standings
         </h2>
         <Scoreboard variant="ranked" teams={state.teams} roundPoints={solved ? { [winner.id]: result.points } : {}} />
@@ -93,17 +93,17 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         </p>
       ) : null}
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
         <button
           type="button"
           autoFocus
-          className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg"
+          className="btn btn-primary h-12 text-base sm:flex-1"
           onClick={onNextRound}
           disabled={loadingNext}
         >
           {loadingNext ? "Picking a secret…" : "Next round"} <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => setConfirmEnd(true)}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
           <FlagIcon size={18} /> Finish game
         </button>
       </div>

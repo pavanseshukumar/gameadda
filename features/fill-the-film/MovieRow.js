@@ -50,7 +50,7 @@ export function MovieRow({ entry, number, status, freshLetter = null, freshClue 
 
   return (
     <li className="film-row flex items-center gap-3 rounded-2xl px-2.5 py-2.5 sm:gap-4 sm:px-4 sm:py-3" data-status={status} aria-label={label}>
-      <span className="film-row-num grid size-7 shrink-0 place-items-center rounded-full font-display text-sm font-bold tabular-nums sm:size-8" aria-hidden="true">
+      <span className="film-row-num grid size-7 shrink-0 place-items-center rounded-full font-display text-sm font-semibold tabular-nums sm:size-8" aria-hidden="true">
         {status === "solved" ? <Check size={16} strokeWidth={3} /> : status === "gave-up" ? <Flag size={14} strokeWidth={2.5} /> : number}
       </span>
       <span className="film-fit min-w-0 flex-1" aria-hidden="true">
@@ -71,7 +71,7 @@ export function MovieRow({ entry, number, status, freshLetter = null, freshClue 
         </span>
         {entry.wrongGuesses?.length && status === "current" ? (
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="font-semibold text-subtle">Wrong guesses:</span>
+            <span className="font-medium text-subtle">Wrong guesses:</span>
             {entry.wrongGuesses.map((guess, g) => (
               <span key={g} className="wrong-guess">
                 <X size={12} strokeWidth={3} aria-hidden="true" />
@@ -84,13 +84,13 @@ export function MovieRow({ entry, number, status, freshLetter = null, freshClue 
           <span className="mt-1.5 flex flex-wrap gap-1.5">
             {entry.clues.map((clue) => (
               <span key={clue} className={`chip px-2 py-0.5 text-xs ${clue === freshClue ? "film-clue-fresh anim-pop" : ""}`}>
-                <span className="text-subtle">{CLUE_LABEL[clue]}</span> <span className="font-semibold">{entry[clue]}</span>
+                <span className="text-subtle">{CLUE_LABEL[clue]}</span> <span className="font-medium">{entry[clue]}</span>
               </span>
             ))}
           </span>
         ) : null}
       </span>
-      <span className="shrink-0 text-right font-display text-sm font-bold tabular-nums sm:text-base" aria-hidden="true">
+      <span className="shrink-0 text-right font-display text-sm font-semibold tabular-nums sm:text-base" aria-hidden="true">
         {status === "solved" ? (
           <span className="text-hit">+{entry.points}</span>
         ) : status === "gave-up" ? (

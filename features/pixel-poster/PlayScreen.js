@@ -142,7 +142,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -174,7 +174,7 @@ export function PlayScreen({ state, dispatch }) {
         )}
       </div>
 
-      <section aria-label="Poster" className="card mt-3 rounded-[1.5rem] p-3 sm:mt-5 sm:rounded-[2rem] sm:p-7">
+      <section aria-label="Poster" className="card mt-3 rounded-2xl p-3 sm:mt-5 sm:p-5">
         <div className="min-w-0">
           <div className="lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-center lg:gap-10">
             {/* Height-capped (--poster-h) so the timer and guess box stay on screen on phones. */}
@@ -188,8 +188,8 @@ export function PlayScreen({ state, dispatch }) {
                 <div className="flex min-w-0 items-center gap-3">
                   <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                   <div className="min-w-0">
-                    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth right now</p>
-                    <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">{pointsAt(state, running || paused || state.steal ? scoreStageAt(state, now) : 0)}</p>
+                    <p className="text-xs font-medium text-subtle">Worth right now</p>
+                    <p className="font-display text-2xl font-semibold tabular-nums text-accent-3 sm:text-3xl">{pointsAt(state, running || paused || state.steal ? scoreStageAt(state, now) : 0)}</p>
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
@@ -240,9 +240,9 @@ export function PlayScreen({ state, dispatch }) {
                   onChange={(e) => setGuess(e.target.value)}
                   disabled={!running}
                   placeholder="Type the movie name"
-                  className="h-12 min-w-0 flex-1 field px-4 text-base font-medium sm:h-14 sm:text-lg"
+                  className="h-12 min-w-0 flex-1 field px-4 text-base font-medium"
                 />
-                <button type="submit" className="btn btn-primary h-12 shrink-0 px-5 text-base sm:h-14 sm:px-7" disabled={!running || !guess.trim()}>
+                <button type="submit" className="btn btn-primary h-12 shrink-0 px-5 text-base sm:px-7" disabled={!running || !guess.trim()}>
                   Guess
                 </button>
               </form>
@@ -279,10 +279,10 @@ export function PlayScreen({ state, dispatch }) {
         >
           {/* A tiny marquee poster: what's coming, without showing it. */}
           <div className="marquee-frame mx-auto mt-5 w-24 !rounded-2xl !p-2" aria-hidden="true">
-            <div className="grid aspect-[2/3] place-items-center rounded-lg bg-[#3a1e14] font-display text-4xl font-bold text-[#ffe7a3]">?</div>
+            <div className="grid aspect-[2/3] place-items-center rounded-lg bg-[var(--night)] font-display text-3xl font-semibold text-[var(--pop)]">?</div>
           </div>
           {state.steal ? (
-            <p className="mt-4 text-sm font-semibold text-accent-3">Sharpest poster · half the time, half the points</p>
+            <p className="mt-4 text-sm font-medium text-accent-3">Sharpest poster · half the time, half the points</p>
           ) : (
             <>
               <p className="mt-4 text-sm text-muted">

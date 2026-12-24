@@ -56,18 +56,18 @@ export function CallerScreen({ state, dispatch }) {
         : null;
 
   return (
-    <GameShell teamColor="#7c2d12" wide right={<EndGameButton onClick={() => setConfirmEnd(true)} />}>
+    <GameShell wide right={<EndGameButton onClick={() => setConfirmEnd(true)} />}>
       <FeedbackToast message={toast} />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-6">
-        <section className="card flex flex-col items-center rounded-[1.75rem] p-5 text-center sm:p-7" aria-live="polite">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-subtle">
+        <section className="card flex flex-col items-center rounded-2xl p-5 text-center sm:p-5" aria-live="polite">
+          <p className="text-xs font-medium text-subtle">
             {last ? `Number ${state.called.length} of ${MAX_NUMBER}` : "Ready when you are"}
           </p>
           <div key={last ?? "none"} className={`housie-ball mt-4 ${last ? "anim-pop" : "housie-ball-empty"}`}>
             <span className="font-display tabular-nums">{last ?? "?"}</span>
           </div>
-          <p className="mt-3 min-h-7 font-display text-lg font-bold text-accent-3">{call?.nickname ?? ""}</p>
+          <p className="mt-3 min-h-7 font-display text-base font-semibold text-accent-3">{call?.nickname ?? ""}</p>
           {state.called.length > 1 ? (
             <ol className="mt-2 flex flex-wrap justify-center gap-1.5" aria-label="Previous numbers">
               {state.called
@@ -83,15 +83,15 @@ export function CallerScreen({ state, dispatch }) {
 
           <div className="mt-5 grid w-full gap-2.5">
             {allWon ? (
-              <button type="button" autoFocus className="btn btn-primary h-14 text-base" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
+              <button type="button" autoFocus className="btn btn-primary h-12 text-base" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
                 Every prize is won. See results
               </button>
             ) : outOfNumbers ? (
-              <p className="text-sm font-semibold text-muted">All 90 numbers are out.</p>
+              <p className="text-sm font-medium text-muted">All 90 numbers are out.</p>
             ) : pace ? (
               <button
                 type="button"
-                className="btn btn-primary h-14 text-base"
+                className="btn btn-primary h-12 text-base"
                 onClick={() => {
                   if (!last && !playing) callNext();
                   setPlaying(!playing);
@@ -100,12 +100,12 @@ export function CallerScreen({ state, dispatch }) {
                 {playing ? "Pause calling" : last ? "Resume calling" : "Start calling"}
               </button>
             ) : (
-              <button type="button" autoFocus className="btn btn-primary h-14 text-base" onClick={callNext}>
+              <button type="button" autoFocus className="btn btn-primary h-12 text-base" onClick={callNext}>
                 {last ? "Next number" : "Call the first number"}
               </button>
             )}
             {allWon ? null : (
-              <button type="button" className="btn btn-secondary h-14 text-base font-bold" disabled={!last} onClick={() => setClaim({})}>
+              <button type="button" className="btn btn-secondary h-12 text-base font-semibold" disabled={!last} onClick={() => setClaim({})}>
                 Someone won a prize!
               </button>
             )}
@@ -116,14 +116,14 @@ export function CallerScreen({ state, dispatch }) {
         </section>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <section aria-label="Prizes" className="card rounded-[1.5rem] p-4 sm:p-5">
-            <h2 className="px-1 font-display text-lg font-bold tracking-tight">Who won what</h2>
+          <section aria-label="Prizes" className="card rounded-2xl p-4 sm:p-5">
+            <h2 className="px-1 font-display text-base font-semibold tracking-tight">Who won what</h2>
             <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {selectPrizeBoard(state).map((prize) => {
                 const winner = prize.claim ? selectTeam(state, prize.claim.teamId) : null;
                 const body = (
                   <>
-                    <span className="block text-sm font-bold">{prize.label}</span>
+                    <span className="block text-sm font-semibold">{prize.label}</span>
                     <span className="block truncate text-xs" style={winner ? { color: teamText(winner.color) } : undefined}>
                       {winner ? `${winner.name} · after ${prize.claim.after}` : "Open"}
                     </span>
@@ -150,9 +150,9 @@ export function CallerScreen({ state, dispatch }) {
             {state.claims.length ? <p className="mt-2 px-1 text-xs text-subtle">Tapped the wrong name? Tap the prize to undo it.</p> : null}
           </section>
 
-          <section aria-label="Numbers called" className="card rounded-[1.5rem] p-3 sm:p-5">
-            <h2 className="px-1 font-display text-lg font-bold tracking-tight">
-              Board <span className="text-sm font-semibold text-subtle">· {state.called.length} called</span>
+          <section aria-label="Numbers called" className="card rounded-2xl p-3 sm:p-5">
+            <h2 className="px-1 font-display text-base font-semibold tracking-tight">
+              Board <span className="text-sm font-medium text-subtle">· {state.called.length} called</span>
             </h2>
             <div className="housie-board mt-2">
               {Array.from({ length: MAX_NUMBER }, (_, i) => i + 1).map((n) => (
@@ -165,10 +165,10 @@ export function CallerScreen({ state, dispatch }) {
         </div>
       </div>
 
-      <Dialog open={Boolean(claim)} onClose={() => setClaim(null)} labelledBy="claim-title" accent="#b45309">
+      <Dialog open={Boolean(claim)} onClose={() => setClaim(null)} labelledBy="claim-title">
         {!claim?.prize ? (
           <>
-            <h2 id="claim-title" className="font-display text-2xl font-bold tracking-tight">
+            <h2 id="claim-title" className="font-display text-xl font-semibold tracking-tight">
               Which prize?
             </h2>
             <p className="text-sm text-muted">Calling is on hold. Check their ticket, then record it.</p>
@@ -182,7 +182,7 @@ export function CallerScreen({ state, dispatch }) {
                       className="btn btn-secondary h-full min-h-20 w-full flex-col items-start justify-center gap-1 px-4 py-3 text-left"
                       onClick={() => setClaim({ prize: key })}
                     >
-                      <span className="font-display text-lg font-bold">{prize.label}</span>
+                      <span className="font-display text-base font-semibold">{prize.label}</span>
                       <span className="text-xs font-normal text-subtle">{prize.note}</span>
                     </button>
                   </li>
@@ -197,7 +197,7 @@ export function CallerScreen({ state, dispatch }) {
           </>
         ) : (
           <>
-            <h2 id="claim-title" className="font-display text-2xl font-bold tracking-tight">
+            <h2 id="claim-title" className="font-display text-xl font-semibold tracking-tight">
               Who won {prizeInfo(claim.prize).label}?
             </h2>
             <ul className="mt-5 grid grid-cols-2 gap-2.5">
@@ -205,7 +205,7 @@ export function CallerScreen({ state, dispatch }) {
                 <li key={team.id}>
                   <button
                     type="button"
-                    className="btn btn-secondary h-14 w-full justify-start gap-2.5 px-3 text-left"
+                    className="btn btn-secondary h-12 w-full justify-start gap-2.5 px-3 text-left"
                     onClick={() => {
                       dispatch({ type: ACTIONS.CLAIM, teamId: team.id, prize: claim.prize });
                       setClaim(null);
@@ -214,7 +214,7 @@ export function CallerScreen({ state, dispatch }) {
                     <TeamBadge color={team.color} className="size-8 text-xs">
                       {team.name.slice(0, 1).toUpperCase()}
                     </TeamBadge>
-                    <span className="truncate font-bold">{team.name}</span>
+                    <span className="truncate font-semibold">{team.name}</span>
                   </button>
                 </li>
               ))}

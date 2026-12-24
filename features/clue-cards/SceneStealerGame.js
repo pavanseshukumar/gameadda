@@ -11,7 +11,7 @@ const COPY = {
   title: (
     <>
       Scene
-      <br />
+      {" "}
       <span className="text-accent-2">Stealer</span>
     </>
   ),
@@ -100,14 +100,14 @@ function SceneStill({ card, step, revealed }) {
           <span className="size-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
         </span>
       ) : status === "failed" ? (
-        <figcaption className="absolute inset-0 grid place-items-center px-6 text-center text-sm font-semibold text-white">
+        <figcaption className="absolute inset-0 grid place-items-center px-6 text-center text-sm font-medium text-white">
           This scene didn’t load. Show the answer and mark it Missed, or end the turn.
         </figcaption>
       ) : null}
       {/* Viewfinder corners and the zoom readout. */}
       <span aria-hidden="true" className="scene-corners pointer-events-none absolute inset-3" />
       {revealed ? null : (
-        <span aria-hidden="true" className="scene-zoom absolute bottom-2.5 right-3 rounded-md px-1.5 py-0.5 text-xs font-bold tabular-nums">
+        <span aria-hidden="true" className="scene-zoom absolute bottom-2.5 right-3 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums">
           {zoom}×
         </span>
       )}
@@ -118,11 +118,11 @@ function SceneStill({ card, step, revealed }) {
 /** On the ready card: fetch the still before the clock starts, and offer a swap when it fails. */
 function StillCheck({ card, onSwap }) {
   const status = useStill(card.still);
-  if (status === "ready") return <p className="mt-3 text-xs font-semibold text-subtle">Scene loaded ✓</p>;
-  if (status === "loading") return <p className="mt-3 text-xs font-semibold text-subtle">Loading the scene…</p>;
+  if (status === "ready") return <p className="mt-3 text-xs font-medium text-subtle">Scene loaded ✓</p>;
+  if (status === "loading") return <p className="mt-3 text-xs font-medium text-subtle">Loading the scene…</p>;
   return (
     <div className="mt-3">
-      <p className="text-sm font-semibold text-miss">This scene didn’t load. Check the connection, or try another.</p>
+      <p className="text-sm font-medium text-miss">This scene didn’t load. Check the connection, or try another.</p>
       <button type="button" className="btn btn-secondary mt-2 h-11 w-full text-sm" onClick={onSwap}>
         Swap scene
       </button>

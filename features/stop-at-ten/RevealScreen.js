@@ -22,10 +22,10 @@ export function RevealScreen({ state, dispatch }) {
   return (
     <GameShell teamColor={best.color} right={<EndGameButton onClick={() => setConfirmEnd(true)} />}>
       <section className="pt-4 text-center sm:pt-8">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+        <p className="anim-rise text-xs font-medium text-subtle">
           Round {state.round} of {state.settings.rounds} · {TWISTS[twist].label}
         </p>
-        <h1 className="anim-rise mt-3 font-display text-[clamp(2rem,8vw,3.25rem)] font-extrabold leading-tight tracking-tight">
+        <h1 className="anim-rise mt-3 font-display text-title font-semibold">
           {solo ? (
             <>
               {seconds(results[0].elapsedMs)} <span className="text-muted">s</span>
@@ -42,12 +42,12 @@ export function RevealScreen({ state, dispatch }) {
         </p>
       </section>
 
-      <section className="card anim-rise mt-6 rounded-[2rem] px-4 pb-4 pt-5 sm:px-6" style={{ animationDelay: "80ms" }} aria-label="Everyone’s stop">
+      <section className="card anim-rise mt-6 rounded-2xl px-4 pb-4 pt-5 sm:px-6" style={{ animationDelay: "80ms" }} aria-label="Everyone’s stop">
         <div className="relative mx-2 h-16" aria-hidden="true">
           <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-well" />
           <div className="watch-mark absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2" />
-          <span className="absolute -bottom-1 left-0 text-[0.65rem] font-semibold text-subtle">early</span>
-          <span className="absolute -bottom-1 right-0 text-[0.65rem] font-semibold text-subtle">late</span>
+          <span className="absolute -bottom-1 left-0 text-xs font-medium text-subtle">early</span>
+          <span className="absolute -bottom-1 right-0 text-xs font-medium text-subtle">late</span>
           {results.map((r, i) => {
             const p = selectPlayer(state, r.playerId);
             const x = 50 + ((r.elapsedMs - targetMs) / span) * 50;
@@ -67,10 +67,10 @@ export function RevealScreen({ state, dispatch }) {
             return (
               <li key={r.playerId} className="flex items-center justify-between gap-3 py-2.5">
                 <span className="flex min-w-0 items-center gap-2">
-                  {!solo ? <span className="w-5 text-right text-sm font-bold text-subtle tabular-nums">{r.place}.</span> : null}
+                  {!solo ? <span className="w-5 text-right text-sm font-semibold text-subtle tabular-nums">{r.place}.</span> : null}
                   <span className="size-3 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden="true" />
                   <span className="min-w-0">
-                    <span className="block truncate font-bold">{p.name}</span>
+                    <span className="block truncate font-semibold">{p.name}</span>
                     <span className="block text-xs text-subtle">
                       {missText(r.elapsedMs, targetMs)}
                       {r.bullseye ? " · Bullseye!" : ""}
@@ -79,7 +79,7 @@ export function RevealScreen({ state, dispatch }) {
                 </span>
                 <span className="flex shrink-0 items-baseline gap-3">
                   <span className="watch-digits text-lg tabular-nums">{seconds(r.elapsedMs)}</span>
-                  {!solo ? <span className="w-9 text-right font-display font-bold tabular-nums text-accent">+{r.points}</span> : null}
+                  {!solo ? <span className="w-9 text-right font-display font-semibold tabular-nums text-accent">+{r.points}</span> : null}
                 </span>
               </li>
             );
@@ -90,7 +90,7 @@ export function RevealScreen({ state, dispatch }) {
       {!solo ? (
         <section className="anim-rise mt-4 flex flex-wrap justify-center gap-2" style={{ animationDelay: "160ms" }} aria-label="Scores">
           {selectStandings(state).map((p) => (
-            <span key={p.id} className="rounded-full bg-panel px-3 py-1 text-sm font-bold shadow-sm">
+            <span key={p.id} className="rounded-full bg-panel px-3 py-1 text-sm font-semibold">
               <span style={{ color: p.color }}>{p.name}</span> <span className="tabular-nums">{p.score}</span>
             </span>
           ))}
@@ -98,7 +98,7 @@ export function RevealScreen({ state, dispatch }) {
       ) : null}
 
       <div className="dock mt-6">
-        <button type="button" autoFocus className="btn btn-primary h-14 w-full text-base sm:h-16 sm:text-lg" onClick={() => dispatch({ type: ACTIONS.NEXT_ROUND, random: Math.random() })}>
+        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEXT_ROUND, random: Math.random() })}>
           {lastRound ? "Final results" : "Next round"} <ArrowRightIcon size={20} />
         </button>
       </div>

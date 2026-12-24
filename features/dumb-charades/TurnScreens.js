@@ -13,6 +13,7 @@ import { useClock } from "@/lib/games/core/useClock";
 import { useWakeLock } from "@/lib/games/pictionary/hooks/use-wake-lock";
 import { ACTIONS, PHASES, remainingMs, selectActiveTeam, selectMovie } from "@/lib/games/dumb-charades/engine";
 import { wordCount } from "@/lib/games/dumb-charades/movies";
+import { clockText, formatSeconds } from "@/lib/games/core/turnTime";
 
 const buzz = (pattern) => {
   try {
@@ -31,7 +32,7 @@ function Shell({ state, dispatch, children, hideScores = false }) {
       teamColor={team.color}
       right={
         <>
-          <span className="chip whitespace-nowrap px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="chip whitespace-nowrap px-3 py-1.5 text-sm font-medium tabular-nums">
             Round {state.round}/{state.settings.rounds}
           </span>
           <EndGameButton onClick={() => setConfirmEnd(true)} />
@@ -64,13 +65,13 @@ export function ReadyScreen({ state, dispatch }) {
       <ReadyCard team={team} eyebrow={`Round ${state.round} · Your turn`} onStart={() => dispatch({ type: ACTIONS.PEEK, seed: Math.random() })}>
         <ol className="mx-auto mt-4 max-w-xs space-y-1.5 text-left text-sm text-muted">
           <li>
-            <span className="font-semibold text-foreground">1.</span> Pick your actor and hand them the phone.
+            <span className="font-medium text-foreground">1.</span> Pick your actor and hand them the phone.
           </li>
           <li>
-            <span className="font-semibold text-foreground">2.</span> Actor: tap Start and keep the screen to yourself.
+            <span className="font-medium text-foreground">2.</span> Actor: tap Start and keep the screen to yourself.
           </li>
           <li>
-            <span className="font-semibold text-foreground">3.</span> Act it out. Not a single word!
+            <span className="font-medium text-foreground">3.</span> Act it out. Not a single word!
           </li>
         </ol>
       </ReadyCard>
@@ -93,15 +94,15 @@ function WordBars({ title }) {
 function MovieCard({ movie, label = "Your film" }) {
   const words = wordCount(movie.title);
   return (
-    <div className="charades-card anim-pop rounded-[2rem] px-5 py-7 text-center">
-      {label ? <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">{label}</p> : null}
-      <p className="mt-3 font-display text-[clamp(2.2rem,11vw,3.6rem)] leading-[1.02] text-balance">{movie.title}</p>
-      <p className="mt-3 text-sm font-semibold opacity-85">
+    <div className="charades-card anim-pop rounded-2xl px-5 py-7 text-center">
+      {label ? <p className="text-xs font-medium opacity-80">{label}</p> : null}
+      <p className="mt-3 font-title text-hero text-balance">{movie.title}</p>
+      <p className="mt-3 text-sm font-medium opacity-85">
         {movie.year} · {movie.lead}
       </p>
       <div className="mt-5 flex flex-col items-center gap-2">
         <WordBars title={movie.title} />
-        <p className="text-sm font-bold">
+        <p className="text-sm font-semibold">
           {words} {words === 1 ? "word" : "words"}
         </p>
       </div>
@@ -115,10 +116,10 @@ export function PeekScreen({ state, dispatch }) {
   return (
     <Shell state={state} dispatch={dispatch} hideScores>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-5 py-4">
-        <p className="text-center text-sm font-semibold text-muted">🤫 Actor only. Keep the screen hidden.</p>
+        <p className="text-center text-sm font-medium text-muted">🤫 Actor only. Keep the screen hidden.</p>
         <MovieCard movie={movie} />
-        <button type="button" autoFocus className="btn btn-primary h-16 w-full text-lg" onClick={() => dispatch({ type: ACTIONS.START, now: Date.now() })}>
-          Start acting · {state.settings.turnSeconds}s <ArrowRightIcon size={20} />
+        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.START, now: Date.now() })}>
+          Start acting · {formatSeconds(state.settings.turnSeconds)} <ArrowRightIcon size={20} />
         </button>
         <p className="text-center text-xs text-subtle">The film hides once the clock starts. Hold the eye button to peek again.</p>
       </div>
@@ -159,7 +160,7 @@ export function ActingScreen({ state, dispatch }) {
   return (
     <Shell state={state} dispatch={dispatch} hideScores>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-[clamp(0.75rem,2.5dvh,1.5rem)] py-3 text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em]" style={{ color: teamText(team.color) }}>
+        <p className="text-sm font-medium" style={{ color: teamText(team.color) }}>
           {team.name} · Act it out!
         </p>
 
@@ -168,13 +169,13 @@ export function ActingScreen({ state, dispatch }) {
             <circle cx="50" cy="50" r="45" className="charades-clock-track" />
             <circle cx="50" cy="50" r="45" pathLength="100" className="charades-clock-fill" style={{ strokeDashoffset: 100 - (left / (total * 1000)) * 100 }} />
           </svg>
-          <span className="font-display text-[min(4.5rem,12dvh)] tabular-nums leading-none">{seconds}</span>
+          <span className="font-display text-[min(4.5rem,12dvh)] tabular-nums leading-none">{clockText(seconds, total)}</span>
         </div>
 
-        <p className="text-lg font-bold">🤐 No talking!</p>
+        <p className="text-base font-semibold">🤐 No talking!</p>
 
         {peeking ? (
-          <p className="charades-peek rounded-2xl px-4 py-2 font-display text-2xl" aria-live="polite">
+          <p className="charades-peek rounded-2xl px-4 py-2 font-display text-xl" aria-live="polite">
             {movie.title}
           </p>
         ) : (
@@ -193,7 +194,7 @@ export function ActingScreen({ state, dispatch }) {
           </button>
         )}
 
-        <button type="button" className="btn btn-primary h-[min(5rem,12dvh)] min-h-14 w-full text-2xl" onClick={got}>
+        <button type="button" className="btn btn-primary h-[min(5rem,12dvh)] min-h-12 w-full text-xl" onClick={got}>
           ✓ Guessed it!
         </button>
       </div>
@@ -214,20 +215,20 @@ export function ResultScreen({ state, dispatch }) {
     <Shell state={state} dispatch={dispatch}>
       {got ? <Confetti /> : null}
       <section className="mx-auto mt-6 w-full max-w-md text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em]" style={{ color: teamText(team.color) }}>
+        <p className="text-sm font-medium" style={{ color: teamText(team.color) }}>
           {team.name}
         </p>
-        <h1 className="mt-1 font-display text-4xl leading-tight">{got ? `Guessed in ${secs}s! +1` : "Time’s up!"}</h1>
+        <h1 className="mt-1 font-display text-3xl leading-tight">{got ? `Guessed in ${secs}s! +1` : "Time’s up!"}</h1>
         <div className="mt-5">
           <MovieCard movie={movie} label={got ? "The film" : "It was"} />
         </div>
       </section>
       <div className="dock mx-auto mt-6 w-full max-w-md">
-        <button type="button" autoFocus className="btn btn-primary h-16 w-full flex-col gap-0 text-lg" onClick={() => dispatch({ type: ACTIONS.NEXT })}>
+        <button type="button" autoFocus className="btn btn-primary h-12 w-full flex-col gap-0 text-base" onClick={() => dispatch({ type: ACTIONS.NEXT })}>
           <span className="flex items-center gap-2">
             {lastTurn ? "Final results" : "Next turn"} <ArrowRightIcon size={20} />
           </span>
-          {lastTurn ? null : <span className="text-sm font-semibold opacity-80">{next.name} is up</span>}
+          {lastTurn ? null : <span className="text-sm font-medium opacity-80">{next.name} is up</span>}
         </button>
       </div>
     </Shell>

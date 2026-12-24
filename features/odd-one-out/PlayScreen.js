@@ -100,7 +100,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -131,15 +131,15 @@ export function PlayScreen({ state, dispatch }) {
             )}
           </div>
 
-          <section aria-label="Four movies" className="card mt-3 rounded-[1.5rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-8">
+          <section aria-label="Four movies" className="card mt-3 rounded-2xl p-4 sm:mt-5 sm:p-6">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div className="flex min-w-0 items-center gap-3">
                 <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                 <div className="min-w-0">
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">
+                  <p className="text-xs font-medium text-subtle">
                     {spotting ? "Worth right now" : "Banked"}
                   </p>
-                  <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">
+                  <p className="font-display text-2xl font-semibold tabular-nums text-accent-3 sm:text-3xl">
                     {spotting ? spotWorth(state, left) : state.spotPoints}
                   </p>
                 </div>
@@ -157,7 +157,7 @@ export function PlayScreen({ state, dispatch }) {
               ) : null}
             </div>
 
-            <h2 className="mt-4 font-display text-xl font-bold tracking-tight sm:mt-6 sm:text-2xl">
+            <h2 className="mt-4 font-display text-lg font-semibold tracking-tight sm:mt-6 sm:text-xl">
               {spotting ? "Which one doesn’t belong?" : "Spotted! Now, what do the other three share?"}
             </h2>
             <p className="mt-1 min-h-5 text-sm text-muted" aria-live="polite">
@@ -182,7 +182,7 @@ export function PlayScreen({ state, dispatch }) {
                   <li key={`${choice.role}:${choice.id}`}>
                     <button
                       type="button"
-                      className="btn btn-secondary min-h-14 w-full justify-start px-4 py-2 text-left text-sm sm:text-base"
+                      className="btn btn-secondary min-h-12 w-full justify-start px-4 py-2 text-left text-sm sm:text-base"
                       disabled={!running}
                       onClick={() => act(ACTIONS.PICK_LINK, { linkId: choice.id })}
                     >

@@ -17,9 +17,9 @@ export function Segmented({ value, onChange, options, label, className }) {
             aria-checked={selected}
             onClick={() => onChange(o.value)}
             className={cn(
-              "min-h-12 min-w-0 rounded-2xl border-2 px-2 py-2 text-center font-display font-bold transition active:scale-[0.97]",
+              "min-h-12 min-w-0 rounded-2xl border-2 px-2 py-2 text-center font-display font-semibold transition active:scale-[0.97]",
               selected
-                ? "border-transparent bg-ink text-cream clay-color [--tint:var(--color-sun)]"
+                ? "border-transparent bg-ink text-cream "
                 : "border-line bg-paper text-ink hover:border-ink",
             )}
           >
@@ -40,7 +40,7 @@ export function Toggle({ checked, onChange, label, description, className }) {
   return (
     <label className={cn("flex cursor-pointer items-center justify-between gap-4 py-2", className)}>
       <span>
-        <span className="block font-semibold">{label}</span>
+        <span className="block font-medium">{label}</span>
         {description && <span className="block text-sm text-ink-muted">{description}</span>}
       </span>
       <button
@@ -76,9 +76,9 @@ export function Stepper({ value, onChange, min, max, label, unit }) {
       >
         <Minus className="size-5" strokeWidth={3} />
       </button>
-      <output aria-live="polite" className="min-w-20 text-center font-display text-3xl font-extrabold tabular-nums">
+      <output aria-live="polite" className="min-w-20 text-center font-display text-2xl font-semibold tabular-nums">
         {value}
-        <span className="block text-xs font-semibold text-ink-muted">{unit}</span>
+        <span className="block text-xs font-medium text-ink-muted">{unit}</span>
       </output>
       <button
         type="button"

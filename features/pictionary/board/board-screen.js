@@ -87,10 +87,10 @@ export function BoardScreen({ session }) {
             className="card-ink flex flex-col items-center gap-3 p-6 text-center animate-pop-in"
             style={teamStyle(winner.color)}
           >
-            <span className="inline-flex size-16 items-center justify-center rounded-full border-2 border-transparent bg-sun">
+            <span className="inline-flex size-14 items-center justify-center rounded-full border-2 border-transparent bg-sun">
               <Trophy className="size-8" />
             </span>
-            <p className="font-display text-3xl font-extrabold tracking-tight">{winner.name} made it!</p>
+            <p className="font-display text-2xl font-semibold tracking-tight">{winner.name} made it!</p>
             <p className="text-ink-soft">First to the finish line. Let’s see the final standings.</p>
             <Button size="lg" variant="sun" block onClick={() => gameActions.nextTurn()}>
               See results
@@ -104,8 +104,8 @@ export function BoardScreen({ session }) {
             <div className="flex items-center gap-3">
               <span className="size-4 rounded-full border-2 border-transparent bg-[var(--team)]" />
               <p className="min-w-0 flex-1 leading-tight">
-                <span className="block text-xs font-bold tracking-wider text-ink-muted uppercase">Up next</span>
-                <span className="block truncate font-display text-xl font-extrabold">{next.name}</span>
+                <span className="block text-xs font-semibold text-ink-muted">Up next</span>
+                <span className="block truncate font-display text-lg font-semibold">{next.name}</span>
                 {next.players.length > 0 && (
                   <span className="block text-sm text-ink-soft">{drawerFor(next)} draws</span>
                 )}
@@ -135,7 +135,7 @@ export function BoardScreen({ session }) {
 
       <aside className="lg:col-start-2">
         <section>
-          <h2 className="mb-2 font-display text-lg font-extrabold">Race to the finish</h2>
+          <h2 className="mb-2 font-display text-base font-semibold">Race to the finish</h2>
           <Standings
             teams={ranked}
             activeId={rolling ? scorer?.id : next?.id}
@@ -152,8 +152,8 @@ function MoveSummary({ move, session, arrived }) {
   const space = session.board[move.to];
   const steps = move.to - move.from;
   return (
-    <p className="flex items-center justify-center gap-3 rounded-2xl bg-cream-deep px-4 py-3 font-semibold animate-pop-in">
-      <Die value={move.roll} size={32} className="drop-clay clay-sm" />
+    <p className="flex items-center justify-center gap-3 rounded-2xl bg-cream-deep px-4 py-3 font-medium animate-pop-in">
+      <Die value={move.roll} size={32} />
       <span>
         {arrived ? "Landed on" : `Moving ${steps} space${steps === 1 ? "" : "s"} to`}{" "}
         <strong>{space.category ? getCategory(space.category).label : "the finish"}</strong>
@@ -164,6 +164,6 @@ function MoveSummary({ move, session, arrived }) {
 
 function NextCategory({ session, team }) {
   const space = session.board[team.position];
-  if (!space?.category) return <span className="text-sm font-semibold text-ink-muted">Surprise category</span>;
+  if (!space?.category) return <span className="text-sm font-medium text-ink-muted">Surprise category</span>;
   return <CategoryBadge category={space.category} size="sm" />;
 }

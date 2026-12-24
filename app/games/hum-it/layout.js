@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#f3ecff",
-};
+export const viewport = gameViewport("hum-it");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-hum flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="hum" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="hum-it">{children}</GameTheme>;
 }

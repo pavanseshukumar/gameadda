@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#fff8d6",
-};
+export const viewport = gameViewport("head-rush-kids");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-crayon flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="crayon" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="head-rush-kids">{children}</GameTheme>;
 }

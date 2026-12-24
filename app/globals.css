@@ -3,15 +3,15 @@
 @import "./game-themes.css";
 
 /* ------------------------------------------------------------------ */
-/* Design system: claymorphism                                          */
+/* Design system: the game box                                          */
 /*                                                                      */
-/* Every surface is soft clay: no outlines, big radii, a soft drop      */
-/* shadow underneath, a bright highlight pressed into the top-left and  */
-/* a tinted shade in the bottom-right. Pressing squishes it in.         */
+/* Flat, printed colour, like the pieces in a board-game box. Panels    */
+/* have a thin outline and no shadow. Only things you can press have    */
+/* depth: a hard bottom edge that disappears as they push down.         */
 /*                                                                      */
-/* Each theme (app/game-themes.css) sets its pastel colours and one     */
-/* `--shade` hue; outlines, wells, dots and clay shading derive from    */
-/* it below. These defaults are GameAdda's own: the hub (lavender).     */
+/* Each theme (app/game-themes.css) sets its own colours and one        */
+/* `--shade` hue; outlines, wells, dots and edges derive from          */
+/* it below. These defaults are GameAdda's own: the hub, white.         */
 /*                                                                      */
 /* Mobile first: base styles are for a phone held in one hand; `sm:`    */
 /* and up add room for tablets, laptops and TVs.                        */
@@ -19,14 +19,14 @@
 
 :root {
   color-scheme: light;
-  --background: #eeeafb;
-  --foreground: #231c40;
+  --background: #ffffff;
+  --foreground: #17132e;
 
   /* Panels: cards, dialogs, secondary buttons, keys. */
   --panel: #faf8ff;
   /* Wells: inputs and recessed areas. */
   --well: #e7e1f8;
-  /* The theme's deep tint: every clay shadow and hairline is mixed from it. */
+  /* The theme's deep tint: every outline, hairline and edge is mixed from it. */
   --shade: #4b3a8f;
 
   --fg-muted: #4e4670;
@@ -42,7 +42,7 @@
   --miss: #e0435a;
   --miss-deep: #a82238;
 
-  /* Selected option in a segmented control: a raised clay pill. */
+  /* Selected option in a segmented control: a solid fill. */
   --select-bg: #7a58e8;
   --select-fg: #fff;
   --select-mark: #7a58e8;
@@ -57,10 +57,6 @@
   --tile-revealed: #ffffff;
   --tile-revealed-fg: #231c40;
 
-  /* Two soft colour blobs behind the page. */
-  --blob-a: #f6d3ea;
-  --blob-b: #cfe0ff;
-  --stage-glow: 34%;
   --team-text-mix: 70%;
 }
 
@@ -101,6 +97,13 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-display-face);
+  /* Type: see "Type" below. Headlines, and the one thing on a screen the whole room reads. */
+  --text-title: clamp(1.625rem, 6.5vw, 2.25rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.025em;
+  --text-hero: clamp(2rem, 9vw, 3rem);
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.03em;
 }
 
 /* Animatable team colour, used for turn accents. */
@@ -108,6 +111,28 @@
   syntax: "<color>";
   inherits: true;
   initial-value: #8b5cf6;
+}
+
+/* ------------------------------------------------------------------ */
+/* Type                                                                 */
+/*                                                                      */
+/* One face for the interface: Bricolage (`font-display`) for headings, */
+/* buttons and numbers, Geist for reading. A game's own face            */
+/* (`font-title`) sets its title and its props, nothing else.           */
+/* Three weights: 400 text, 500 labels, 600 headings and buttons.       */
+/* Sizes: xs 12, sm 14, base 16, lg 18, xl 20, 2xl 24 (scores), then    */
+/* `text-title` for a screen's headline and `text-hero` for a word the  */
+/* whole room reads. Bigger only for live clocks and phone-on-head play. */
+/* Labels are sentence case; controls are 48px tall, 44px at least.     */
+/* ------------------------------------------------------------------ */
+
+/* The default weight; a font-* utility still wins. */
+@layer base {
+  .font-display, .font-title { font-weight: 600; }
+}
+
+.font-title {
+  font-family: var(--font-title-face, var(--font-display-face)), var(--font-geist-sans), sans-serif;
 }
 
 html {
@@ -121,106 +146,110 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Tailwind leaves buttons with the arrow cursor. In the base layer, so a control can still set its own. */
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Scrollbar: a chunky rounded thumb on the page's own colour. Violet on the hub; the
+   game's own colour inside games. Mouse devices only: styling it
+   on a phone would swap the slim overlay bar for one that takes up space. */
+:root {
+  --scroll-thumb: #6b3df0;
+  --scroll-thumb-hover: #17132e;
+}
+html[data-page] {
+  --scroll-thumb: color-mix(in srgb, var(--deep) 60%, transparent);
+  --scroll-thumb-hover: var(--deep);
+}
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 3rem;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scroll-thumb-hover);
+  }
+  /* Firefox has no ::-webkit-scrollbar; it gets the same colours. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+}
+
 ::selection {
   background: color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
 /* ------------------------------------------------------------------ */
-/* Clay recipes                                                         */
+/* Box recipes                                                          */
 /*                                                                      */
 /* Written on the element (not as :root tokens) so `--shade` and        */
 /* `--tint` resolve against the element's own theme and colour.         */
-/* `--clay-y` / `--clay-blur` / `--clay-in` scale one recipe from a     */
-/* small chip up to a big card.                                         */
+/* `--rise` is how tall a pressable piece's bottom edge is; `--tint`    */
+/* is the edge's colour.                                                */
 /* ------------------------------------------------------------------ */
 
-/* Neutral raised clay: panels, keys, secondary buttons. */
-.clay,
-.card,
+/* Flat outlined pieces: nothing to press. */
+.box,
 .chip,
 .sheet-panel,
-.btn-secondary,
-.step-btn,
-.key,
-.jtile,
-.press,
 .tile[data-state="revealed"],
-.jslot[data-state="filled"],
 .swap-tile[data-state="typed"],
 .film-tile-xl {
-  --clay-y: 10px;
-  --clay-blur: 22px;
-  --clay-in: 8px;
-  box-shadow:
-    0 var(--clay-y) var(--clay-blur) calc(var(--clay-y) * -0.9) color-mix(in oklab, var(--shade) 34%, transparent),
-    0 2px 4px -2px color-mix(in oklab, var(--shade) 22%, transparent),
-    inset 0 1.5px 0 rgb(255 255 255 / 0.85),
-    inset var(--clay-in) var(--clay-in) calc(var(--clay-in) * 1.8) calc(var(--clay-in) * -1) rgb(255 255 255 / 0.9),
-    inset calc(var(--clay-in) * -1) calc(var(--clay-in) * -1) calc(var(--clay-in) * 1.8) calc(var(--clay-in) * -1)
-      color-mix(in oklab, var(--shade) 20%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
 }
 
-/* Coloured clay: fills that carry their own colour (primary buttons, hit/miss tiles).
-   `--tint` is the colour of the soft drop shadow. */
-.clay-color,
+/* Pressable pieces on a neutral fill: outline plus a hard bottom edge. */
+.btn-secondary,
+.step-btn,
+.press,
+.key,
+.jtile {
+  --rise: 3px;
+  --tint: color-mix(in oklab, var(--shade) 45%, var(--panel));
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent),
+    0 var(--rise) 0 var(--tint);
+}
+
+/* Pressable pieces that carry their own colour. */
 .btn-primary,
 .btn-danger,
 .hilo-btn,
 .clue-judge,
-.key[data-state="hit"],
-.key[data-state="miss"],
-.key[data-state="near"],
-.key-primary,
-.tile[data-state="fresh"],
-.tile[data-state="complete"],
-.swap-tile[data-state="hit"],
-.swap-tile[data-state="near"],
-.swap-tile[data-state="miss"],
-.jslot[data-state="locked"],
-.jslot[data-state="solved"],
-.seg[aria-checked="true"] {
+.key-primary {
+  --rise: 4px;
   --tint: var(--depth);
-  --clay-y: 10px;
-  --clay-blur: 20px;
-  --clay-in: 8px;
-  box-shadow:
-    0 var(--clay-y) var(--clay-blur) calc(var(--clay-y) * -0.9) color-mix(in oklab, var(--tint) 70%, transparent),
-    inset 0 1.5px 0 rgb(255 255 255 / 0.4),
-    inset var(--clay-in) var(--clay-in) calc(var(--clay-in) * 1.8) calc(var(--clay-in) * -1) rgb(255 255 255 / 0.45),
-    inset calc(var(--clay-in) * -1) calc(var(--clay-in) * -1) calc(var(--clay-in) * 1.8) calc(var(--clay-in) * -1) rgb(0 0 0 / 0.2);
+  box-shadow: 0 var(--rise) 0 var(--tint);
 }
 
-/* Pressed-in clay: wells, inputs, empty slots. */
-.clay-well,
-.field,
-.switch,
+/* Recessed areas: inputs, empty slots, the track behind a segmented control. */
+.box-well,
 .tile[data-state="hidden"],
 .jslot[data-state="empty"],
 .swap-tile[data-state="empty"],
 .film-tile[data-state="blank"] {
-  --clay-in: 5px;
-  box-shadow:
-    inset var(--clay-in) var(--clay-in) calc(var(--clay-in) * 2) color-mix(in oklab, var(--shade) 16%, transparent),
-    inset calc(var(--clay-in) * -1) calc(var(--clay-in) * -1) calc(var(--clay-in) * 2) rgb(255 255 255 / 0.75);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--shade) 20%, transparent);
 }
 
-/* Size steps. */
-.clay-sm,
-.chip,
-.tile,
-.swap-tile,
-.jslot,
-.film-tile {
-  --clay-y: 5px;
-  --clay-blur: 10px;
-  --clay-in: 4px;
-}
-.clay-lg,
-.card,
-.sheet-panel {
-  --clay-y: 16px;
-  --clay-blur: 32px;
-  --clay-in: 12px;
+/* Pressed: the piece drops onto its edge. */
+:is(.btn-primary, .btn-secondary, .btn-danger, .hilo-btn, .clue-judge, .step-btn, .press, .key, .jtile):active:not(:disabled) {
+  transform: translateY(var(--rise));
+  box-shadow: none;
 }
 
 /* ------------------------------------------------------------------ */
@@ -233,35 +262,45 @@ body {
   transition: --team 700ms ease;
 }
 
-/* Two soft pastel blobs plus a wash of the current team's colour at the top. */
-.stage::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(70vmax 34vmax at 50% -10%, color-mix(in oklab, var(--team) var(--stage-glow), transparent), transparent 70%),
-    radial-gradient(48vmax 48vmax at 105% 40%, color-mix(in oklab, var(--blob-a, transparent) 75%, transparent), transparent 70%),
-    radial-gradient(52vmax 52vmax at -10% 95%, color-mix(in oklab, var(--blob-b, transparent) 75%, transparent), transparent 70%);
+/* Top bar (components/game/GameShell.js): a solid band in the current team's colour
+   (set inline), or the game's own on setup screens. Everything in the bar follows its ink. */
+.shell-bar {
+  background: var(--hue);
+  color: var(--hue-ink);
+  transition: background-color 300ms ease;
+}
+.shell-bar :is(.btn, .chip) {
+  color: inherit;
+}
+.shell-bar .chip {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 45%, transparent);
+}
+.shell-bar .btn:hover:not(:disabled) {
+  background: color-mix(in oklab, currentColor 16%, transparent);
+}
+.shell-bar :is(a, .btn):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -2px;
 }
 
-/* Raised clay panel. */
+/* Flat outlined panel. */
 .card {
   background: var(--panel);
-  border: 0;
+  border: 2px solid color-mix(in oklab, var(--shade) 24%, transparent);
+  border-radius: 1rem;
 }
 
-/* Small clay pill for badges and chips. */
+/* Small pill for badges and chips. */
 .chip {
   background: var(--panel);
   border-radius: 999px;
 }
 
-/* Text input: pressed into the page. */
+/* Text input: a flat tint whose outline takes the team colour on focus. */
 .field {
-  border-radius: 1.1rem;
-  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  border: 2px solid color-mix(in oklab, var(--shade) 24%, transparent);
   background: var(--well);
   color: var(--foreground);
   outline: none;
@@ -272,14 +311,14 @@ body {
 }
 .field:focus,
 .field:focus-within {
-  border-color: color-mix(in oklab, var(--team, var(--accent)) 55%, transparent);
+  border-color: var(--team, var(--accent));
 }
 .field:disabled {
   opacity: 0.6;
 }
 
 /* ------------------------------------------------------------------ */
-/* Buttons: puffy clay that squishes when pressed.                      */
+/* Buttons: flat pieces that drop onto their edge when pressed.         */
 /* ------------------------------------------------------------------ */
 
 .btn {
@@ -290,28 +329,19 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--btn-fg);
   background: var(--btn-bg);
-  transform: translateY(0) scale(1);
-  transition: transform 140ms cubic-bezier(0.3, 0.7, 0.4, 1.4), box-shadow 140ms ease-out, background-color 150ms ease, filter 150ms ease,
-    color 150ms ease;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 150ms ease, filter 150ms ease, color 150ms ease;
   user-select: none;
   white-space: nowrap;
   touch-action: manipulation;
 }
 .btn:hover:not(:disabled) {
   filter: brightness(1.04);
-}
-/* Pressed: the clay squishes and the light now falls into it. */
-:is(.btn-primary, .btn-secondary, .btn-danger, .step-btn, .press, .clay-press):active:not(:disabled) {
-  transform: translateY(2px) scale(0.97);
-  box-shadow:
-    inset 4px 5px 10px rgb(0 0 0 / 0.14),
-    inset -4px -4px 10px rgb(255 255 255 / 0.35);
 }
 .btn:focus-visible {
   outline: 3px solid var(--select-mark);
@@ -332,16 +362,14 @@ body {
   --btn-fg: #fff;
   --tint: var(--miss-deep);
 }
-/* Disabled raised buttons: flat clay pressed into the page, text still readable. */
+/* Disabled buttons: already flat on the page, text still readable. */
 .btn-primary:disabled,
 .btn-secondary:disabled,
 .btn-danger:disabled {
   cursor: not-allowed;
   color: var(--fg-subtle);
   background: var(--surface-strong);
-  box-shadow:
-    inset 3px 3px 8px color-mix(in oklab, var(--shade) 12%, transparent),
-    inset -3px -3px 8px rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 14%, transparent);
 }
 
 /* Quiet toolbar buttons (header actions). */
@@ -362,22 +390,29 @@ body {
   opacity: 0.4;
 }
 
-/* Segmented control option (components/ui/Controls.js): unselected options sit
-   flat in a shared well; the selected one pops up as a coloured clay pill. */
+/* Segmented control option (components/ui/Controls.js): options sit in a
+   shared track; the selected one is a solid fill in the theme's colour. */
 .seg {
   min-height: 2.75rem;
   min-width: 0;
   padding: 0.45rem 0.65rem;
-  border-radius: 1rem;
+  border-radius: 0.6rem;
   border: 0;
-  background: color-mix(in oklab, var(--panel) 55%, transparent);
+  background: transparent;
   color: var(--fg-muted);
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9375rem;
   text-align: center;
   transition: transform 140ms cubic-bezier(0.3, 0.7, 0.4, 1.4), background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
   touch-action: manipulation;
+}
+/* Quick times plus Custom: the longer word gets a wider segment. */
+.time-choices {
+  grid-auto-columns: auto;
+}
+.time-choices > button {
+  padding-inline: 0.3rem;
 }
 .seg:hover {
   color: var(--foreground);
@@ -386,10 +421,6 @@ body {
   transform: scale(0.96);
 }
 .seg[aria-checked="true"] {
-  --tint: var(--select-bg);
-  --clay-y: 8px;
-  --clay-blur: 16px;
-  --clay-in: 6px;
   background: var(--select-bg);
   color: var(--select-fg);
 }
@@ -403,8 +434,7 @@ body {
 }
 @media (min-width: 640px) {
   .seg {
-    min-height: 3rem;
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 }
 
@@ -415,7 +445,7 @@ body {
   width: 3.5rem;
   height: 2rem;
   border-radius: 999px;
-  background: var(--well);
+  background: color-mix(in oklab, var(--shade) 45%, var(--panel));
   transition: background-color 150ms ease;
 }
 .switch[aria-checked="true"] {
@@ -433,36 +463,31 @@ body {
   height: 1.5rem;
   border-radius: 999px;
   background: #fff;
-  box-shadow:
-    0 3px 6px -2px color-mix(in oklab, var(--shade) 40%, transparent),
-    inset -2px -2px 4px color-mix(in oklab, var(--shade) 15%, transparent);
+ 
   transition: transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1.4);
 }
 .switch[aria-checked="true"] .switch-knob {
   transform: translateX(1.5rem);
 }
 
-/* Round clay button for steppers (− 2 +). */
+/* Button for steppers (− 2 +). */
 .step-btn {
-  --clay-y: 6px;
-  --clay-blur: 12px;
-  --clay-in: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: 0.75rem;
   background: var(--panel);
   color: var(--foreground);
-  transition: transform 140ms cubic-bezier(0.3, 0.7, 0.4, 1.4), box-shadow 140ms ease-out;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
 }
 .step-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-/* Any custom-shaped raised control (e.g. Tune In's round play button). */
+/* Any custom-shaped pressable control (e.g. Tune In's round play button). */
 .press {
-  transition: transform 140ms cubic-bezier(0.3, 0.7, 0.4, 1.4), box-shadow 140ms ease-out;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
   touch-action: manipulation;
 }
 
@@ -471,9 +496,7 @@ body {
 /* ------------------------------------------------------------------ */
 
 .key {
-  --clay-y: 5px;
-  --clay-blur: 10px;
-  --clay-in: 4px;
+  --tint: color-mix(in oklab, var(--key-bg) 60%, var(--shade));
   position: relative;
   display: grid;
   place-items: center;
@@ -481,26 +504,20 @@ body {
   min-width: 0;
   max-width: 4.4rem;
   height: clamp(2.9rem, min(12vw, 7dvh), 4.1rem);
-  border-radius: clamp(0.7rem, 2.4vw, 1rem);
+  border-radius: clamp(0.5rem, 2vw, 0.7rem);
   border: 0;
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(1rem, 4.4vw, 1.35rem);
   color: var(--key-fg);
   background: var(--key-bg);
-  transition: transform 120ms cubic-bezier(0.3, 0.7, 0.4, 1.4), box-shadow 120ms ease-out, background 200ms ease, color 200ms ease,
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, background 200ms ease, color 200ms ease,
     opacity 200ms ease;
   touch-action: manipulation;
   user-select: none;
 }
 .key:hover:not(:disabled) {
   color: color-mix(in oklab, var(--team) 70%, var(--key-fg));
-}
-.key:active:not(:disabled) {
-  transform: translateY(2px) scale(0.94);
-  box-shadow:
-    inset 3px 3px 7px color-mix(in oklab, var(--shade) 20%, transparent),
-    inset -3px -3px 7px rgb(255 255 255 / 0.7);
 }
 .key:focus-visible {
   outline: 3px solid var(--team);
@@ -509,28 +526,23 @@ body {
 .key:disabled {
   cursor: default;
 }
+/* Played keys lie flat: they are spent. */
+.key:is([data-state="hit"], [data-state="miss"], [data-state="near"]) {
+  box-shadow: none;
+}
 .key[data-state="hit"] {
-  --tint: var(--hit-deep);
   color: #fff;
   background: var(--hit);
 }
 .key[data-state="miss"] {
-  --tint: var(--miss-deep);
   color: #fff;
   background: var(--miss);
   opacity: 0.8;
 }
-.key:is([data-state="hit"], [data-state="miss"]) {
-  --clay-y: 5px;
-  --clay-blur: 10px;
-  --clay-in: 4px;
-}
 /* The submit key (Guess): the game's primary-button colour, in the bottom row. */
 .key-primary {
+  --rise: 3px;
   --tint: var(--btn-primary-depth);
-  --clay-y: 5px;
-  --clay-blur: 10px;
-  --clay-in: 4px;
   color: var(--btn-primary-fg);
   background: var(--btn-primary-bg);
 }
@@ -576,9 +588,9 @@ body {
   place-items: center;
   width: var(--tile-w);
   height: calc(var(--tile-w) * 1.32);
-  border-radius: calc(var(--tile-w) * 0.3);
+  border-radius: calc(var(--tile-w) * 0.2);
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: calc(var(--tile-w) * 0.74);
   line-height: 1;
   text-transform: uppercase;
@@ -594,7 +606,6 @@ body {
   background: var(--tile-revealed);
 }
 .tile[data-state="fresh"] {
-  --tint: var(--hit-deep);
   color: #fff;
   background: var(--hit);
   animation: tile-flip 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
@@ -607,14 +618,13 @@ body {
 }
 /* Song-completion: every letter out, played as a wave across the lyric. */
 .tile[data-state="complete"] {
-  --tint: var(--accent-3);
   color: var(--tile-revealed-fg);
   background: var(--tile-revealed);
   animation: tile-wave 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .tile-punct {
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: calc(var(--tile-w) * 0.8);
   color: var(--fg-muted);
   padding-inline: calc(var(--tile-w) * 0.08);
@@ -634,7 +644,7 @@ body {
 .film-row[data-status="current"] {
   background: var(--panel);
   border-color: color-mix(in oklab, var(--team) 55%, transparent);
-  box-shadow: 0 10px 20px -12px color-mix(in oklab, var(--shade) 40%, transparent);
+ 
 }
 /* Locked until the movies above are done. */
 .film-row[data-status="upcoming"] {
@@ -662,7 +672,7 @@ body {
   height: calc(var(--film-tile) * 1.25);
   border-radius: calc(var(--film-tile) * 0.26);
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: calc(var(--film-tile) * 0.7);
   line-height: 1;
 }
@@ -672,7 +682,7 @@ body {
 .film-tile[data-state="shown"] {
   color: var(--tile-revealed-fg);
   background: var(--tile-revealed);
-  box-shadow: 0 3px 6px -3px var(--depth);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 .film-tile[data-state="fresh"] {
   color: #fff;
@@ -692,10 +702,7 @@ body {
 /* The one big letter in the reveal dialog. */
 .film-tile-xl {
   --film-tile: 4.5rem;
-  --clay-y: 10px;
-  --clay-blur: 20px;
-  --clay-in: 8px;
-  border-radius: 1.25rem;
+  border-radius: 0.9rem;
 }
 /* A guess that wasn't it: red-tinted pill with an ✗, text left readable. */
 .wrong-guess {
@@ -722,24 +729,19 @@ body {
 /* Frozen Brains clue words                                             */
 /* ------------------------------------------------------------------ */
 
-/* Each clue word is an ice cube: frosted clay and a slight tilt. */
+/* Each clue word is an ice cube: a flat pale block with a deeper-blue side and a slight tilt. */
 .ice-word {
   display: inline-block;
   padding: 0.18em 0.45em 0.22em;
-  border-radius: 0.45em;
+  border-radius: 0.25em;
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(1.9rem, 8.5vw, 3.6rem);
   line-height: 1;
   letter-spacing: 0.02em;
   color: var(--foreground);
-  background:
-    linear-gradient(160deg, rgb(255 255 255 / 0.95) 0%, rgb(255 255 255 / 0) 45%),
-    linear-gradient(180deg, #e8f7ff 0%, #c4e8f9 100%);
-  box-shadow:
-    0 12px 22px -12px color-mix(in oklab, var(--shade) 45%, transparent),
-    inset 6px 6px 12px -6px rgb(255 255 255 / 0.95),
-    inset -6px -6px 12px -6px color-mix(in oklab, var(--shade) 25%, transparent);
+  background: #d5effb;
+  box-shadow: inset 0 0 0 2px #fff, 0 5px 0 #9bcde4;
   transform: rotate(var(--tilt, 0deg));
 }
 .ice-word-sm {
@@ -762,9 +764,7 @@ dialog.sheet {
   overflow: visible;
 }
 dialog.sheet::backdrop {
-  background: color-mix(in oklab, var(--shade) 30%, transparent);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: color-mix(in oklab, var(--foreground) 55%, transparent);
 }
 dialog.sheet[open] {
   animation: sheet-up 300ms cubic-bezier(0.2, 0.9, 0.3, 1.05) both;
@@ -810,7 +810,7 @@ dialog.sheet > .sheet-panel::before {
   dialog.sheet > .sheet-panel {
     border-bottom-left-radius: inherit;
     border-bottom-right-radius: inherit;
-    border-radius: 1.75rem;
+    border-radius: 1rem;
     padding-top: revert-layer;
     padding-bottom: revert-layer;
   }
@@ -928,7 +928,7 @@ dialog.sheet > .sheet-panel::before {
   75% { transform: scale(0.96) rotate(-1deg); }
   100% { transform: scale(1) rotate(0); }
 }
-/* Pulses a soft accent ring around a card (the clay shading stays put). */
+/* Pulses a soft accent ring around a card (its outline stays put). */
 @keyframes glow-breathe {
   0%, 100% { outline-color: color-mix(in oklab, var(--accent-3) 15%, transparent); }
   50% { outline-color: color-mix(in oklab, var(--accent-3) 70%, transparent); }
@@ -952,11 +952,58 @@ dialog.sheet > .sheet-panel::before {
 }
 
 /* Tune In: equaliser bars that bounce while the clip plays. */
-@keyframes eq-bounce {
-  0%, 100% { height: 18%; }
-  50% { height: 100%; }
+/* Song player (features/tune-in/ClipPlayer.js): a record you tap. The ring is how far the clip has got. */
+.disc {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 6.25rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--disc) var(--progress), color-mix(in oklab, var(--shade) 18%, white) 0);
+  transition: transform 120ms ease-out;
+  touch-action: manipulation;
 }
-.eq-bar { height: 18%; animation: eq-bounce 640ms ease-in-out infinite; }
+.disc:active:not(:disabled) { transform: scale(0.95); }
+.disc:disabled { opacity: 0.5; }
+.disc:focus-visible { outline: 3px solid var(--select-mark); outline-offset: 3px; }
+.disc-vinyl {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.22) 12%, transparent 17% 58%, rgb(255 255 255 / 0.22) 62%, transparent 67%),
+    repeating-radial-gradient(circle, transparent 0 3px, rgb(255 255 255 / 0.09) 3px 4px),
+    #17132e;
+  animation: disc-spin 2.4s linear infinite paused;
+}
+.disc[data-playing="true"] .disc-vinyl { animation-play-state: running; }
+.disc-label {
+  position: relative;
+  display: grid;
+  width: 48%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--disc);
+  color: var(--disc-ink);
+}
+@keyframes disc-spin { to { rotate: 360deg; } }
+@media (min-width: 640px) {
+  .disc { width: 8rem; }
+}
+.wave { display: flex; height: 1.75rem; align-items: center; gap: 2px; }
+.wave span {
+  flex: 1 1 0;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--shade) 22%, white);
+}
+.wave span[data-on="heard"] { background: color-mix(in oklab, var(--disc) 45%, white); }
+.wave span[data-on="played"] { background: var(--disc); }
+
+.wave[data-playing="true"] span[data-on="played"] { animation: wave-bob 700ms ease-in-out infinite alternate; }
+@keyframes wave-bob { to { transform: scaleY(0.6); } }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -989,18 +1036,18 @@ dialog.sheet > .sheet-panel::before {
   /* Exactly --per-line slots wide (+ padding, 2px borders and 1px rounding slack). */
   max-width: calc(var(--per-line) * var(--slot) + (var(--per-line) - 1) * 0.3rem + 1rem + 5px);
   padding: 0.5rem;
-  border-radius: calc(var(--slot) * 0.4);
+  border-radius: 0.75rem;
   background: var(--surface);
-  border: 2px dashed var(--line-strong);
+  border: 2px solid transparent;
 }
 .jslot {
   display: grid;
   place-items: center;
   width: var(--slot);
   height: calc(var(--slot) * 1.22);
-  border-radius: calc(var(--slot) * 0.28);
+  border-radius: calc(var(--slot) * 0.2);
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: calc(var(--slot) * 0.6);
   line-height: 1;
   transition: background 160ms ease, transform 160ms ease;
@@ -1012,63 +1059,51 @@ dialog.sheet > .sheet-panel::before {
     var(--tile-hidden);
 }
 .jslot[data-state="filled"] {
-  color: var(--tile-revealed-fg);
-  background: var(--tile-revealed);
+  color: #fff;
+  background: var(--accent);
   animation: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
   cursor: pointer;
 }
+/* A letter bought with a clue: outlined, so it reads as fixed rather than placed. */
 .jslot[data-state="locked"] {
-  --tint: var(--accent-3);
-  color: var(--accent-3-ink);
-  background: var(--accent-3);
+  color: var(--accent-3);
+  background: var(--tile-revealed);
+  box-shadow: inset 0 0 0 2.5px var(--accent-3);
 }
 .jslot[data-state="solved"] {
-  --tint: var(--hit-deep);
   color: #fff;
   background: var(--hit);
   animation: tile-flip 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
-}
-.jslot:is([data-state="locked"], [data-state="solved"]) {
-  --clay-y: 5px;
-  --clay-blur: 10px;
-  --clay-in: 4px;
 }
 .jslot:focus-visible {
   outline: 3px solid var(--team);
   outline-offset: 2px;
 }
 
-/* Scrambled tile rack: same clay as the keyboard keys. */
+/* Scrambled tile rack: same pieces as the keyboard keys. */
 .jumble-rack {
   container-type: inline-size;
 }
 .jtile {
   /* --per-row is set from JS: tiles split into even rows of ≤ 8. */
   --size: min(3.5rem, calc((100cqw - (var(--per-row) - 1) * 0.45rem - 1px) / var(--per-row)));
-  --clay-y: 6px;
-  --clay-blur: 12px;
-  --clay-in: 5px;
+  --rise: 4px;
+  --tint: color-mix(in oklab, var(--key-bg) 60%, var(--shade));
   position: relative;
   display: grid;
   place-items: center;
   width: var(--size);
   height: var(--size);
-  border-radius: calc(var(--size) * 0.3);
+  border-radius: calc(var(--size) * 0.2);
   border: 0;
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: calc(var(--size) * 0.5);
   color: var(--key-fg);
   background: var(--key-bg);
-  transition: transform 120ms cubic-bezier(0.3, 0.7, 0.4, 1.4), box-shadow 120ms ease-out, opacity 200ms ease;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, opacity 200ms ease;
   touch-action: manipulation;
   user-select: none;
-}
-.jtile:active:not(:disabled) {
-  transform: translateY(2px) scale(0.94);
-  box-shadow:
-    inset 3px 3px 7px color-mix(in oklab, var(--shade) 20%, transparent),
-    inset -3px -3px 7px rgb(255 255 255 / 0.6);
 }
 .jtile:focus-visible {
   outline: 3px solid var(--team);
@@ -1097,30 +1132,26 @@ dialog.sheet > .sheet-panel::before {
 }
 
 /* Setup rules (components/game/TeamSetup.js): one card with a divided list on
-   phones, three separate clay cards side by side from `sm` up. */
+   phones, three separate cards side by side from `sm` up. */
 @media (min-width: 640px) {
   .rules.card {
     padding: 0;
     background: none;
-    box-shadow: none;
+    border: 0;
   }
   .rules .rule-item {
     display: block;
     padding: 1rem;
-    border-radius: 1.25rem;
+    border-radius: 1rem;
     background: var(--panel);
-    box-shadow:
-      0 12px 24px -12px color-mix(in oklab, var(--shade) 34%, transparent),
-      inset 0 1.5px 0 rgb(255 255 255 / 0.85),
-      inset 8px 8px 14px -8px rgb(255 255 255 / 0.9),
-      inset -8px -8px 14px -8px color-mix(in oklab, var(--shade) 20%, transparent);
+    border: 2px solid color-mix(in oklab, var(--shade) 24%, transparent);
   }
 }
 
-/* Highlights a clay surface with a soft coloured ring (`--ring`, e.g. the active team). */
-.clay-ring {
-  outline: 3px solid color-mix(in oklab, var(--ring, var(--team)) 70%, transparent);
-  outline-offset: 2px;
+/* Highlights a panel with a coloured ring (`--ring`, e.g. the active team). */
+.box-ring {
+  outline: 3px solid var(--ring, var(--team));
+  outline-offset: -1px;
 }
 
 /* Multi-select (MultiSelect in components/ui/Controls.js): on is unmistakable (filled
@@ -1144,9 +1175,7 @@ dialog.sheet > .sheet-panel::before {
 .pick[aria-checked="true"] {
   color: var(--foreground);
   background: color-mix(in oklab, var(--pick) 20%, var(--panel));
-  box-shadow:
-    inset 0 0 0 2.5px var(--pick),
-    0 6px 14px -8px color-mix(in oklab, var(--pick) 60%, transparent);
+  box-shadow: inset 0 0 0 2.5px var(--pick);
 }
 .pick-box {
   color: transparent;
@@ -1164,26 +1193,135 @@ dialog.sheet > .sheet-panel::before {
 }
 .pick-all:active { transform: scale(0.96); }
 
-/* Hub game cards (app/page.js): each card is filled with its game's own pastel
-   page colour and blobs, so the hub previews every game's colour, not just its font. */
-.card.hub-card {
-  background:
-    radial-gradient(110% 80% at 100% 0%, color-mix(in oklab, var(--blob-a) 90%, transparent), transparent 65%),
-    radial-gradient(110% 80% at 0% 100%, color-mix(in oklab, var(--blob-b) 80%, transparent), transparent 65%),
-    var(--background);
+/* ------------------------------------------------------------------ */
+/* Hub (app/page.js, components/hub)                                    */
+/* ------------------------------------------------------------------ */
+
+/* The game colours: eleven that differ in lightness as well as hue, so no two look
+   alike. Each game names one in lib/games/registry.js. Text on them is ≥ 5:1. */
+.hue-mango, [data-hue="mango"] { --hue: #ffb41f; --hue-ink: #17132e; --page: #fff1cc; --deep: #874700; }
+.hue-lime, [data-hue="lime"] { --hue: #c4e93b; --hue-ink: #17132e; --page: #f1facb; --deep: #4a6000; }
+.hue-mint, [data-hue="mint"] { --hue: #52d9a4; --hue-ink: #17132e; --page: #d9f7ea; --deep: #07654a; }
+.hue-sky, [data-hue="sky"] { --hue: #74cbfa; --hue-ink: #17132e; --page: #ddf3ff; --deep: #075b8c; }
+.hue-lilac, [data-hue="lilac"] { --hue: #c3adff; --hue-ink: #17132e; --page: #f0eaff; --deep: #5b35c9; }
+.hue-pink, [data-hue="pink"] { --hue: #ff8fc0; --hue-ink: #17132e; --page: #ffe6f1; --deep: #a81460; }
+.hue-coral, [data-hue="coral"] { --hue: #ff6d4d; --hue-ink: #17132e; --page: #ffe7e0; --deep: #a82c14; }
+.hue-violet, [data-hue="violet"] { --hue: #6b3df0; --hue-ink: #fff; --page: #ece6ff; --deep: #5a2be0; }
+.hue-cobalt, [data-hue="cobalt"] { --hue: #1c4fe0; --hue-ink: #fff; --page: #e4ebff; --deep: #1c4fe0; }
+.hue-pine, [data-hue="pine"] { --hue: #0b5d4b; --hue-ink: #fff; --page: #dcebe4; --deep: #0b5d4b; }
+.hue-plum, [data-hue="plum"] { --hue: #7d1550; --hue-ink: #fff; --page: #f7e2ec; --deep: #7d1550; }
+
+/* Inside a game (components/game/GameTheme.js): its second colour. */
+.pop-mango { --pop: #ffb41f; --pop-ink: #17132e; --pop-deep: #874700; }
+.pop-lime { --pop: #c4e93b; --pop-ink: #17132e; --pop-deep: #4a6000; }
+.pop-mint { --pop: #52d9a4; --pop-ink: #17132e; --pop-deep: #07654a; }
+.pop-sky { --pop: #74cbfa; --pop-ink: #17132e; --pop-deep: #075b8c; }
+.pop-lilac { --pop: #c3adff; --pop-ink: #17132e; --pop-deep: #5b35c9; }
+.pop-pink { --pop: #ff8fc0; --pop-ink: #17132e; --pop-deep: #a81460; }
+.pop-coral { --pop: #ff6d4d; --pop-ink: #17132e; --pop-deep: #a82c14; }
+.pop-violet { --pop: #6b3df0; --pop-ink: #fff; --pop-deep: #5a2be0; }
+.pop-cobalt { --pop: #1c4fe0; --pop-ink: #fff; --pop-deep: #1c4fe0; }
+.pop-pine { --pop: #0b5d4b; --pop-ink: #fff; --pop-deep: #0b5d4b; }
+.pop-plum { --pop: #7d1550; --pop-ink: #fff; --pop-deep: #7d1550; }
+
+/* Behind a game's page, for overscroll. `data-hue` is set by <PageTheme> and cleared when
+   the route is hidden, so it never leaks onto the hub. */
+html[data-hue],
+html[data-hue] body {
+  background: var(--page);
+}
+
+.hub-banner {
+  background: #ffd21f;
+  color: #17132e;
+}
+
+.hub-cell {
+  min-width: 0;
+  container-type: inline-size;
+}
+.hub-card {
+  --rise: 5px;
+  /* Tabbing to a card never leaves it under the sticky bar and shelf name. */
+  scroll-margin-top: calc(var(--hub-bar-height) + 4rem);
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 1rem;
+  background: var(--hue);
+  color: var(--hue-ink);
+  box-shadow: 0 var(--rise) 0 color-mix(in oklab, var(--hue) 72%, black);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.hub-card:active {
+  transform: translateY(var(--rise));
+  box-shadow: none;
+}
+.hub-card:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+.hub-card-art {
+  width: 100%;
+  max-width: 9rem;
+  align-self: center;
+  transition: transform 180ms ease-out;
+}
+@media (hover: hover) {
+  .hub-card:hover .hub-card-art { transform: translateY(-4px) rotate(-2deg); }
+}
+.hub-card-text {
+  margin-top: auto;
+  min-width: 0;
+}
+.hub-card-title {
+  font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.hub-card-tagline {
+  display: none;
+}
+/* A double-width card: words on the left, a bigger picture on the right, and room for the rules. */
+@container (min-width: 20rem) {
+  .hub-card {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+  }
+  .hub-card-art {
+    width: 38%;
+    max-width: 13rem;
+    flex: none;
+  }
+  .hub-card-text {
+    margin-block: auto;
+  }
+  .hub-card-title {
+    font-size: 1.25rem;
+  }
+  .hub-card-tagline {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
 }
 
 /* ------------------------------------------------------------------ */
 /* Head Rush (features/head-rush/TurnStage.js)                          */
 /* ------------------------------------------------------------------ */
 
-/* The full-screen sideways turn: the theme's page colour with a wash of the team colour. */
+/* The full-screen sideways turn: the theme's page colour with a band of the team colour along the bottom. */
 .hr-stage {
   color: var(--foreground);
-  background:
-    radial-gradient(80vmax 50vmax at 50% 120%, color-mix(in oklab, var(--team) 22%, transparent), transparent 70%),
-    radial-gradient(60vmax 40vmax at 100% 0%, color-mix(in oklab, var(--blob-a, transparent) 70%, transparent), transparent 70%),
-    var(--background);
+  background: linear-gradient(to top, var(--team) 0.75rem, transparent 0.75rem), var(--background);
   touch-action: none;
   -webkit-user-select: none;
 }
@@ -1207,8 +1345,97 @@ dialog.sheet > .sheet-panel::before {
   100% { transform: rotate(0deg); }
 }
 
-/* Hub filter chips (components/hub/GameGrid.js). */
-.hub-filter:focus-visible {
+/* Hub filters and the random pick (components/hub/GameGrid.js), kept at the top of the
+   screen while the shelves scroll beneath. It bleeds to the page's edges, so no card
+   shows beside it. */
+/* The sticky bar's height, so shelf names can stick right below it: its padding plus one
+   row of buttons. Keep in step with .hub-bar and .hub-filter. */
+:root {
+  --hub-bar-height: calc(max(0.75rem, env(safe-area-inset-top)) + 2.75rem + 0.9rem);
+}
+/* Stays under the bar until its shelf's last card has scrolled away, then slides up behind the bar. */
+.hub-shelf-title {
+  position: sticky;
+  top: calc(var(--hub-bar-height) - 1px); /* 1px under the bar, so no card shows through a rounding gap */
+  z-index: 10;
+  margin-inline: -1rem;
+  padding: 0.25rem 1rem 0.75rem;
+  background: var(--background);
+}
+.hub-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline: -1rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.9rem;
+  background: var(--background);
+}
+@media (min-width: 640px) {
+  .hub-bar {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+  }
+  .hub-shelf-title {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+.hub-filter,
+.hub-pick {
+  min-height: 2.75rem;
+  padding-inline: 0.95rem;
+  border-radius: 0.75rem;
+  font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+.hub-filter {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.hub-filter:is([aria-checked="true"], [aria-pressed="true"]) {
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+}
+.hub-pick {
+  --rise: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #ff6d4d;
+  color: #17132e;
+  box-shadow: 0 var(--rise) 0 #b8452c;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.hub-pick:active:not(:disabled) {
+  transform: translateY(var(--rise));
+  box-shadow: none;
+}
+@media (max-width: 639px) {
+  .hub-bar {
+    gap: 0.375rem;
+  }
+  .hub-filter {
+    padding-inline: 0.25rem;
+    font-size: clamp(0.8125rem, 3.9vw, 1rem);
+  }
+  /* Just the shuffle icon. */
+  .hub-pick {
+    width: 2.75rem;
+    flex: none;
+    padding-inline: 0;
+  }
+}
+:is(.hub-filter, .hub-pick):focus-visible {
   outline: 3px solid var(--select-mark);
   outline-offset: 2px;
 }
@@ -1271,6 +1498,7 @@ dialog.sheet > .sheet-panel::before {
 .twin-card-inner {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   transform-style: preserve-3d;
   transition: transform 420ms cubic-bezier(0.3, 0.7, 0.3, 1.15);
 }
@@ -1287,34 +1515,24 @@ dialog.sheet > .sheet-panel::before {
   -webkit-backface-visibility: hidden;
 }
 
-/* Face down: indigo clay with a dotted weave and the two-ring mark. */
+/* Face down: a card in the game's colour with a dotted weave and the two-ring mark. */
 .twin-back {
-  color: rgb(255 255 255 / 0.55);
+  color: color-mix(in oklab, var(--hue-ink) 60%, transparent);
   background:
-    radial-gradient(circle, rgb(255 255 255 / 0.13) 1.2px, transparent 1.7px) 0 0 / 9px 9px,
-    linear-gradient(155deg, #5560cc 0%, #3b44b0 55%, #2f3796 100%);
-  box-shadow:
-    0 8px 16px -9px color-mix(in oklab, var(--shade) 70%, transparent),
-    inset 0 1.5px 0 rgb(255 255 255 / 0.3),
-    inset 5px 5px 9px -5px rgb(255 255 255 / 0.35),
-    inset -5px -5px 9px -5px rgb(0 0 0 / 0.3);
+    radial-gradient(circle, color-mix(in oklab, var(--hue-ink) 13%, transparent) 1.2px, transparent 1.7px) 0 0 / 9px 9px,
+    var(--hue);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--hue-ink) 22%, transparent), 0 3px 0 color-mix(in oklab, var(--hue) 65%, black);
   transition: transform 140ms ease;
 }
 .twin-back svg { width: 38cqw; height: auto; }
 .twin-card:not(:disabled):hover .twin-back { transform: translateY(-2px); }
-.twin-card:not(:disabled):active .twin-back { transform: translateY(1px) scale(0.97); }
+.twin-card:not(:disabled):active .twin-back { transform: translateY(3px); }
 
 /* Face up: the pair's own colour (twins share it) and the emoji. */
 .twin-face {
   transform: rotateY(180deg);
-  background:
-    linear-gradient(160deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 50%),
-    var(--pair);
-  box-shadow:
-    0 8px 16px -9px color-mix(in oklab, var(--shade) 60%, transparent),
-    inset 0 1.5px 0 rgb(255 255 255 / 0.7),
-    inset 5px 5px 9px -5px rgb(255 255 255 / 0.8),
-    inset -5px -5px 9px -5px rgb(0 0 0 / 0.16);
+  background: var(--pair);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.12);
 }
 .twin-emoji {
   font-size: 52cqw;
@@ -1323,7 +1541,7 @@ dialog.sheet > .sheet-panel::before {
 }
 /* Found twins sit back a little, so the face-down cards still stand out. */
 .twin-card[data-state="matched"] .twin-face { opacity: 0.82; }
-.twin-card[data-state="miss"] .twin-face { box-shadow: inset 0 0 0 3px var(--miss), 0 8px 16px -9px color-mix(in oklab, var(--shade) 60%, transparent); }
+.twin-card[data-state="miss"] .twin-face { box-shadow: inset 0 0 0 3px var(--miss); }
 
 /* Who found it (team games): a dot in the team's colour. */
 .twin-owner {
@@ -1391,9 +1609,6 @@ dialog.sheet > .sheet-panel::before {
 .ladder-row[data-held="true"] {
   z-index: 5;
   cursor: grabbing;
-  box-shadow:
-    0 22px 36px -16px color-mix(in oklab, var(--shade) 55%, transparent),
-    inset 0 1.5px 0 rgb(255 255 255 / 0.85);
   outline: 3px solid var(--select-mark);
   outline-offset: 0;
 }
@@ -1413,7 +1628,7 @@ dialog.sheet > .sheet-panel::before {
 .ladder-rung { width: 2.7rem; height: 2.7rem; font-size: 1.35rem; }
 .ladder-year { min-width: 4.2rem; height: 2.7rem; padding-inline: 0.5rem; font-size: 1.3rem; }
 .ladder-row[data-mark="miss"] .ladder-year { background: var(--well); color: var(--foreground); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--miss) 45%, transparent); }
-.ladder-row[data-mark="hit"] { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--hit) 55%, transparent), 0 10px 20px -12px color-mix(in oklab, var(--shade) 34%, transparent); }
+.ladder-row[data-mark="hit"] { border-color: var(--hit); }
 
 .ladder-step {
   display: grid;
@@ -1444,9 +1659,7 @@ dialog.sheet > .sheet-panel::before {
 .ladder-end {
   margin: 0.35rem 0 0.35rem 0.25rem;
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--fg-subtle);
 }
 
@@ -1461,11 +1674,11 @@ dialog.sheet > .sheet-panel::before {
   aspect-ratio: 5 / 7;
   /* In %, not cqw: a container's own box can't use its container units. 9% of width = 6.4% of height. */
   border-radius: 9% / 6.4%;
-  background: linear-gradient(160deg, #ffffff, #fbf8f1);
+  background: #fffdf8;
   border: 1px solid rgb(0 0 0 / 0.14);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 6px 14px -8px rgb(0 0 0 / 0.45);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
   overflow: hidden;
-  font-family: var(--font-display-face), Georgia, serif;
+  font-family: var(--font-title-face, var(--font-display-face)), Georgia, serif;
 }
 .pc-red { color: #c0102b; }
 .pc-black { color: #17171b; }
@@ -1507,7 +1720,7 @@ dialog.sheet > .sheet-panel::before {
 .pc-court-suit { width: 13cqw; height: 13cqw; }
 /* Card back: a lattice in the table's green with a white border. */
 .pc-back {
-  background: var(--card-back, #1f6e48);
+  background: var(--hue);
   border: 1px solid rgb(0 0 0 / 0.18);
 }
 .pc-back-pattern {
@@ -1518,20 +1731,15 @@ dialog.sheet > .sheet-panel::before {
   background:
     repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 1.2cqw, transparent 1.2cqw 6cqw),
     repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.22) 0 1.2cqw, transparent 1.2cqw 6cqw),
-    color-mix(in oklab, var(--card-back, #1f6e48) 85%, black);
+    color-mix(in oklab, var(--hue) 85%, black);
 }
 
 /* The table. */
 .felt {
   background:
-    radial-gradient(120% 90% at 50% 20%, rgb(255 255 255 / 0.14), transparent 60%),
     radial-gradient(circle, rgb(0 0 0 / 0.06) 1px, transparent 1.4px) 0 0 / 6px 6px,
-    #2f7d55;
-  box-shadow:
-    inset 0 0 0 6px #6b4a2b,
-    inset 0 0 0 8px #8a6239,
-    inset 0 10px 30px rgb(0 0 0 / 0.25),
-    0 14px 30px -18px rgb(20 50 35 / 0.7);
+    var(--hue);
+  box-shadow: inset 0 0 0 6px var(--pop);
 }
 
 /* A new card slides off your hand, then turns face up on the pile. */
@@ -1568,8 +1776,8 @@ dialog.sheet > .sheet-panel::before {
   color: #fff;
   font-family: var(--font-geist-sans), sans-serif;
   font-size: clamp(1.2rem, 5.5vw, 1.6rem);
-  font-weight: 900;
-  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.5);
+  font-weight: 600;
+ 
   animation: pop 420ms 560ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 .stamp-hit { background: var(--hit); }
@@ -1577,7 +1785,7 @@ dialog.sheet > .sheet-panel::before {
 .stamp-same { background: #7c8691; }
 
 /* The two big calls. */
-.hilo-btn { --btn-fg: #fff; font-weight: 800; }
+.hilo-btn { --btn-fg: #fff; font-weight: 600; }
 .hilo-higher { --btn-bg: var(--hit); --tint: var(--hit-deep); }
 .hilo-lower { --btn-bg: var(--miss); --tint: var(--miss-deep); }
 
@@ -1598,7 +1806,7 @@ dialog.sheet > .sheet-panel::before {
   border: 1.5px solid #fff;
   color: #fff;
   font-size: 8px;
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1;
 }
 .call-hit .call-mark { background: var(--hit); }
@@ -1610,15 +1818,13 @@ dialog.sheet > .sheet-panel::before {
 
 /* Hi-Lo: your hand, and labels on the felt. */
 .felt-label {
-  color: var(--felt-ink, #ecf7ef);
+  color: var(--hue-ink);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 .felt-slot {
-  color: color-mix(in oklab, var(--felt-ink, #ecf7ef) 85%, transparent);
-  border: 2px dashed color-mix(in oklab, var(--felt-ink, #ecf7ef) 55%, transparent);
+  color: color-mix(in oklab, var(--hue-ink) 85%, transparent);
+  border: 2px dashed color-mix(in oklab, var(--hue-ink) 55%, transparent);
   background: rgb(0 0 0 / 0.08);
 }
 .hand-card {
@@ -1633,7 +1839,7 @@ dialog.sheet > .sheet-panel::before {
 /* The card you've put on the table: lifted out of the hand and ringed. */
 .hand-card.is-picked {
   translate: 0 -10px;
-  box-shadow: 0 0 0 3px var(--btn-primary-bg), 0 14px 22px -10px rgb(0 0 0 / 0.45);
+  box-shadow: 0 0 0 3px var(--btn-primary-bg);
 }
 .hand-card.is-picked .playing-card { opacity: 0.55; }
 .hand-key {
@@ -1648,8 +1854,8 @@ dialog.sheet > .sheet-panel::before {
   background: var(--panel);
   color: var(--fg-subtle);
   font-size: 0.65rem;
-  font-weight: 700;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.15);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 @media (hover: hover) and (min-width: 1024px) {
   .hand-key { display: block; }
@@ -1661,7 +1867,7 @@ dialog.sheet > .sheet-panel::before {
   border-radius: 999px;
   background: var(--hit);
   color: #fff;
-  font-weight: 800;
+  font-weight: 600;
   vertical-align: 1px;
 }
 
@@ -1678,15 +1884,15 @@ dialog.sheet > .sheet-panel::before {
   border-radius: 0.3em;
   background: rgb(255 255 255 / 0.9);
   color: #c81e33;
-  font-family: var(--font-display-face), Georgia, serif;
+  font-family: var(--font-title-face, var(--font-display-face)), Georgia, serif;
   font-size: clamp(2.4rem, 13vw, 4.5rem);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 12px 26px -12px rgb(120 0 20 / 0.6), inset 0 0 0 0.05em rgb(200 30 51 / 0.35);
+  box-shadow: inset 0 0 0 0.05em rgb(200 30 51 / 0.35);
   animation: busted-slam 420ms 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 @keyframes busted-slam {
@@ -1746,7 +1952,7 @@ dialog.sheet > .sheet-panel::before {
   place-items: center;
   border-radius: 0.55rem;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--fg-subtle);
   background: var(--tile-hidden);
 }
@@ -1763,7 +1969,7 @@ dialog.sheet > .sheet-panel::before {
   align-items: flex-start;
   gap: 0.75rem;
   padding: 0.75rem 0.85rem;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: var(--well);
   font-size: 1.02rem;
   line-height: 1.4;
@@ -1779,7 +1985,7 @@ dialog.sheet > .sheet-panel::before {
   background: var(--team, var(--accent));
   color: #fff;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 .clue-locked { color: var(--fg-subtle); background: transparent; border: 2px dashed var(--line-strong); font-size: 0.9rem; }
 .clue-locked .clue-num { background: var(--line-strong); color: var(--fg-muted); }
@@ -1787,7 +1993,7 @@ dialog.sheet > .sheet-panel::before {
   background: color-mix(in oklab, var(--btn-primary-bg) 22%, var(--panel));
   box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--btn-primary-depth) 55%, transparent);
 }
-.clue-judge { --btn-fg: #fff; font-weight: 800; }
+.clue-judge { --btn-fg: #fff; font-weight: 600; }
 .clue-got { --btn-bg: var(--hit); --tint: var(--hit-deep); }
 .clue-missed { --btn-bg: var(--miss); --tint: var(--miss-deep); }
 
@@ -1796,29 +2002,32 @@ dialog.sheet > .sheet-panel::before {
 /* ------------------------------------------------------------------ */
 
 .quiz-option {
+  --rise: 4px;
   display: flex;
   width: 100%;
-  min-height: 3.6rem;
+  min-height: 3.25rem;
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.9rem;
-  border-radius: 1.1rem;
+  border-radius: 0.75rem;
   background: var(--panel);
   color: var(--foreground);
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.2;
-  box-shadow: 0 8px 16px -10px color-mix(in oklab, var(--shade) 45%, transparent), inset 0 0 0 2px color-mix(in oklab, var(--team, var(--accent)) 25%, transparent);
-  transition: transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease, background 150ms ease;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent),
+    0 var(--rise) 0 color-mix(in oklab, var(--shade) 45%, var(--panel));
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, opacity 150ms ease, background 150ms ease;
   touch-action: manipulation;
 }
-.quiz-option:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 20px -10px color-mix(in oklab, var(--shade) 50%, transparent), inset 0 0 0 2px var(--team, var(--accent)); }
-.quiz-option:active:not(:disabled) { transform: scale(0.98); }
+.quiz-option:hover:not(:disabled) { background: color-mix(in oklab, var(--team, var(--accent)) 10%, var(--panel)); }
+.quiz-option:active:not(:disabled) { transform: translateY(var(--rise)); box-shadow: none; }
 .quiz-option:disabled { cursor: default; }
 .quiz-option[data-state="idle"]:disabled { opacity: 0.6; }
-.quiz-option[data-state="right"] { background: var(--hit); color: #fff; box-shadow: 0 10px 20px -10px var(--hit-deep); animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
-.quiz-option[data-state="wrong"] { background: var(--miss); color: #fff; }
+.quiz-option[data-state="right"] { background: var(--hit); color: #fff; box-shadow: none; animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.quiz-option[data-state="wrong"] { background: var(--miss); color: #fff; box-shadow: none; }
 .quiz-option[data-state="dim"] { opacity: 0.45; }
 .quiz-key {
   flex: none;

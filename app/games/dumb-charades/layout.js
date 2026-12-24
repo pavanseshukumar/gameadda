@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#fbf1e6",
-};
+export const viewport = gameViewport("dumb-charades");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-curtain flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="curtain" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="dumb-charades">{children}</GameTheme>;
 }

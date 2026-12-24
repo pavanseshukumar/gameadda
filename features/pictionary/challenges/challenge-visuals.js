@@ -13,7 +13,7 @@ export function ChallengeIcon({ id, ...props }) {
 export function ChaosMeter({ level, className }) {
   const label = ["", "Gentle", "Tricky", "Chaotic"][level] ?? "Gentle";
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-xs font-semibold  ", className)}>
       <span className="flex gap-0.5" aria-hidden>
         {[1, 2, 3].map((i) => (
           <span key={i} className={cn("h-2.5 w-4 rounded-full border-2 border-current", i <= level ? "bg-current" : "opacity-35")} />
@@ -62,7 +62,7 @@ function Motif({ motif }) {
   }
   return (
     <svg aria-hidden viewBox="0 0 300 200" className={cn(common, "opacity-[0.12]")} preserveAspectRatio="none">
-      <path d="M20 170 c20 -40 40 -10 55 -35 s25 -30 45 -5 M200 40 l30 -10 l-10 30 l30 -10" fill="none" stroke="#1b2140" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 170 c20 -40 40 -10 55 -35 s25 -30 45 -5 M200 40 l30 -10 l-10 30 l30 -10" fill="none" stroke="#17132e" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -73,20 +73,20 @@ export function ChallengeCard({ id, className }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[2rem] border-2 border-transparent px-6 pt-7 pb-6 text-center clay-color [--tint:var(--color-sun)] animate-card-flip",
+        "relative overflow-hidden rounded-2xl border-2 border-transparent px-6 pt-7 pb-6 text-center animate-card-flip",
         className,
       )}
       style={{ background: c.color, color: c.ink }}
     >
       <Motif motif={c.motif} />
       <span
-        className="relative mx-auto flex size-24 items-center justify-center rounded-full border-2 border-transparent bg-paper text-6xl clay animate-challenge-bounce"
+        className="relative mx-auto flex size-14 items-center justify-center rounded-full border-2 border-transparent bg-paper text-4xl box animate-challenge-bounce"
         aria-hidden
       >
         {c.emoji}
       </span>
-      <p className="relative mt-5 text-xs font-bold tracking-[0.2em] uppercase opacity-75">Drawing challenge</p>
-      <h2 className="relative mt-1 font-display text-[clamp(2.25rem,11vw,3.25rem)] leading-[0.95] font-extrabold tracking-tight">
+      <p className="relative mt-5 text-xs font-semibold opacity-75">Drawing challenge</p>
+      <h2 className="relative mt-1 font-display text-hero font-semibold">
         {c.name}
       </h2>
       <p className="relative mx-auto mt-3 max-w-xs text-base leading-snug font-medium opacity-90">{c.instruction}</p>
@@ -103,11 +103,11 @@ export function ChallengeBanner({ id, compact, className }) {
       className={cn("flex items-center gap-3 rounded-2xl border-2 border-transparent", compact ? "px-3 py-1.5" : "px-4 py-2.5", className)}
       style={{ background: c.color, color: c.ink }}
     >
-      <span className={cn("shrink-0 leading-none", compact ? "text-xl" : "text-3xl")} aria-hidden>
+      <span className={cn("shrink-0 leading-none", compact ? "text-lg" : "text-2xl")} aria-hidden>
         {c.emoji}
       </span>
       <span className="min-w-0 leading-tight">
-        <span className={cn("block font-display font-extrabold tracking-wide uppercase", compact ? "text-sm" : "text-lg")}>
+        <span className={cn("block font-display font-semibold  ", compact ? "text-sm" : "text-base")}>
           {c.name}
         </span>
         {!compact && <span className="block truncate text-sm font-medium opacity-90">{c.reminder}</span>}
@@ -144,14 +144,14 @@ export function ChallengePicker({ ids, value, onChange, label }) {
             onClick={() => toggle(id)}
             className={cn(
               "relative flex flex-col items-start gap-1.5 rounded-2xl border-2 p-3 text-left transition active:scale-[0.97]",
-              on ? "border-transparent clay" : "border-line bg-paper opacity-75 hover:opacity-100",
+              on ? "border-transparent box" : "border-line bg-paper opacity-75 hover:opacity-100",
             )}
             style={on ? { background: c.color, color: c.ink } : undefined}
           >
-            <span className="text-3xl leading-none" aria-hidden>
+            <span className="text-2xl leading-none" aria-hidden>
               {c.emoji}
             </span>
-            <span className="font-display text-base leading-tight font-extrabold">{c.name}</span>
+            <span className="font-display text-base leading-tight font-semibold">{c.name}</span>
             <span className="text-xs leading-snug opacity-80">{c.short}</span>
             <ChaosMeter level={c.difficulty} className="mt-0.5 opacity-80" />
             {on && (

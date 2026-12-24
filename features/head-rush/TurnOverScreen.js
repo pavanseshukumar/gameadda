@@ -31,17 +31,17 @@ export function TurnOverScreen({ state, dispatch }) {
     <GameShell teamColor={team.color}>
       {got ? <Confetti count={got * 6} /> : null}
 
-      <section className="relative pt-4 text-center sm:pt-10">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+      <section className="relative pt-4 text-center sm:pt-6">
+        <p className="anim-rise text-xs font-medium text-subtle">
           Round {state.round} · {state.turnEnd === "time" ? "Time’s up!" : "All words done!"}
         </p>
-        <h1 className="anim-rise mt-3 font-display text-[clamp(2.1rem,9vw,3.75rem)] leading-none tracking-[-0.02em]">
+        <h1 className="anim-rise mt-3 font-display text-title">
           {team.name} <span style={{ color: teamText(team.color) }}>got {got}</span>
         </h1>
         <p className="anim-rise mx-auto mt-2 max-w-md text-sm text-muted">Mis-swiped one? Tap it to fix before the points count.</p>
       </section>
 
-      <section className="card anim-rise mt-5 rounded-[1.75rem] p-3.5 sm:mt-8 sm:p-6" aria-label="Words this turn">
+      <section className="card anim-rise mt-5 rounded-2xl p-3.5 sm:mt-6 sm:p-6" aria-label="Words this turn">
         <ul className="flex flex-wrap justify-center gap-2">
           {state.results.map((r, i) => {
             const word = getWord(r.id);
@@ -52,8 +52,8 @@ export function TurnOverScreen({ state, dispatch }) {
                   type="button"
                   aria-pressed={correct}
                   onClick={() => dispatch({ type: ACTIONS.TOGGLE_RESULT, index: i })}
-                  className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition active:scale-95 ${
-                    correct ? "clay-color text-white" : "clay-well text-muted line-through decoration-2"
+                  className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition active:scale-95 ${
+                    correct ? "text-white" : "box-well text-muted line-through decoration-2"
                   }`}
                   style={correct ? { background: "var(--hit)", "--tint": "var(--hit-deep)" } : undefined}
                   aria-label={`${word?.text}: ${correct ? "got it" : "passed"}. Tap to change.`}
@@ -74,8 +74,8 @@ export function TurnOverScreen({ state, dispatch }) {
         {state.results.length === 0 ? <p className="text-center text-sm text-muted">No words played this turn.</p> : null}
       </section>
 
-      <section className="relative mt-6 sm:mt-8" aria-labelledby="standings-heading">
-        <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl tracking-tight">
+      <section className="relative mt-6 sm:mt-6" aria-labelledby="standings-heading">
+        <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg tracking-tight">
           Standings
         </h2>
         <Scoreboard variant="ranked" teams={standings} roundPoints={got ? { [team.id]: got } : {}} />
@@ -85,16 +85,16 @@ export function TurnOverScreen({ state, dispatch }) {
         <button
           type="button"
           autoFocus
-          className="btn btn-primary min-h-14 flex-col gap-0 px-5 py-2 text-base sm:min-h-16 sm:flex-1 sm:text-lg"
+          className="btn btn-primary min-h-12 flex-col gap-0 px-5 py-2 text-base sm:min-h-12 sm:flex-1"
           onClick={() => dispatch({ type: ACTIONS.NEXT_TURN, seed: Math.random() })}
         >
           <span className="flex items-center gap-2">
             {nextLabel} <ArrowRightIcon size={20} />
           </span>
-          {nextDetail ? <span className="max-w-full whitespace-normal text-xs font-semibold opacity-80 sm:text-sm">{nextDetail}</span> : null}
+          {nextDetail ? <span className="max-w-full whitespace-normal text-xs font-medium opacity-80 sm:text-sm">{nextDetail}</span> : null}
         </button>
         {last ? null : (
-          <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => setConfirmEnd(true)}>
+          <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
             <FlagIcon size={18} /> Finish game
           </button>
         )}

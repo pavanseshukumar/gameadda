@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented } from "@/components/ui/Controls";
 import { PERFECT_BONUS, SIZE_OPTIONS, SLOT_POINTS, SPREAD_OPTIONS, TURN_SECONDS_OPTIONS } from "@/lib/games/release-ladder/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const rulesFor = (solo) => [
   { title: "Mixed-up movies", body: "You get a handful of Telugu movies, with their stars, in a random order." },
@@ -30,7 +31,7 @@ export function SetupScreen({ initialTeams, initialSettings, pool, onStart }) {
       title={
         <>
           Release
-          <br />
+          {" "}
           <span className="text-accent-2">Ladder</span>
         </>
       }
@@ -39,9 +40,9 @@ export function SetupScreen({ initialTeams, initialSettings, pool, onStart }) {
       initialTeams={initialTeams}
       onStart={(drafts) => onStart(drafts, settings)}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div>
-          <h2 id="size-heading" className="px-1 font-display text-xl tracking-tight">
+          <h2 id="size-heading" className="px-1 font-display text-lg tracking-tight">
             Movies per ladder
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">More movies, more places to slip.</p>
@@ -49,7 +50,7 @@ export function SetupScreen({ initialTeams, initialSettings, pool, onStart }) {
         </div>
 
         <div>
-          <h2 id="spread-heading" className="px-1 font-display text-xl tracking-tight">
+          <h2 id="spread-heading" className="px-1 font-display text-lg tracking-tight">
             Difficulty
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">How close the release years can be.</p>
@@ -62,15 +63,15 @@ export function SetupScreen({ initialTeams, initialSettings, pool, onStart }) {
         </div>
 
         <div>
-          <h2 id="timer-heading" className="px-1 font-display text-xl tracking-tight">
+          <h2 id="timer-heading" className="px-1 font-display text-lg tracking-tight">
             Turn timer
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">When it runs out, your ladder locks in as it is.</p>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={settings.turnSeconds}
             onChange={(value) => set("turnSeconds", value)}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: s ? `${s}s` : "Off" }))}
+            options={TURN_SECONDS_OPTIONS}
           />
         </div>
       </section>

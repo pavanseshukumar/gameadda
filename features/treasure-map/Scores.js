@@ -5,7 +5,7 @@ export function Scores({ state, className = "" }) {
   return (
     <ul className={`flex flex-wrap justify-center gap-2 ${className}`} aria-label="Scores">
       {selectStandings(state).map((p) => (
-        <li key={p.id} className="rounded-full bg-panel px-3 py-1 text-sm font-bold shadow-sm">
+        <li key={p.id} className="rounded-full bg-panel px-3 py-1 text-sm font-semibold">
           <span style={{ color: p.color }}>{p.name}</span> <span className="tabular-nums">{p.score}</span>
         </li>
       ))}

@@ -28,33 +28,33 @@ export function FinalResults({ teams, rounds, onPlayAgain }) {
       : "No points this time";
 
   return (
-    <GameShell teamColor={champion?.color ?? "#a78bfa"}>
+    <GameShell teamColor={champion?.color}>
       {leaders.length ? <Confetti count={60} /> : null}
 
-      <section className="relative pt-8 text-center sm:pt-14">
+      <section className="relative pt-4 text-center sm:pt-8">
         <div
-          className="clay-color anim-pop mx-auto grid size-24 place-items-center rounded-[2rem]"
+          className="anim-pop mx-auto grid size-16 place-items-center rounded-2xl"
           style={{ color: champion ? teamInk(champion.color) : "#fff", background: champion?.color ?? "var(--accent)", "--tint": champion?.color ?? "var(--accent)" }}
         >
-          <TrophyIcon size={44} />
+          <TrophyIcon size={30} />
         </div>
-        <p className="anim-rise mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+        <p className="anim-rise mt-6 text-xs font-medium text-subtle">
           Final results · {rounds} {rounds === 1 ? "round" : "rounds"}
         </p>
-        <h1 className="anim-rise mt-3 font-display text-[clamp(2.2rem,7vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
+        <h1 className="anim-rise mt-3 font-display text-title font-semibold">
           {headline}
         </h1>
       </section>
 
-      <section className="relative mt-10">
+      <section className="relative mt-6">
         <Scoreboard variant="ranked" teams={teams} />
       </section>
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg" onClick={onPlayAgain}>
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={onPlayAgain}>
           <RefreshIcon size={20} /> Play again
         </button>
-        <Link href="/" className="btn btn-secondary h-14 px-8 text-base sm:h-16">
+        <Link href="/" className="btn btn-secondary h-12 px-8 text-base">
           All games
         </Link>
       </div>

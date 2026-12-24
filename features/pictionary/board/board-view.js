@@ -179,7 +179,7 @@ function Space({ space, x, y, landing }) {
 export function BoardLegend({ board }) {
   const ids = [...new Set(board.filter((s) => s.category).map((s) => s.category))];
   return (
-    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm font-semibold text-ink-soft">
+    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm font-medium text-ink-soft">
       {ids.map((id) => (
         <li key={id} className="inline-flex items-center gap-1.5">
           <span className="size-3 rounded-[4px] border-2 border-transparent" style={{ background: getCategory(id).color }} />

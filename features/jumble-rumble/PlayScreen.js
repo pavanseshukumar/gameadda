@@ -13,6 +13,7 @@ import { CluePicker, ShownClues } from "@/components/game/CluePicker";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { BackspaceIcon, BulbIcon, EyeIcon, PauseIcon, ShuffleIcon } from "@/components/ui/icons";
 import { ReadyCard, SoloScore, WordShape } from "@/components/game/ReadyCard";
+import { TimePicker } from "@/components/ui/TimePicker";
 import { useClock } from "@/lib/games/core/useClock";
 import { availableClues } from "@/lib/games/core/movieClues";
 import {
@@ -20,6 +21,7 @@ import {
   HINT_COST,
   MAX_HINTS,
   TURN,
+  TURN_SECONDS_OPTIONS,
   hintsCounted,
   potentialBase,
   remainingMs,
@@ -135,7 +137,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -174,11 +176,11 @@ export function PlayScreen({ state, dispatch }) {
             <section
               aria-label="Puzzle"
               key={wrongShake ? `miss-${event.seq}` : "board"}
-              className={`card mt-3 rounded-[1.5rem] px-3 pb-3 pt-3 sm:mt-5 sm:rounded-[2rem] sm:px-8 sm:py-7 lg:mt-0 ${wrongShake ? "anim-shake" : ""}`}
+              className={`card mt-3 rounded-2xl px-3 pb-3 pt-3 sm:mt-5 sm:px-8 sm:py-7 lg:mt-0 ${wrongShake ? "anim-shake" : ""}`}
             >
               {/* What it's worth + hint buttons. */}
               <div className="mb-3 flex items-center justify-between gap-2 px-0.5 sm:mb-5">
-                <p className="min-w-0 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">
+                <p className="min-w-0 text-xs font-medium text-subtle">
                   <span className="hidden sm:inline">Unscramble · </span>
                   <span className="tabular-nums text-accent-3">
                     {state.steal ? "½ × (" : ""}
@@ -252,7 +254,17 @@ export function PlayScreen({ state, dispatch }) {
           <p className="mt-3 text-sm text-muted">
             {wordLengths.length === 1 ? "One word" : `${wordLengths.length} words`} · {state.tiles.length} letters
           </p>
-          {state.steal ? <p className="mt-1 text-sm font-semibold text-accent-3">Half the time, half the points</p> : null}
+          {state.steal ? (
+            <p className="mt-1 text-sm font-medium text-accent-3">Half the time, half the points</p>
+          ) : (
+            <div className="mt-6 text-left">
+              <h3 id="turn-time" className="mb-2 px-1 font-display font-semibold">
+                Time for this turn
+              </h3>
+              <TimePicker labelledBy="turn-time" value={state.settings.turnSeconds} onChange={(seconds) => act(ACTIONS.SET_TIME, { seconds })} options={TURN_SECONDS_OPTIONS} />
+              <p className="mt-2 px-1 text-xs text-muted">Stays set for the next rounds too.</p>
+            </div>
+          )}
         </ReadyCard>
       )}
 

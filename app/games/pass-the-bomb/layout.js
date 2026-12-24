@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#fff1e6",
-};
+export const viewport = gameViewport("pass-the-bomb");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-fuse flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="fuse" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="pass-the-bomb">{children}</GameTheme>;
 }

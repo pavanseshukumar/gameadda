@@ -1,104 +1,70 @@
 /*
- * Per-game themes. Every game uses the same clay components (app/globals.css); a theme
- * changes only colours and the display face, by redefining the tokens on a wrapper
- * class set in the game's route layout (app/games/<slug>/layout.js). The hub shows
- * each game card in its theme too.
+ * Per-game looks. Every game uses the same flat "game box" components (app/globals.css).
  *
- * Every theme is a light pastel take on its game's original mood, so a game's
- * identity is the same on every device. Text tokens are ≥ 4.5:1 on the background
- * and panel (checked with scripts in review, not by eye).
+ * Its colours come from the hub: `hue-*` is its card's colour and `pop-*` its second
+ * colour, both set in lib/games/registry.js and defined in app/globals.css. `.game-theme`
+ * below turns the two into every token the components use, so a new game needs no palette.
+ * Text tokens are ≥ 4.5:1 on the page, panels and wells for every colour.
  *
- * Token guide:
- *   --shade               the deep tint every clay shadow, hairline and well is mixed from
- *   --panel / --well      raised clay surface / recessed input fill
- *   --select-*            selected segmented option (a raised coloured pill)
- *   --btn-primary-*       main action fill, text and the colour of its soft drop shadow
- *   --key-bg / --key-fg   keyboard keys and letter tiles
- *   --blob-a / --blob-b   the two soft colour blobs behind the page
+ * `theme-*` adds only what is particular to one game: the face its title is set in (`.font-title`)
+ * and its props
+ * (a marquee, a bomb, a felt table). Props use the same tokens, never their own palette,
+ * except where a colour means something in the rules (hot to cold, Quick Draw's signals).
+ *
+ *   --hue / --hue-ink     the game's colour, and text on it: top bar, main button, big props
+ *   --deep / --page       that colour dark enough for text, and pale enough for the page
+ *   --pop / --pop-ink     the second colour, and text on it: selected options, prop details
+ *   --pop-deep            the second colour as text
+ *   --night               the near-black for dark screens and props
  */
 
 .game-theme {
+  --background: var(--page);
+  --foreground: #17132e;
+  --night: #17132e;
+  --panel: #ffffff;
+  --well: color-mix(in oklab, var(--deep) 7%, var(--page));
+  --shade: var(--deep);
+  --fg-muted: #4a4560;
+  --fg-subtle: #5b5672;
+
+  --accent: var(--deep);
+  --accent-2: var(--pop-deep);
+  --accent-2-ink: #fff;
+  --accent-3: #944400;
+  --accent-3-ink: #fff;
+  --hit: #0b6b34;
+  --hit-deep: #07461f;
+  --miss: #b81f35;
+  --miss-deep: #7d1123;
+
+  --select-bg: var(--pop);
+  --select-fg: var(--pop-ink);
+  --select-mark: var(--pop-deep);
+  --btn-primary-bg: var(--hue);
+  --btn-primary-fg: var(--hue-ink);
+  --btn-primary-depth: color-mix(in oklab, var(--hue) 72%, black);
+
+  --key-bg: color-mix(in oklab, var(--pop) 24%, white);
+  --key-fg: #17132e;
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #17132e;
+  --team-text-mix: 48%;
+  /* Until a screen sets whose turn it is. */
+  --team: var(--deep);
+
   color: var(--foreground);
   background-color: var(--background);
 }
 
-/* ── Jumble Rumble · "Tabletop": sand table, maple letter blocks ─────────── */
+/* ── Jumble Rumble · "Tabletop" ── */
 .theme-tabletop {
-  color-scheme: light;
-  --background: #f6ecdc;
-  --foreground: #2a1d10;
-  --panel: #fffaf2;
-  --well: #efe2cc;
-  --shade: #8a5a2b;
-  --fg-muted: #574431;
-  --fg-subtle: #6e5741;
-
-  --accent: #b9391a;
-  --accent-2: #0d7470;
-  --accent-2-ink: #fff;
-  --accent-3: #a04c06;
-  --accent-3-ink: #fff;
-  --hit: #1a8a45;
-  --hit-deep: #0f6630;
-  --miss: #d0362a;
-  --miss-deep: #8f1a12;
-
-  --select-bg: #d9573c;
-  --select-fg: #fff;
-  --select-mark: #d9573c;
-  --btn-primary-bg: #d9573c;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #a8381f;
-  /* Maple blocks. */
-  --key-bg: #fadfae;
-  --key-fg: #3a2410;
-
-  --tile-revealed: #fffaf2;
-  --tile-revealed-fg: #2a1d10;
-  --blob-a: #ffd2b8;
-  --blob-b: #c7ece6;
-  --stage-glow: 18%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-tabletop), system-ui, sans-serif;
+  --font-title-face: var(--font-tabletop), system-ui, sans-serif;
 }
 
-/* ── Poster Puzzle · "Marquee": popcorn butter and cherry-red velvet ──────── */
+/* ── Poster Puzzle · "Marquee" ── */
 .theme-marquee {
-  color-scheme: light;
-  --background: #fdf0d6;
-  --foreground: #2e1a0e;
-  --panel: #fffaee;
-  --well: #f6e4c2;
-  --shade: #8a4a1e;
-  --fg-muted: #5c4130;
-  --fg-subtle: #765a44;
-
-  --accent: #b5321f;
-  --accent-2: #c0302a;
-  --accent-2-ink: #fff;
-  --accent-3: #9a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d8392f;
-  --miss-deep: #a3221a;
-
-  --select-bg: #c93a2c;
-  --select-fg: #fff;
-  --select-mark: #e0a12a;
-  --btn-primary-bg: #c93a2c;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #9a2318;
-  --key-bg: #fffbf2;
-  --key-fg: #2e1a0e;
-
-  --tile-revealed: #fffaee;
-  --tile-revealed-fg: #2e1a0e;
-  --blob-a: #ffd0c4;
-  --blob-b: #ffe6a3;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-marquee), "Arial Narrow", sans-serif;
+  --font-title-face: var(--font-marquee), "Arial Narrow", sans-serif;
 }
 /* Bulbs around the poster, like a cinema marquee (Poster Puzzle only). */
 .marquee-frame {
@@ -106,50 +72,12 @@
   border-radius: 1.6rem;
   background:
     radial-gradient(circle, #fff6d6 0 2.4px, rgb(255 200 90 / 0.55) 3.2px, transparent 4.6px) 0 0 / 16px 16px,
-    #d9493a;
-  box-shadow:
-    0 16px 30px -14px rgb(154 35 24 / 0.55),
-    inset 6px 6px 12px -6px rgb(255 255 255 / 0.5),
-    inset -6px -6px 12px -6px rgb(0 0 0 / 0.25);
+    var(--hue);
 }
 
-/* ── Hot & Cold · "Thermal": ice-blue to peach, a pastel heat spectrum ───── */
+/* ── Hot & Cold · "Thermal" ── */
 .theme-thermal {
-  color-scheme: light;
-  --background: #e6f0fb;
-  --foreground: #0f2740;
-  --panel: #f8fbff;
-  --well: #dbe7f5;
-  --shade: #2d5a85;
-  --fg-muted: #34506b;
-  --fg-subtle: #4b6680;
-
-  --accent: #1a6fa8;
-  --accent-2: #b03e12;
-  --accent-2-ink: #fff;
-  --accent-3: #9a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #dc3d3d;
-  --miss-deep: #a51f1f;
-
-  --select-bg: #1a6fa8;
-  --select-fg: #fff;
-  --select-mark: #f08a5d;
-  --btn-primary-bg: linear-gradient(110deg, #8fdcf5, #ffe08a 55%, #ffab80);
-  --btn-primary-fg: #0f2740;
-  --btn-primary-depth: #e08a5a;
-  --key-bg: #fbfdff;
-  --key-fg: #0f2740;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #0f2740;
-  --blob-a: #ffd8c2;
-  --blob-b: #bfe7f7;
-  --stage-glow: 24%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-thermal), system-ui, sans-serif;
+  --font-title-face: var(--font-thermal), system-ui, sans-serif;
 }
 /* A thin cold → hot spectrum across the top of every Hot & Cold screen. */
 .theme-thermal .stage::after {
@@ -162,536 +90,71 @@
   background: linear-gradient(90deg, #7cb8fa, #5fdcef 25%, #fcd060 50%, #fb9a5a 75%, #f26b6b);
 }
 
-/* ── Tune In · "FM dial": cool faceplate, electric blue, coral needle ──────── */
+/* ── Tune In · "FM dial" ── */
 .theme-dial {
-  color-scheme: light;
-  --background: #e6ecf5;
-  --foreground: #0d1626;
-  --panel: #fbfcff;
-  --well: #dce3ee;
-  --shade: #2c3e66;
-  --fg-muted: #3c4859;
-  --fg-subtle: #536073;
-
-  --accent: #2346e0;
-  --accent-2: #b5301a;
-  --accent-2-ink: #fff;
-  --accent-3: #b13c0b;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #0f5f2c;
-  --miss: #d42a2a;
-  --miss-deep: #8c1414;
-
-  --select-bg: #2346e0;
-  --select-fg: #fff;
-  --select-mark: #e2432a;
-  --btn-primary-bg: #2f52e6;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #1a36b8;
-  --key-bg: #ffffff;
-  --key-fg: #0d1626;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #0d1626;
-  --blob-a: #ffd2c8;
-  --blob-b: #c9d6ff;
-  --stage-glow: 18%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-dial), system-ui, sans-serif;
+  --font-title-face: var(--font-dial), system-ui, sans-serif;
 }
 /* Unbounded is wide: pull headings in a touch so long team names still fit. */
-.theme-dial .font-display {
+.theme-dial .font-title {
   letter-spacing: -0.02em;
 }
 
-/* ── Imposter · "Hideout": lilac room, lime signal and alarm red ────────── */
+/* ── Imposter · "Hideout" ── */
 .theme-hideout {
-  color-scheme: light;
-  --background: #eeeaf8;
-  --foreground: #241c3d;
-  --panel: #fbfaff;
-  --well: #e2ddf2;
-  --shade: #4a3d7a;
-  --fg-muted: #4b4466;
-  --fg-subtle: #635c80;
-
-  --accent: #4f6b00;
-  --accent-2: #bf2548;
-  --accent-2-ink: #fff;
-  --accent-3: #4f6b00;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d42f55;
-  --miss-deep: #a3203a;
-
-  --select-bg: #3a2f66;
-  --select-fg: #fff;
-  --select-mark: #8fb81a;
-  --btn-primary-bg: #c8f05a;
-  --btn-primary-fg: #1f2605;
-  --btn-primary-depth: #8fb81a;
-  --key-bg: #fdfcff;
-  --key-fg: #241c3d;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #241c3d;
-  --blob-a: #e2f7b0;
-  --blob-b: #ffc8d6;
-  --stage-glow: 26%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-hideout), system-ui, sans-serif;
+  --font-title-face: var(--font-hideout), system-ui, sans-serif;
 }
 
-/* ── Fill the Film · "Listings": newsprint cream, ink and red ─────────────── */
+/* ── Fill the Film · "Listings" ── */
 .theme-listings {
-  color-scheme: light;
-  --background: #f4eee3;
-  --foreground: #1d1a16;
-  --panel: #fdfaf4;
-  --well: #ebe2d2;
-  --shade: #6b5233;
-  --fg-muted: #4f483d;
-  --fg-subtle: #665d4f;
-
-  --accent: #c32f27;
-  --accent-2: #c32f27;
-  --accent-2-ink: #fff;
-  --accent-3: #9a4a00;
-  --accent-3-ink: #fff;
-  --hit: #1a7f43;
-  --hit-deep: #0f5e30;
-  --miss: #c32f27;
-  --miss-deep: #861b15;
-
-  --select-bg: #2b2620;
-  --select-fg: #fdfaf4;
-  --select-mark: #c32f27;
-  --btn-primary-bg: #c9362d;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #8f1d16;
-  --key-bg: #fffdf8;
-  --key-fg: #1d1a16;
-
-  --tile-revealed: #2b2620;
-  --tile-revealed-fg: #fdfaf4;
-  --blob-a: #f8d0c8;
-  --blob-b: #e8e0cf;
-  --stage-glow: 12%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-listings), Georgia, serif;
+  --font-title-face: var(--font-listings), Georgia, serif;
 }
 
-/* ── Frozen Brains · "Frost": an ice-blue morning, deep navy ink ───────── */
+/* ── Frozen Brains · "Frost" ── */
 .theme-frost {
-  color-scheme: light;
-  --background: #e3f1fa;
-  --foreground: #0b2236;
-  --panel: #f8fcff;
-  --well: #d4e8f4;
-  --shade: #2d6688;
-  --fg-muted: #2c4a61;
-  --fg-subtle: #435f74;
-
-  --accent: #0369a1;
-  --accent-2: #0470a8;
-  --accent-2-ink: #fff;
-  --accent-3: #a14b07;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #0f5f2d;
-  --miss: #be123c;
-  --miss-deep: #881030;
-
-  --select-bg: #0b5f8a;
-  --select-fg: #fff;
-  --select-mark: #38bdf8;
-  --btn-primary-bg: #6ccdf7;
-  --btn-primary-fg: #062033;
-  --btn-primary-depth: #2a9fd4;
-  --key-bg: #f2faff;
-  --key-fg: #0b2236;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #0b2236;
-  --blob-a: #d6ecff;
-  --blob-b: #d9f6f0;
-  --stage-glow: 18%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-frost), system-ui, sans-serif;
+  --font-title-face: var(--font-frost), system-ui, sans-serif;
 }
 
-/* ── Head Rush · "Carnival": peach fairground, tangerine and berry ────────── */
+/* ── Head Rush · "Carnival" ── */
 .theme-carnival {
-  color-scheme: light;
-  --background: #fff0e4;
-  --foreground: #2b1630;
-  --panel: #fffaf6;
-  --well: #f7e1d3;
-  --shade: #8a4b3a;
-  --fg-muted: #57404f;
-  --fg-subtle: #6e5664;
-
-  --accent: #b83c0a;
-  --accent-2: #b3245f;
-  --accent-2-ink: #fff;
-  --accent-3: #9a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d6334a;
-  --miss-deep: #a3203a;
-
-  --select-bg: #b83c0a;
-  --select-fg: #fff;
-  --select-mark: #ff8a4c;
-  --btn-primary-bg: #ff8a4c;
-  --btn-primary-fg: #2b1105;
-  --btn-primary-depth: #d9602a;
-  --key-bg: #fffdfb;
-  --key-fg: #2b1630;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #2b1630;
-  --blob-a: #ffcfb0;
-  --blob-b: #e6d2ff;
-  --stage-glow: 24%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-carnival), system-ui, sans-serif;
-  /* Lilita One has one (already heavy) weight: never let the browser fake a bold
-     on top of it, which smudges the letters (e.g. the hub card's font-bold title). */
+  --font-title-face: var(--font-carnival), system-ui, sans-serif;
   font-synthesis-weight: none;
 }
 
-/* ── Twin Hunt · "Playroom": sand table, indigo card backs, every pair its own colour ── */
+/* ── Twin Hunt · "Playroom" ── */
 .theme-playroom {
-  color-scheme: light;
-  --background: #f4efe6;
-  --foreground: #1e2240;
-  --panel: #fffcf7;
-  --well: #e9e2d5;
-  --shade: #4c4870;
-  --fg-muted: #474766;
-  --fg-subtle: #5c5b78;
-
-  --accent: #3b44b0;
-  --accent-2: #b3361d;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5300;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d6334a;
-  --miss-deep: #a3203a;
-
-  --select-bg: #3b44b0;
-  --select-fg: #fff;
-  --select-mark: #ff9f6b;
-  --btn-primary-bg: #ff9f6b;
-  --btn-primary-fg: #2a1206;
-  --btn-primary-depth: #e0743b;
-  --key-bg: #fffdf9;
-  --key-fg: #1e2240;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #1e2240;
-  --blob-a: #ffd9c2;
-  --blob-b: #d6d9ff;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-playroom), system-ui, sans-serif;
+  --font-title-face: var(--font-playroom), system-ui, sans-serif;
 }
 
-/* ── Release Ladder · "Box office": mint ticket stock, teal ink, marigold stubs ── */
+/* ── Release Ladder · "Box office" ── */
 .theme-boxoffice {
-  color-scheme: light;
-  --background: #e6f2ee;
-  --foreground: #11302b;
-  --panel: #fbfffd;
-  --well: #d3e8e1;
-  --shade: #2c6159;
-  --fg-muted: #35524c;
-  --fg-subtle: #48645e;
-
-  --accent: #0f6b63;
-  --accent-2: #b8401a;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5300;
-  --accent-3-ink: #fff;
-  --hit: #1a8a4c;
-  --hit-deep: #137a3f;
-  --miss: #c92a42;
-  --miss-deep: #a3203a;
-
-  --select-bg: #0f6b63;
-  --select-fg: #fff;
-  --select-mark: #ffb547;
-  --btn-primary-bg: #ffb547;
-  --btn-primary-fg: #2a1700;
-  --btn-primary-depth: #d98c1a;
-  --key-bg: #fbfffd;
-  --key-fg: #11302b;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #11302b;
-  --blob-a: #ffe1b0;
-  --blob-b: #bfe6dc;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-boxoffice), system-ui, sans-serif;
-  /* Righteous has one weight: don't let the browser fake a bold on top of it. */
+  --font-title-face: var(--font-boxoffice), system-ui, sans-serif;
   font-synthesis-weight: none;
 }
 
-/* ── Hi-Lo · "Felt": a sage card-room table, deep green ink, card red and gold ── */
+/* ── Hi-Lo · "Felt" ── */
 .theme-felt {
-  color-scheme: light;
-  --background: #e8f1ea;
-  --foreground: #13261b;
-  --panel: #fbfdfb;
-  --well: #d8e8dc;
-  --shade: #2c5a3f;
-  --fg-muted: #3a5545;
-  --fg-subtle: #4c6757;
-
-  --accent: #1f7a4d;
-  --accent-2: #b8102b;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d23545;
-  --miss-deep: #a11f2f;
-
-  --select-bg: #1f7a4d;
-  --select-fg: #fff;
-  --select-mark: #f2c14e;
-  --btn-primary-bg: #f2c14e;
-  --btn-primary-fg: #2a1e00;
-  --btn-primary-depth: #c99a1e;
-  --key-bg: #fffefb;
-  --key-fg: #13261b;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #13261b;
-  --blob-a: #c4e3cd;
-  --blob-b: #f6e2b0;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-felt), Georgia, serif;
-
-  --card-back: #1f6e48;
-  --felt-ink: #ecf7ef;
+  --font-title-face: var(--font-felt), Georgia, serif;
 }
 
-/* ── Music Director · "Studio": lavender mixing desk, deep indigo, a gold fader ── */
+/* ── Music Director · "Studio" ── */
 .theme-studio {
-  color-scheme: light;
-  --background: #efeaf7;
-  --foreground: #1c1838;
-  --panel: #fbf9ff;
-  --well: #e2dbf0;
-  --shade: #43386e;
-  --fg-muted: #4a4568;
-  --fg-subtle: #5d587a;
-
-  --accent: #4c3bc9;
-  --accent-2: #4c3bc9;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d23545;
-  --miss-deep: #a11f2f;
-
-  --select-bg: #4c3bc9;
-  --select-fg: #fff;
-  --select-mark: #f2c14e;
-  --btn-primary-bg: #f2c14e;
-  --btn-primary-fg: #241a00;
-  --btn-primary-depth: #c99a1e;
-  --key-bg: #ffffff;
-  --key-fg: #1c1838;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #1c1838;
-  --blob-a: #d6ccff;
-  --blob-b: #ffe6a8;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-dial), system-ui, sans-serif;
+  --font-title-face: var(--font-dial), system-ui, sans-serif;
 }
 
-/* ── Name the Singer · "Mic": warm coral stage light, plum ink, a mint button ── */
+/* ── Name the Singer · "Mic" ── */
 .theme-mic {
-  color-scheme: light;
-  --background: #fbeee6;
-  --foreground: #2b1424;
-  --panel: #fffaf6;
-  --well: #f3ddd1;
-  --shade: #7a3e45;
-  --fg-muted: #57404d;
-  --fg-subtle: #6c5462;
-
-  --accent: #b8325a;
-  --accent-2: #b8325a;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5300;
-  --accent-3-ink: #fff;
-  --hit: #1f9555;
-  --hit-deep: #137a3f;
-  --miss: #d23545;
-  --miss-deep: #a11f2f;
-
-  --select-bg: #b8325a;
-  --select-fg: #fff;
-  --select-mark: #5ee0b4;
-  --btn-primary-bg: #5ee0b4;
-  --btn-primary-fg: #0c2a20;
-  --btn-primary-depth: #2fb88a;
-  --key-bg: #fffdfb;
-  --key-fg: #2b1424;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #2b1424;
-  --blob-a: #ffc7b8;
-  --blob-b: #c9f2e3;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-carnival), system-ui, sans-serif;
+  --font-title-face: var(--font-carnival), system-ui, sans-serif;
   font-synthesis-weight: none;
 }
 
-/* ── Pictionary Party · its colours, for its card on the hub ──────────────── */
-.theme-paper {
-  color-scheme: light;
-  --background: #fbf5ea;
-  --foreground: #1b2140;
-  --panel: #fffdf8;
-  --well: #f3e9d6;
-  --shade: #6b5a3a;
-  --fg-muted: #4a5175;
-  --fg-subtle: #5a6080;
-  --select-bg: #1b2140;
-  --select-fg: #fbf5ea;
-  --select-mark: #f2b01e;
-  --btn-primary-bg: #2e6be6;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #1d4fb8;
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #1b2140;
-  --blob-a: #fde4a6;
-  --blob-b: #cfe0ff;
-}
-
-/* Page background and overscroll per game. `data-page` is set by <PageTheme> in each
-   game's layout and cleared when the route is hidden, so it never leaks onto the hub. */
-html[data-page="tabletop"],
-html[data-page="tabletop"] body { background: #f6ecdc; }
-html[data-page="marquee"],
-html[data-page="marquee"] body { background: #fdf0d6; }
-html[data-page="thermal"],
-html[data-page="thermal"] body { background: #e6f0fb; }
-html[data-page="dial"],
-html[data-page="dial"] body { background: #e6ecf5; }
-html[data-page="hideout"],
-html[data-page="hideout"] body { background: #eeeaf8; }
-html[data-page="listings"],
-html[data-page="listings"] body { background: #f4eee3; }
-html[data-page="frost"],
-html[data-page="frost"] body { background: #e3f1fa; }
-html[data-page="carnival"],
-html[data-page="carnival"] body { background: #fff0e4; }
-html[data-page="playroom"],
-html[data-page="playroom"] body { background: #f4efe6; }
-html[data-page="boxoffice"],
-html[data-page="boxoffice"] body { background: #e6f2ee; }
-html[data-page="felt"],
-html[data-page="felt"] body { background: #e8f1ea; }
-html[data-page="studio"],
-html[data-page="studio"] body { background: #efeaf7; }
-html[data-page="mic"],
-html[data-page="mic"] body { background: #fbeee6; }
-
-/* ── Star Trio · "Billing": a cream film poster, maroon type, a gold credit block ── */
+/* ── Star Trio · "Billing" ── */
 .theme-billing {
-  color-scheme: light;
-  --background: #f7efe2;
-  --foreground: #2a1414;
-  --panel: #fffaf2;
-  --well: #efe2cd;
-  --shade: #6b2a24;
-  --fg-muted: #4f3530;
-  --fg-subtle: #6a4b44;
-
-  --accent: #8c1c2b;
-  --accent-2: #9b1d3a;
-  --accent-2-ink: #fff;
-  --accent-3: #7a4f00;
-  --accent-3-ink: #fff;
-  --hit: #1f8a4f;
-  --hit-deep: #13703c;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #8c1c2b;
-  --select-fg: #fff;
-  --select-mark: #f2b632;
-  --btn-primary-bg: #f2b632;
-  --btn-primary-fg: #2a1414;
-  --btn-primary-depth: #c98d12;
-  --key-bg: #fffdf8;
-  --key-fg: #2a1414;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #2a1414;
-  --blob-a: #f6d9a8;
-  --blob-b: #f1c4c4;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-marquee), system-ui, sans-serif;
+  --font-title-face: var(--font-marquee), system-ui, sans-serif;
 }
 
-/* ── Director's Cut · "Clapper": slate grey, clapperboard stripes, a red take marker ── */
+/* ── Director's Cut · "Clapper" ── */
 .theme-clapper {
-  color-scheme: light;
-  --background: #eceef1;
-  --foreground: #15181d;
-  --panel: #fbfbfc;
-  --well: #dfe2e7;
-  --shade: #3a414c;
-  --fg-muted: #3c4450;
-  --fg-subtle: #525b68;
-
-  --accent: #2b4c7e;
-  --accent-2: #c2362b;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f8a4f;
-  --hit-deep: #13703c;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #15181d;
-  --select-fg: #fff;
-  --select-mark: #ffd23f;
-  --btn-primary-bg: #ffd23f;
-  --btn-primary-fg: #15181d;
-  --btn-primary-depth: #d1a514;
-  --key-bg: #ffffff;
-  --key-fg: #15181d;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #15181d;
-  --blob-a: #cfd6e2;
-  --blob-b: #f6d3cf;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-hideout), system-ui, sans-serif;
+  --font-title-face: var(--font-hideout), system-ui, sans-serif;
 }
 /* Clapperboard stripes across the top of every Director's Cut screen. */
 .theme-clapper .stage::after {
@@ -701,7 +164,7 @@ html[data-page="mic"] body { background: #fbeee6; }
   height: 6px;
   z-index: 50;
   pointer-events: none;
-  background: repeating-linear-gradient(-45deg, #15181d 0 12px, #fbfbfc 12px 24px);
+  background: repeating-linear-gradient(-45deg, var(--night) 0 12px, #ffffff 12px 24px);
 }
 
 /* The credits block the names sit in (Star Trio and Director's Cut). */
@@ -710,16 +173,16 @@ html[data-page="mic"] body { background: #fbeee6; }
   border: 2px solid color-mix(in srgb, var(--shade) 22%, transparent);
 }
 .theme-billing .billing-screen {
-  background: linear-gradient(180deg, #fff6e4, #f6e3c2);
-  border-color: #e0bf7a;
+  background: color-mix(in oklab, var(--pop) 28%, white);
+  border-color: var(--pop);
 }
 .theme-clapper .billing-screen {
-  background: #1d2128;
-  border-color: #1d2128;
-  color: #f4f5f7;
-  --fg-subtle: #a9b1bd;
+  background: var(--night);
+  border-color: var(--night);
+  color: #ffffff;
+  --fg-subtle: #b9b4cc;
 }
-.theme-clapper .billing-screen .text-accent-2 { color: #ffd23f; }
+.theme-clapper .billing-screen .text-accent-2 { color: var(--hue); }
 .billing-name {
   overflow-wrap: anywhere;
   letter-spacing: 0.02em;
@@ -735,57 +198,18 @@ html[data-page="mic"] body { background: #fbeee6; }
   opacity: 0.25;
 }
 
-html[data-page="billing"],
-html[data-page="billing"] body { background: #f7efe2; }
-html[data-page="clapper"],
-html[data-page="clapper"] body { background: #eceef1; }
-
-/* ── Missing Link · "Corkboard": a detective's pinboard, index cards and red string ── */
+/* ── Missing Link · "Corkboard" ── */
 .theme-corkboard {
-  color-scheme: light;
-  --background: #efe6d8;
-  --foreground: #2b1f14;
-  --panel: #fffbf3;
-  --well: #e6d6bd;
-  --shade: #6b4a2a;
-  --fg-muted: #4e3b2a;
-  --fg-subtle: #6a5440;
-
-  --accent: #9c2b23;
-  --accent-2: #b3261e;
-  --accent-2-ink: #fff;
-  --accent-3: #7a4a00;
-  --accent-3-ink: #fff;
-  --hit: #1f8a4f;
-  --hit-deep: #13703c;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #9c2b23;
-  --select-fg: #fff;
-  --select-mark: #f3c74f;
-  --btn-primary-bg: #e2493b;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #a52a20;
-  --key-bg: #fffdf8;
-  --key-fg: #2b1f14;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #2b1f14;
-  --blob-a: #e9cfa4;
-  --blob-b: #f2c0b8;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-listings), Georgia, serif;
+  --font-title-face: var(--font-listings), Georgia, serif;
 }
 
-/* The pinboard and its three index cards, joined by a red string (Missing Link). */
+/* The pinboard and its three index cards, joined by a string (Missing Link). */
 .link-board {
   position: relative;
-  background: #c9a774;
-  background-image: radial-gradient(rgba(80, 50, 20, 0.18) 1px, transparent 1.4px);
+  background: var(--hue);
+  background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.4px);
   background-size: 9px 9px;
-  box-shadow: inset 0 0 0 3px #8d6a3d;
+  box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--hue) 72%, black);
 }
 .link-board ol { position: relative; }
 .link-board ol::before {
@@ -795,8 +219,7 @@ html[data-page="clapper"] body { background: #eceef1; }
   top: 1rem;
   bottom: 1rem;
   width: 2px;
-  background: #c62828;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+  background: var(--night);
 }
 /* Compact cards on phones: the string runs through their smaller number dots. */
 .link-board ol[data-size="md"]::before { left: 1.375rem; top: 0.75rem; bottom: 0.75rem; }
@@ -805,66 +228,32 @@ html[data-page="clapper"] body { background: #eceef1; }
 }
 .link-ticket {
   position: relative;
-  background: #fffdf6;
-  box-shadow: 0 2px 0 rgba(60, 40, 20, 0.25), 0 6px 14px -8px rgba(60, 40, 20, 0.5);
+  background: #ffffff;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
 }
 .link-board .link-ticket:nth-child(odd) { transform: rotate(-0.6deg); }
 .link-board .link-ticket:nth-child(even) { transform: rotate(0.6deg); }
 .link-ticket-num {
   position: relative;
-  background: #c62828;
+  background: var(--night);
   color: #fff;
 }
 
-/* ── Scorecard, Stat Duel · "Pitch": a cricket scoreboard, white figures on green ── */
+/* ── Scorecard, Stat Duel · "Pitch" ── */
 .theme-pitch {
-  color-scheme: light;
-  --background: #eef3e8;
-  --foreground: #142218;
-  --panel: #fbfcf8;
-  --well: #dfe8d6;
-  --shade: #2f4a36;
-  --fg-muted: #34473a;
-  --fg-subtle: #4d6052;
-
-  --accent: #1f6b3a;
-  --accent-2: #1f6b3a;
-  --accent-2-ink: #fff;
-  --accent-3: #8a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f8a4f;
-  --hit-deep: #13703c;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #1f4d2e;
-  --select-fg: #f4c430;
-  --select-mark: #f4c430;
-  --btn-primary-bg: #f4c430;
-  --btn-primary-fg: #142218;
-  --btn-primary-depth: #c49a12;
-  --key-bg: #ffffff;
-  --key-fg: #142218;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #142218;
-  --blob-a: #cfe3c4;
-  --blob-b: #f6e3a1;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-marquee), "Arial Narrow", sans-serif;
+  --font-title-face: var(--font-marquee), "Arial Narrow", sans-serif;
 }
 /* Scorecard: the career line reads like the scoreboard. */
 .theme-pitch .clue-line:first-child {
-  background: #1f4d2e;
-  color: #f5f7f0;
+  background: var(--night);
+  color: #ffffff;
   font-family: var(--font-arcade), ui-monospace, monospace;
 }
 .theme-pitch .clue-line:first-child .clue-num {
-  background: #f4c430;
-  color: #142218;
+  background: var(--hue);
+  color: var(--hue-ink);
 }
-/* Stat Duel: the numbers on scoreboard green; after a call, right or wrong. */
+/* Stat Duel: the numbers on a scoreboard; after a call, right or wrong. */
 .theme-pitch .duel-card .tabular-nums {
   font-family: var(--font-arcade), ui-monospace, monospace;
 }
@@ -875,100 +264,33 @@ html[data-page="clapper"] body { background: #eceef1; }
   box-shadow: inset 0 0 0 3px var(--miss);
 }
 
-/* ── Tagline Trail · "One-sheet": a film poster, the tagline in tall black type ── */
+/* ── Tagline Trail · "One-sheet" ── */
 .theme-onesheet {
-  color-scheme: light;
-  --background: #f1ebe1;
-  --foreground: #14110d;
-  --panel: #fbf8f2;
-  --well: #e4dccd;
-  --shade: #3b342a;
-  --fg-muted: #433b30;
-  --fg-subtle: #5b5246;
-
-  --accent: #b3121b;
-  --accent-2: #b3121b;
-  --accent-2-ink: #fff;
-  --accent-3: #7a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f8a4f;
-  --hit-deep: #13703c;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #14110d;
-  --select-fg: #e8b923;
-  --select-mark: #e8b923;
-  --btn-primary-bg: #e8b923;
-  --btn-primary-fg: #14110d;
-  --btn-primary-depth: #b58b0d;
-  --key-bg: #ffffff;
-  --key-fg: #14110d;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #14110d;
-  --blob-a: #e7d9c0;
-  --blob-b: #f3d58a;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-marquee), "Arial Narrow", sans-serif;
+  --font-title-face: var(--font-marquee), "Arial Narrow", sans-serif;
 }
 /* The tagline is set like the line on a poster: tall type on black. */
 .theme-onesheet .clue-line:first-child {
-  background: #14110d;
-  color: #f6efe2;
+  background: var(--night);
+  color: #ffffff;
 }
 .theme-onesheet .clue-line:first-child .font-display {
+  font-family: var(--font-title-face);
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
 .theme-onesheet .clue-line:first-child .clue-num {
-  background: #e8b923;
-  color: #14110d;
+  background: var(--hue);
+  color: var(--hue-ink);
 }
 
-/* ── Scene Stealer · "Viewfinder": a camera's frame on a grey card, a red record dot ── */
+/* ── Scene Stealer · "Viewfinder" ── */
 .theme-viewfinder {
-  color-scheme: light;
-  --background: #eceae6;
-  --foreground: #141414;
-  --panel: #faf9f7;
-  --well: #dedbd5;
-  --shade: #34322e;
-  --fg-muted: #3d3b37;
-  --fg-subtle: #57544e;
-
-  --accent: #d9381e;
-  --accent-2: #c2301a;
-  --accent-2-ink: #fff;
-  --accent-3: #7a5a00;
-  --accent-3-ink: #fff;
-  --hit: #1f8a4f;
-  --hit-deep: #13703c;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #141414;
-  --select-fg: #f2b705;
-  --select-mark: #f2b705;
-  --btn-primary-bg: #f2b705;
-  --btn-primary-fg: #141414;
-  --btn-primary-depth: #b98a00;
-  --key-bg: #ffffff;
-  --key-fg: #141414;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #141414;
-  --blob-a: #d9d5cd;
-  --blob-b: #f6d77a;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-marquee), "Arial Narrow", sans-serif;
+  --font-title-face: var(--font-marquee), "Arial Narrow", sans-serif;
 }
 /* The still sits in a black frame, with a camera's corner marks over it. */
 .scene-frame {
-  background: #141414;
-  box-shadow: 0 0 0 1px #141414;
+  background: var(--night);
+  box-shadow: 0 0 0 1px var(--night);
 }
 .scene-corners {
   --mark: rgb(255 255 255 / 0.85);
@@ -986,115 +308,33 @@ html[data-page="clapper"] body { background: #eceef1; }
 }
 .scene-zoom {
   background: rgb(0 0 0 / 0.6);
-  color: #f2b705;
+  color: var(--pop);
   font-family: var(--font-arcade), ui-monospace, monospace;
 }
 
-/* ── Lost in Translation · "Subtitle": a dark screen with yellow subtitles ── */
+/* ── Lost in Translation · "Subtitle" ── */
 .theme-subtitle {
-  color-scheme: light;
-  --background: #eef0f4;
-  --foreground: #14161c;
-  --panel: #fbfbfd;
-  --well: #e0e3ea;
-  --shade: #343a48;
-  --fg-muted: #3a4150;
-  --fg-subtle: #525a6a;
-
-  --accent: #2c4fa8;
-  --accent-2: #a8320f;
-  --accent-2-ink: #fff;
-  --accent-3: #7f5600;
-  --accent-3-ink: #fff;
-  --hit: #1f8a4f;
-  --hit-deep: #13703c;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #14161c;
-  --select-fg: #ffd84a;
-  --select-mark: #ffd84a;
-  --btn-primary-bg: #ffd84a;
-  --btn-primary-fg: #14161c;
-  --btn-primary-depth: #cfa911;
-  --key-bg: #ffffff;
-  --key-fg: #14161c;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #14161c;
-  --blob-a: #d6dcea;
-  --blob-b: #fbe9a6;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-thermal), system-ui, sans-serif;
+  --font-title-face: var(--font-thermal), system-ui, sans-serif;
 }
 /* The translated title reads like a subtitle on a dark screen. */
 .theme-subtitle .clue-line:first-child {
-  background: #14161c;
-  color: #ffd84a;
+  background: var(--night);
+  color: var(--pop);
 }
 .theme-subtitle .clue-line:first-child .clue-num {
-  background: #ffd84a;
-  color: #14161c;
+  background: var(--pop);
+  color: var(--pop-ink);
 }
 
-html[data-page="corkboard"],
-html[data-page="corkboard"] body { background: #efe6d8; }
-html[data-page="pitch"],
-html[data-page="pitch"] body { background: #eef3e8; }
-html[data-page="onesheet"],
-html[data-page="onesheet"] body { background: #f1ebe1; }
-html[data-page="viewfinder"],
-html[data-page="viewfinder"] body { background: #eceae6; }
-html[data-page="subtitle"],
-html[data-page="subtitle"] body { background: #eef0f4; }
-html[data-page="script"],
-html[data-page="script"] body { background: #f1ece0; }
-
-/* ── The Gist · "Script": a typed screenplay page, black ink, a red pencil ── */
+/* ── The Gist · "Script" ── */
 .theme-script {
-  color-scheme: light;
-  --background: #f1ece0;
-  --foreground: #1b1a17;
-  --panel: #fffdf6;
-  --well: #e6dfcd;
-  --shade: #3b3830;
-  --fg-muted: #45413a;
-  --fg-subtle: #5d584e;
-
-  --accent: #1b1a17;
-  --accent-2: #b3261e;
-  --accent-2-ink: #fff;
-  --accent-3: #9a3412;
-  --accent-3-ink: #fff;
-  --hit: #1f7a4a;
-  --hit-deep: #146038;
-  --miss: #b3261e;
-  --miss-deep: #8a1c16;
-
-  --select-bg: #1b1a17;
-  --select-fg: #fffdf6;
-  --select-mark: #b3261e;
-  --btn-primary-bg: #b3261e;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #7d1913;
-  --key-bg: #fffdf6;
-  --key-fg: #1b1a17;
-
-  --tile-revealed: #fffdf6;
-  --tile-revealed-fg: #1b1a17;
-  --blob-a: #e4dccb;
-  --blob-b: #f3d9cf;
-  --stage-glow: 18%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-script), "Courier New", monospace;
+  --font-title-face: var(--font-script), "Courier New", monospace;
 }
 /* The gist: a page from a script, typed in Courier with a ruled margin. */
 .theme-script .script-page {
   position: relative;
-  background: #fffdf6;
-  border: 1px solid #d9d0bb;
-  box-shadow: 0 1px 0 #fff inset, 0 14px 28px -20px rgb(40 30 10 / 0.45);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
   font-family: var(--font-script), "Courier New", monospace;
 }
 .theme-script .script-page::before {
@@ -1102,57 +342,22 @@ html[data-page="script"] body { background: #f1ece0; }
   position: absolute;
   inset-block: 0;
   inset-inline-start: 1.6rem;
-  border-inline-start: 1.5px solid rgb(179 38 30 / 0.28);
+  border-inline-start: 1.5px solid color-mix(in oklab, var(--hue) 60%, transparent);
 }
 .theme-script .script-text {
   font-family: var(--font-script), "Courier New", monospace;
 }
 
-/* ── Cast List · "Call sheet": a production clipboard, navy ink, a marigold tab ── */
+/* ── Cast List · "Call sheet" ── */
 .theme-callsheet {
-  color-scheme: light;
-  --background: #f4efdc;
-  --foreground: #17223b;
-  --panel: #fffcf0;
-  --well: #e8e0c6;
-  --shade: #2c3858;
-  --fg-muted: #384360;
-  --fg-subtle: #566079;
-
-  --accent: #1e3a8a;
-  --accent-2: #c2410c;
-  --accent-2-ink: #fff;
-  --accent-3: #9a3412;
-  --accent-3-ink: #fff;
-  --hit: #1f7a4a;
-  --hit-deep: #146038;
-  --miss: #c0262d;
-  --miss-deep: #8f1a20;
-
-  --select-bg: #17223b;
-  --select-fg: #fffcf0;
-  --select-mark: #f5a524;
-  --btn-primary-bg: #1e3a8a;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #142661;
-  --key-bg: #fffcf0;
-  --key-fg: #17223b;
-
-  --tile-revealed: #fffcf0;
-  --tile-revealed-fg: #17223b;
-  --blob-a: #e7dfc2;
-  --blob-b: #f8dcb0;
-  --stage-glow: 18%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-listings), Georgia, serif;
+  --font-title-face: var(--font-listings), Georgia, serif;
 }
-/* Ruled paper with a marigold clip tab; names are handwritten in navy ink. */
+/* Ruled paper with a clip tab; names are handwritten. */
 .theme-callsheet .call-sheet,
 .call-sheet {
   position: relative;
-  background: #fffcf0;
-  border: 1px solid #d8cfb0;
-  box-shadow: 0 14px 28px -20px rgb(30 30 10 / 0.45);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
 }
 .theme-callsheet .call-sheet::before {
   content: "";
@@ -1163,78 +368,42 @@ html[data-page="script"] body { background: #f1ece0; }
   height: 14px;
   translate: -50% 0;
   border-radius: 6px;
-  background: #f5a524;
+  background: var(--hue);
   box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
 }
-.call-line { border-bottom: 1px solid rgb(30 58 138 / 0.14); padding-bottom: 0.2rem; }
+.call-line { border-bottom: 1px solid var(--line); padding-bottom: 0.2rem; }
 .call-name {
   font-family: var(--font-chalkboard), "Comic Sans MS", cursive;
-  font-weight: 700;
-  color: #1e3a8a;
+  font-weight: 600;
+  color: var(--accent-2);
   line-height: 1.2;
 }
-html[data-page="callsheet"],
-html[data-page="callsheet"] body { background: #f4efdc; }
 
-/* ── Odd One Out · "Prints": photo prints on a slate table, a red grease pencil ── */
+/* ── Odd One Out · "Prints" ── */
 .theme-prints {
-  color-scheme: light;
-  --background: #e7ebef;
-  --foreground: #161a20;
-  --panel: #fbfcfd;
-  --well: #d9dfe6;
-  --shade: #2d3440;
-  --fg-muted: #39414e;
-  --fg-subtle: #556070;
-
-  --accent: #0f766e;
-  --accent-2: #d42a4c;
-  --accent-2-ink: #fff;
-  --accent-3: #b4233f;
-  --accent-3-ink: #fff;
-  --hit: #1a7f4b;
-  --hit-deep: #11663a;
-  --miss: #c8323f;
-  --miss-deep: #9a1f2b;
-
-  --select-bg: #161a20;
-  --select-fg: #fbfcfd;
-  --select-mark: #d42a4c;
-  --btn-primary-bg: #161a20;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #000;
-  --key-bg: #fbfcfd;
-  --key-fg: #161a20;
-
-  --tile-revealed: #fbfcfd;
-  --tile-revealed-fg: #161a20;
-  --blob-a: #d3dbe3;
-  --blob-b: #f3d3db;
-  --stage-glow: 18%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-dial), system-ui, sans-serif;
+  --font-title-face: var(--font-dial), system-ui, sans-serif;
 }
 /* A print: white border, a soft drop shadow, lifts when you can tap it. */
 .odd-print {
   background: #fff;
   border: 6px solid #fff;
-  outline: 1px solid rgb(22 26 32 / 0.08);
-  box-shadow: 0 10px 22px -14px rgb(20 25 35 / 0.55);
+  outline: 1px solid var(--line-strong);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--shade) 45%, white);
   transition: translate 150ms ease, box-shadow 150ms ease;
 }
 .odd-print-button { cursor: pointer; }
-.odd-print-button:not(:disabled):hover { translate: 0 -3px; box-shadow: 0 16px 26px -14px rgb(20 25 35 / 0.6); }
+.odd-print-button:not(:disabled):hover { translate: 0 -3px; box-shadow: 0 6px 0 color-mix(in oklab, var(--shade) 45%, white); }
 .odd-print-button:not(:disabled):active { translate: 0 1px; }
 .odd-print-button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
 .odd-print-back {
-  background: repeating-linear-gradient(135deg, #e3e8ee 0 6px, #eef2f6 6px 12px);
+  background: repeating-linear-gradient(135deg, var(--well) 0 6px, var(--page) 6px 12px);
 }
-/* The odd one, ringed in red grease pencil. */
+/* The odd one, ringed in grease pencil. */
 .odd-print-ring::after {
   content: "";
   position: absolute;
   inset: -10px -8px;
-  border: 3px solid #d42a4c;
+  border: 4px solid var(--pop);
   border-radius: 48% 52% 46% 54% / 55% 45% 55% 45%;
   rotate: -3deg;
   pointer-events: none;
@@ -1246,55 +415,19 @@ html[data-page="callsheet"] body { background: #f4efdc; }
   right: -0.4rem;
   rotate: 6deg;
   border-radius: 999px;
-  background: #d42a4c;
-  color: #fff;
+  background: var(--pop);
+  color: var(--pop-ink);
   padding: 0.1rem 0.5rem;
   font-size: 0.65rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.odd-print-wrong { opacity: 0.6; text-decoration: line-through; text-decoration-color: #c8323f; }
-html[data-page="prints"],
-html[data-page="prints"] body { background: #e7ebef; }
+.odd-print-wrong { opacity: 0.6; text-decoration: line-through; text-decoration-color: var(--miss); }
 
-/* ── Housie · "Tambola": cream paper, maroon print, a marigold number ball ── */
+/* ── Housie · "Tambola" ── */
 .theme-tambola {
-  color-scheme: light;
-  --background: #fbf1df;
-  --foreground: #3b0d18;
-  --panel: #fffaf0;
-  --well: #f1e2c6;
-  --shade: #5b1a28;
-  --fg-muted: #5a2a35;
-  --fg-subtle: #74434d;
-
-  --accent: #9f1239;
-  --accent-2: #c2410c;
-  --accent-2-ink: #fff;
-  --accent-3: #b45309;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #be123c;
-  --miss-deep: #8f0e2d;
-
-  --select-bg: #3b0d18;
-  --select-fg: #fffaf0;
-  --select-mark: #f59e0b;
-  --btn-primary-bg: #9f1239;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #6b0c27;
-  --key-bg: #fffaf0;
-  --key-fg: #3b0d18;
-
-  --tile-revealed: #fffaf0;
-  --tile-revealed-fg: #3b0d18;
-  --blob-a: #f6dcb4;
-  --blob-b: #f4c6cf;
-  --stage-glow: 20%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-carnival), system-ui, sans-serif;
+  --font-title-face: var(--font-carnival), system-ui, sans-serif;
 }
 /* The ball the current number is called on. */
 .housie-ball {
@@ -1303,8 +436,8 @@ html[data-page="prints"] body { background: #e7ebef; }
   width: clamp(8rem, 38vw, 11rem);
   aspect-ratio: 1;
   border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, #fff8e6 0 12%, #fbbf24 13% 52%, #d97706 100%);
-  box-shadow: inset 0 -10px 18px rgb(120 53 15 / 0.35), 0 18px 30px -18px rgb(120 53 15 / 0.7);
+  background: var(--pop);
+  box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--pop) 72%, black);
 }
 .housie-ball span {
   display: grid;
@@ -1312,8 +445,8 @@ html[data-page="prints"] body { background: #e7ebef; }
   width: 64%;
   aspect-ratio: 1;
   border-radius: 999px;
-  background: #fffaf0;
-  color: #3b0d18;
+  background: #ffffff;
+  color: var(--foreground);
   font-size: clamp(2.6rem, 13vw, 3.9rem);
   line-height: 1;
 }
@@ -1324,9 +457,9 @@ html[data-page="prints"] body { background: #e7ebef; }
   width: 2.3rem;
   height: 2.3rem;
   border-radius: 999px;
-  background: #fde3a7;
-  color: #3b0d18;
-  font-weight: 800;
+  background: color-mix(in oklab, var(--pop) 45%, white);
+  color: var(--foreground);
+  font-weight: 600;
   font-size: 0.9rem;
 }
 
@@ -1344,11 +477,11 @@ html[data-page="prints"] body { background: #e7ebef; }
   background: var(--well);
   color: color-mix(in oklab, var(--foreground) 45%, transparent);
   font-size: clamp(0.62rem, 2.7vw, 0.95rem);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.housie-board-cell.is-called { background: #9f1239; color: #fff; }
-.housie-board-cell.is-last { background: #f59e0b; color: #3b0d18; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 4px #f59e0b; }
+.housie-board-cell.is-called { background: var(--hue); color: var(--hue-ink); }
+.housie-board-cell.is-last { background: var(--pop); color: var(--pop-ink); box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--pop-deep); }
 
 .housie-prize {
   border-radius: 0.9rem;
@@ -1357,56 +490,16 @@ html[data-page="prints"] body { background: #e7ebef; }
   color: var(--fg-muted);
 }
 button.housie-prize { cursor: pointer; }
-.housie-prize.is-won { background: #fff; color: var(--foreground); box-shadow: inset 0 0 0 2px #f59e0b; }
-html[data-page="tambola"],
-html[data-page="tambola"] body { background: #fbf1df; }
+.housie-prize.is-won { background: #fff; color: var(--foreground); box-shadow: inset 0 0 0 2px var(--pop); }
 
-/* ------------------------------------------------------------------ */
-/* Pass the Bomb: hot peach paper, soot black, fuse red and orange.     */
-/* ------------------------------------------------------------------ */
+/* ── Pass the Bomb ── */
 .theme-fuse {
-  color-scheme: light;
-  --background: #fff1e6;
-  --foreground: #1c1917;
-  --panel: #fffaf5;
-  --well: #fde3cf;
-  --shade: #292524;
-  --fg-muted: #44403c;
-  --fg-subtle: #6b5f57;
-
-  --accent: #dc2626;
-  --accent-2: #c2410c;
-  --accent-2-ink: #fff;
-  --accent-3: #a16207;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #dc2626;
-  --miss-deep: #991b1b;
-
-  --select-bg: #1c1917;
-  --select-fg: #fffaf5;
-  --select-mark: #f97316;
-  --btn-primary-bg: #dc2626;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #991b1b;
-  --key-bg: #fffaf5;
-  --key-fg: #1c1917;
-
-  --tile-revealed: #fffaf5;
-  --tile-revealed-fg: #1c1917;
-  --blob-a: #fed7aa;
-  --blob-b: #fecaca;
-  --stage-glow: 22%;
-  --team-text-mix: 55%;
-  --font-display-face: var(--font-carnival), system-ui, sans-serif;
+  --font-title-face: var(--font-carnival), system-ui, sans-serif;
 }
-html[data-page="fuse"],
-html[data-page="fuse"] body { background: #fff1e6; }
 
 /* The bomb shakes harder and glows redder as the fuse burns (--heat 0–1). */
 .bomb .bomb-body {
-  fill: color-mix(in oklab, #dc2626 calc(var(--heat, 0) * 70%), #1c1917);
+  fill: color-mix(in oklab, #dc2626 calc(var(--heat, 0) * 70%), var(--night));
   transition: fill 300ms linear;
 }
 .bomb.is-lit {
@@ -1446,54 +539,16 @@ html[data-page="fuse"] body { background: #fff1e6; }
   .bomb-stage.is-hot::before { opacity: 0.6; }
 }
 
-/* ------------------------------------------------------------------ */
-/* Hum It: lilac paper, deep violet ink, violet and pink.               */
-/* ------------------------------------------------------------------ */
+/* ── Hum It ── */
 .theme-hum {
-  color-scheme: light;
-  --background: #f3ecff;
-  --foreground: #1e1033;
-  --panel: #fbf8ff;
-  --well: #e6dcfa;
-  --shade: #2e1a4f;
-  --fg-muted: #3f2d5c;
-  --fg-subtle: #5f4d7c;
-
-  --accent: #7c3aed;
-  --accent-2: #db2777;
-  --accent-2-ink: #fff;
-  --accent-3: #9d174d;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #be123c;
-  --miss-deep: #8f0e2d;
-
-  --select-bg: #1e1033;
-  --select-fg: #fbf8ff;
-  --select-mark: #f472b6;
-  --btn-primary-bg: #7c3aed;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #5b21b6;
-  --key-bg: #fbf8ff;
-  --key-fg: #1e1033;
-
-  --tile-revealed: #fbf8ff;
-  --tile-revealed-fg: #1e1033;
-  --blob-a: #ddd0fb;
-  --blob-b: #fbcfe8;
-  --stage-glow: 22%;
-  --team-text-mix: 55%;
-  --font-display-face: var(--font-dial), system-ui, sans-serif;
+  --font-title-face: var(--font-dial), system-ui, sans-serif;
 }
-html[data-page="hum"],
-html[data-page="hum"] body { background: #f3ecff; }
 
 /* The secret song card. */
 .hum-card {
-  background: linear-gradient(150deg, #7c3aed, #db2777);
-  color: #fff;
-  box-shadow: 0 22px 40px -24px rgb(91 33 182 / 0.8);
+  background: var(--hue);
+  color: var(--hue-ink);
+ 
 }
 /* Bars bouncing while the clock runs. */
 .hum-wave { display: flex; align-items: center; gap: 6px; height: 4.5rem; }
@@ -1513,52 +568,14 @@ html[data-page="hum"] body { background: #f3ecff; }
   .hum-wave[data-on="true"] span { animation: none; height: 60%; }
 }
 
-/* ------------------------------------------------------------------ */
-/* Quick Draw: saloon sand, leather ink, rust and red.                  */
-/* ------------------------------------------------------------------ */
+/* ── Quick Draw ── */
 .theme-saloon {
-  color-scheme: light;
-  --background: #f6e7cf;
-  --foreground: #2b1a10;
-  --panel: #fdf6ea;
-  --well: #ecd8b6;
-  --shade: #3b2414;
-  --fg-muted: #4a3322;
-  --fg-subtle: #6e533f;
-
-  --accent: #b45309;
-  --accent-2: #b91c1c;
-  --accent-2-ink: #fff;
-  --accent-3: #92400e;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #b91c1c;
-  --miss-deep: #7f1d1d;
-
-  --select-bg: #2b1a10;
-  --select-fg: #fdf6ea;
-  --select-mark: #f59e0b;
-  --btn-primary-bg: #b45309;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #7c3a06;
-  --key-bg: #fdf6ea;
-  --key-fg: #2b1a10;
-
-  --tile-revealed: #fdf6ea;
-  --tile-revealed-fg: #2b1a10;
-  --blob-a: #f1d2a2;
-  --blob-b: #f3c4b4;
-  --stage-glow: 20%;
-  --team-text-mix: 55%;
-  --font-display-face: var(--font-listings), Georgia, serif;
+  --font-title-face: var(--font-listings), Georgia, serif;
 }
-html[data-page="saloon"],
-html[data-page="saloon"] body { background: #f6e7cf; }
 
 /* The duel: two halves, one per player; the whole arena changes with the signal. */
 .draw-arena { background: var(--background); touch-action: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.draw-strip { background: var(--panel); box-shadow: 0 0 0 1px rgb(43 26 16 / 0.12), 0 8px 24px -12px rgb(43 26 16 / 0.5); }
+.draw-strip { background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
 .draw-half {
   background: color-mix(in oklab, var(--player) 14%, var(--panel));
   color: var(--foreground);
@@ -1569,13 +586,13 @@ html[data-page="saloon"] body { background: #f6e7cf; }
 .draw-half:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 .draw-big { font-size: clamp(2.4rem, 13vw, 5rem); }
 .draw-tag { background: var(--player); color: #fff; }
-.draw-arena[data-signal="wait"] .draw-half { background: #2b1a10; color: #f6e7cf; }
+.draw-arena[data-signal="wait"] .draw-half { background: var(--night); color: #ffffff; }
 /* Fake-outs: only real green (#16a34a) counts. */
-.draw-arena[data-signal="fake-yellow"] .draw-half { background: #facc15; color: #2b1a10; }
+.draw-arena[data-signal="fake-yellow"] .draw-half { background: #facc15; color: var(--night); }
 .draw-arena[data-signal="fake-red"] .draw-half { background: #dc2626; color: #fff; }
 .draw-arena[data-signal="fake-blue"] .draw-half { background: #2563eb; color: #fff; }
 .draw-arena[data-signal="fake-teal"] .draw-half { background: #0d9488; color: #fff; }
-.draw-arena[data-signal="fake-flicker"] .draw-half { background: #4d9a3a; color: #f6e7cf; transition: none; }
+.draw-arena[data-signal="fake-flicker"] .draw-half { background: #4d9a3a; color: #ffffff; transition: none; }
 .draw-arena:is([data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
 .draw-arena[data-signal="go"] .draw-half { background: #16a34a; color: #fff; }
 .draw-arena[data-signal="go"] .draw-big { font-size: clamp(3.4rem, 20vw, 7rem); }
@@ -1585,82 +602,44 @@ html[data-page="saloon"] body { background: #f6e7cf; }
 /* Pie (3–4 players): slices meet at a round hub holding the Start button. */
 .draw-arena .draw-slice .draw-big { font-size: clamp(1.6rem, 8vw, 2.4rem); }
 .draw-arena:is([data-signal="go"], [data-signal="fake-red"], [data-signal="fake-blue"], [data-signal="fake-teal"]) .draw-slice .draw-big { font-size: clamp(2.2rem, 12vw, 3.4rem); }
-.draw-end { background: var(--panel); color: var(--miss); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.15), 0 6px 14px -6px rgb(0 0 0 / 0.5); }
+.draw-end { background: var(--panel); color: var(--miss); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.15); }
 .draw-ray { stroke: rgb(0 0 0 / 0.22); stroke-width: 2; }
 .draw-hub {
   width: clamp(6.25rem, 30vw, 8.5rem); aspect-ratio: 1;
   background: var(--panel);
-  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.18), 0 10px 30px -10px rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.18);
 }
 .draw-hub-go {
   width: 66%; aspect-ratio: 1; border-radius: 9999px;
   background: var(--accent); color: #fff;
-  font-weight: 800; font-size: clamp(0.8rem, 3.6vw, 1rem); line-height: 1.05;
+  font-weight: 600; font-size: clamp(0.8rem, 3.6vw, 1rem); line-height: 1.05;
   box-shadow: 0 4px 0 color-mix(in oklab, var(--accent) 60%, #000);
 }
 .draw-hub-go:active { transform: translateY(2px); box-shadow: 0 2px 0 color-mix(in oklab, var(--accent) 60%, #000); }
 .draw-pip { box-shadow: inset 0 0 0 2px currentColor; opacity: 0.6; }
 .draw-pip[data-on="true"] { background: currentColor; opacity: 1; }
 
-/* ------------------------------------------------------------------ */
-/* Stop at 10: stopwatch steel, LCD ink, start-button orange.           */
-/* ------------------------------------------------------------------ */
+/* ── Stop at 10 ── */
 .theme-stopwatch {
-  color-scheme: light;
-  --background: #edf1ee;
-  --foreground: #141917;
-  --panel: #fbfcfb;
-  --well: #dde4df;
-  --shade: #1f2a25;
-  --fg-muted: #3a4641;
-  --fg-subtle: #5d6a64;
-
-  --accent: #d9481c;
-  --accent-2: #0f766e;
-  --accent-2-ink: #fff;
-  --accent-3: #1f2a25;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #b91c1c;
-  --miss-deep: #7f1d1d;
-
-  --select-bg: #141917;
-  --select-fg: #fbfcfb;
-  --select-mark: #d9481c;
-  --btn-primary-bg: #d9481c;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #8f2d0f;
-  --key-bg: #fbfcfb;
-  --key-fg: #141917;
-
-  --tile-revealed: #fbfcfb;
-  --tile-revealed-fg: #141917;
-  --blob-a: #cfe3d8;
-  --blob-b: #f4d3c4;
-  --stage-glow: 20%;
-  --team-text-mix: 55%;
-  --font-display-face: var(--font-dial), system-ui, sans-serif;
+  --font-title-face: var(--font-dial), system-ui, sans-serif;
 }
-.theme-stopwatch .font-display { letter-spacing: -0.03em; }
-html[data-page="stopwatch"],
-html[data-page="stopwatch"] body { background: #edf1ee; }
+.theme-stopwatch .font-title { letter-spacing: -0.03em; }
 
 /* An LCD stopwatch face: dark glass, pale digits. */
 .watch-face {
-  background: linear-gradient(160deg, #26322c, #141917);
-  color: #d9f99d;
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.08), 0 0 0 6px #c8d2cc, 0 14px 30px -14px rgb(20 25 23 / 0.6);
+  background: var(--night);
+  color: var(--pop);
+  box-shadow: 0 0 0 6px var(--hue);
 }
-.watch-digits { font-family: var(--font-arcade), ui-monospace, monospace; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.watch-digits { font-family: var(--font-arcade), ui-monospace, monospace; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .watch-twist { background: var(--accent); color: #fff; vertical-align: 0.15em; }
 .watch-mark { background: var(--accent); border-radius: 2px; }
-.watch-dot { box-shadow: 0 0 0 3px var(--panel), 0 2px 6px rgb(0 0 0 / 0.3); }
+.watch-dot { box-shadow: 0 0 0 3px var(--panel); }
 
 /* The running clock: the whole screen is the stop button. */
 .watch-run {
-  background: radial-gradient(120% 80% at 50% 40%, #26322c, #0c100e);
-  color: #d9f99d;
+  background: var(--night);
+  color: var(--pop);
   touch-action: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -1670,251 +649,99 @@ html[data-page="stopwatch"] body { background: #edf1ee; }
 .watch-run .watch-digits[data-hidden="true"] { opacity: 0.25; }
 .watch-run[data-twist="dark"] { background: #000; color: #fff; }
 
-/* ------------------------------------------------------------------ */
-/* Steady Hands: sage felt, a glass marble, brass rim.                  */
-/* ------------------------------------------------------------------ */
+/* ── Steady Hands ── */
 .theme-marble {
-  color-scheme: light;
-  --background: #e7efe6;
-  --foreground: #16241c;
-  --panel: #fbfdf9;
-  --well: #d5e2d4;
-  --shade: #1d3327;
-  --fg-muted: #34493d;
-  --fg-subtle: #566b5e;
-
-  --accent: #2f7d5b;
-  --accent-2: #c2410c;
-  --accent-2-ink: #fff;
-  --accent-3: #1d3327;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #b91c1c;
-  --miss-deep: #7f1d1d;
-
-  --select-bg: #16241c;
-  --select-fg: #fbfdf9;
-  --select-mark: #f59e0b;
-  --btn-primary-bg: #2f7d5b;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #1b4f38;
-  --key-bg: #fbfdf9;
-  --key-fg: #16241c;
-
-  --tile-revealed: #fbfdf9;
-  --tile-revealed-fg: #16241c;
-  --blob-a: #c9e2cf;
-  --blob-b: #f2dcc0;
-  --stage-glow: 20%;
-  --team-text-mix: 55%;
-  --font-display-face: var(--font-frost), system-ui, sans-serif;
+  --font-title-face: var(--font-frost), system-ui, sans-serif;
 }
-html[data-page="marble"],
-html[data-page="marble"] body { background: #e7efe6; }
 
-.marble-oops { color: #c2410c; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.25)); }
+.marble-oops { color: var(--accent); }
 
-/* The table: dark felt; the circle is the safe zone, the rim is the edge. */
+/* The table: near-black; the circle is the safe zone, the rim is the edge. */
 .marble-table {
-  background: radial-gradient(130% 90% at 50% 45%, #2c5a43, #13291e 70%);
+  background: var(--night);
   color: #fff;
   touch-action: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 .marble-field {
-  background: radial-gradient(circle at 50% 45%, #3f7a5c, #2a5a42 75%);
+  background: var(--hue);
   box-shadow:
-    0 0 0 6px #c9a44c,
-    0 0 0 10px color-mix(in oklab, var(--player) 70%, #000),
-    0 18px 40px -10px rgb(0 0 0 / 0.7),
-    inset 0 0 30px rgb(0 0 0 / 0.35);
+    0 0 0 6px #ffffff,
+    0 0 0 10px color-mix(in oklab, var(--player) 70%, #000);
   transition: box-shadow 200ms;
 }
-.marble-dot { background: rgb(255 255 255 / 0.25); }
+.marble-dot { background: rgb(0 0 0 / 0.18); }
 .marble {
   background: radial-gradient(circle at 34% 30%, #fff 0 10%, #9fd9ff 22%, #2563eb 62%, #172554 100%);
   box-shadow: 0 6px 8px -2px rgb(0 0 0 / 0.55);
   will-change: transform;
 }
-.marble-banner { background: rgb(0 0 0 / 0.35); backdrop-filter: blur(6px); }
+.marble-banner { background: rgb(255 255 255 / 0.12); }
 .marble-name { color: color-mix(in oklab, var(--player) 55%, #fff); }
-.marble-banner.is-pass { background: #f59e0b; color: #1c1206; animation: marble-pulse 420ms ease-in-out infinite alternate; }
-.marble-banner.is-pass .marble-name { color: #1c1206; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
-.marble-handoff { background: #1c1206; transform-origin: left; animation: marble-drain linear both; }
+.marble-banner.is-pass { background: #ffb41f; color: var(--night); animation: marble-pulse 420ms ease-in-out infinite alternate; }
+.marble-banner.is-pass .marble-name { color: var(--night); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.marble-handoff { background: var(--night); transform-origin: left; animation: marble-drain linear both; }
 @keyframes marble-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes marble-pulse { to { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) {
   .marble-banner.is-pass { animation: none; }
 }
 
-/* ------------------------------------------------------------------ */
-/* Treasure Map: old parchment, sea teal, a red X; the hunt is at night. */
-/* ------------------------------------------------------------------ */
+/* ── Treasure Map ── */
 .theme-treasure {
-  color-scheme: light;
-  --background: #f3e9d2;
-  --foreground: #2b2013;
-  --panel: #fcf7ec;
-  --well: #e6d6b3;
-  --shade: #3a2a15;
-  --fg-muted: #4c3b24;
-  --fg-subtle: #6f5a3c;
-
-  --accent: #0f766e;
-  --accent-2: #b91c1c;
-  --accent-2-ink: #fff;
-  --accent-3: #3a2a15;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #b91c1c;
-  --miss-deep: #7f1d1d;
-
-  --select-bg: #2b2013;
-  --select-fg: #fcf7ec;
-  --select-mark: #d4a017;
-  --btn-primary-bg: #0f766e;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #0b4f4a;
-  --key-bg: #fcf7ec;
-  --key-fg: #2b2013;
-
-  --tile-revealed: #fcf7ec;
-  --tile-revealed-fg: #2b2013;
-  --blob-a: #e9d3a4;
-  --blob-b: #bfe0d8;
-  --stage-glow: 20%;
-  --team-text-mix: 55%;
-  --font-display-face: var(--font-felt), Georgia, serif;
+  --font-title-face: var(--font-felt), Georgia, serif;
 }
-html[data-page="treasure"],
-html[data-page="treasure"] body { background: #f3e9d2; }
 
 .map-card {
   background: var(--panel);
-  box-shadow: inset 0 0 0 1.5px #d9c49a, 0 10px 24px -16px rgb(58 42 21 / 0.5);
-  background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgb(58 42 21 / 0.05) 27px 28px);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
+  background-image: repeating-linear-gradient(0deg, transparent 0 27px, color-mix(in oklab, var(--shade) 7%, transparent) 27px 28px);
 }
-.map-x { color: #b91c1c; text-shadow: 0 3px 0 rgb(58 42 21 / 0.2); }
+.map-x { color: var(--miss); }
 
 /* Hiding and hunting: the phone's somewhere in the room, so keep the screen dim. */
 .map-night {
-  background: radial-gradient(120% 90% at 50% 40%, #12303a, #071318 70%);
-  color: #e9dcbc;
+  background: var(--night);
+  color: #ddf3ff;
   z-index: 50;
 }
-.map-clock { font-family: var(--font-felt), Georgia, serif; font-weight: 800; color: #d4a017; }
+.map-clock { font-family: var(--font-felt), Georgia, serif; font-weight: 600; color: var(--pop); }
 .map-clock[data-low="true"] { color: #f87171; }
-.map-ghost { --btn-bg: rgb(255 255 255 / 0.08); --btn-fg: #e9dcbc; background: rgb(255 255 255 / 0.08); color: #e9dcbc; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); }
+.map-ghost { --btn-bg: rgb(255 255 255 / 0.08); --btn-fg: #ddf3ff; background: rgb(255 255 255 / 0.08); color: #ddf3ff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); }
 .map-found {
-  background: radial-gradient(circle at 50% 40%, #d4a017, #9a6f0b);
-  color: #2b2013;
-  box-shadow: 0 0 0 8px rgb(212 160 23 / 0.18), 0 0 0 18px rgb(212 160 23 / 0.08), 0 20px 40px -12px rgb(0 0 0 / 0.8);
+  background: var(--pop);
+  color: var(--pop-ink);
+  box-shadow: 0 6px 0 color-mix(in oklab, var(--pop) 65%, black);
 }
-.map-found:active { transform: scale(0.97); }
-.map-pick { background: color-mix(in oklab, var(--player) 70%, #071318); color: #fff; }
+.map-found:active { transform: translateY(6px); box-shadow: none; }
+.map-pick { background: color-mix(in oklab, var(--player) 70%, var(--night)); color: #fff; }
 
-/* ── Head Rush Kids · "Crayon": sunny paper, crayon blue and grape, round letters ── */
+/* ── Head Rush Kids · "Crayon" ── */
 .theme-crayon {
-  color-scheme: light;
-  --background: #fff8d6;
-  --foreground: #1f2350;
-  --panel: #fffdf2;
-  --well: #f6ecbf;
-  --shade: #6b5a17;
-  --fg-muted: #3f4372;
-  --fg-subtle: #5c608c;
-
-  --accent: #2563eb;
-  --accent-2: #9333ea;
-  --accent-2-ink: #fff;
-  --accent-3: #b45309;
-  --accent-3-ink: #fff;
-  --hit: #16a34a;
-  --hit-deep: #11803a;
-  --miss: #f97316;
-  --miss-deep: #c2560c;
-
-  --select-bg: #2563eb;
-  --select-fg: #fff;
-  --select-mark: #facc15;
-  --btn-primary-bg: #facc15;
-  --btn-primary-fg: #1f2350;
-  --btn-primary-depth: #ca9a04;
-  --key-bg: #fffef8;
-  --key-fg: #1f2350;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #1f2350;
-  --blob-a: #bfe0ff;
-  --blob-b: #f3d1ff;
-  --stage-glow: 24%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-playroom), system-ui, sans-serif;
+  --font-title-face: var(--font-playroom), system-ui, sans-serif;
 }
-.theme-crayon .font-display { font-weight: 900; }
-html[data-page="crayon"],
-html[data-page="crayon"] body { background: #fff8d6; }
 
-/* ── Dumb Charades · "Curtain": velvet red, footlight gold, playbill cream ── */
+/* ── Dumb Charades · "Curtain" ── */
 .theme-curtain {
-  color-scheme: light;
-  --background: #fbf1e6;
-  --foreground: #2a1215;
-  --panel: #fffaf4;
-  --well: #f1dfcd;
-  --shade: #6e2a22;
-  --fg-muted: #5a3a3a;
-  --fg-subtle: #745553;
-
-  --accent: #b91c1c;
-  --accent-2: #b45309;
-  --accent-2-ink: #fff;
-  --accent-3: #7c2d12;
-  --accent-3-ink: #fff;
-  --hit: #15803d;
-  --hit-deep: #116530;
-  --miss: #b91c1c;
-  --miss-deep: #7f1d1d;
-
-  --select-bg: #8f1d1d;
-  --select-fg: #fff;
-  --select-mark: #f5b83d;
-  --btn-primary-bg: #c2261e;
-  --btn-primary-fg: #fff;
-  --btn-primary-depth: #7f1414;
-  --key-bg: #fffaf4;
-  --key-fg: #2a1215;
-
-  --tile-revealed: #ffffff;
-  --tile-revealed-fg: #2a1215;
-  --blob-a: #f7c9b8;
-  --blob-b: #f8e0a8;
-  --stage-glow: 22%;
-  --team-text-mix: 60%;
-  --font-display-face: var(--font-marquee), system-ui, sans-serif;
+  --font-title-face: var(--font-marquee), system-ui, sans-serif;
 }
-html[data-page="curtain"],
-html[data-page="curtain"] body { background: #fbf1e6; }
 
 .charades-card {
-  color: #fff7e8;
+  color: var(--hue-ink);
   background:
-    radial-gradient(120% 70% at 50% -10%, rgb(255 214 120 / 0.35), transparent 60%),
     repeating-linear-gradient(90deg, rgb(0 0 0 / 0.08) 0 10px, transparent 10px 22px),
-    linear-gradient(#a3171b, #6d0f14);
-  box-shadow: 0 18px 36px -18px rgb(80 10 10 / 0.75), inset 0 0 0 3px rgb(245 184 61 / 0.55);
+    var(--hue);
+  box-shadow: inset 0 0 0 4px var(--pop);
 }
-.charades-bar { background: #f5b83d; }
+.charades-bar { background: var(--hue-ink); }
 .charades-clock-track { fill: none; stroke: color-mix(in oklab, var(--team) 18%, transparent); stroke-width: 7; }
 .charades-clock-fill { fill: none; stroke: var(--team); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 250ms linear; }
-.charades-clock { background: var(--panel); box-shadow: 0 16px 30px -18px rgb(80 10 10 / 0.5); }
+.charades-clock { background: var(--panel); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent); }
 .charades-clock.is-urgent .charades-clock-fill { stroke: var(--miss); }
 .charades-clock.is-urgent span { color: var(--miss); animation: charades-throb 1s ease-in-out infinite; }
 @keyframes charades-throb { 50% { transform: scale(1.08); } }
-.charades-peek { background: #6d0f14; color: #fff7e8; }
+.charades-peek { background: var(--hue); color: var(--hue-ink); }
 @media (prefers-reduced-motion: reduce) {
   .charades-clock.is-urgent span { animation: none; }
 }

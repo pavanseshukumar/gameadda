@@ -58,7 +58,7 @@ export function DrawingScreen({ session }) {
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-display text-xl font-extrabold">
+            <p className="flex items-center gap-2 font-display text-lg font-semibold">
               <span className="size-3.5 shrink-0 rounded-full border-2 border-transparent bg-[var(--team)]" />
               <span className="truncate">{team.name}</span>
             </p>
@@ -82,7 +82,7 @@ export function DrawingScreen({ session }) {
               <div className="card-ink mx-4 flex max-w-sm flex-col items-center gap-4 p-6 text-center">
                 <Pause className="size-10" />
                 <div>
-                  <p className="font-display text-3xl font-extrabold">Paused</p>
+                  <p className="font-display text-2xl font-semibold">Paused</p>
                   <p className="mt-1 text-ink-soft">Pens down, no peeking at the paper.</p>
                 </div>
                 <Button size="lg" variant="team" block onClick={() => gameActions.resume()}>
@@ -194,7 +194,7 @@ function PeekButton({ word }) {
       {held && (
         <div
           role="tooltip"
-          className="absolute right-0 bottom-full z-20 mb-3 w-max max-w-[70vw] rounded-2xl bg-ink px-4 py-3 font-display text-2xl font-extrabold text-cream shadow-lg animate-pop-in"
+          className="absolute right-0 bottom-full z-20 mb-3 w-max max-w-[70vw] rounded-2xl bg-ink px-4 py-3 font-display text-xl font-semibold text-cream animate-pop-in"
         >
           {word}
         </div>

@@ -10,6 +10,7 @@ import { teamColor } from "@/lib/games/core/teams";
 import {
   CREW_WIN,
   defaultPlayerName,
+  DISCUSS_LIMITS,
   DISCUSS_OPTIONS,
   ESCAPE_WIN,
   MAX_PLAYERS,
@@ -19,6 +20,7 @@ import {
   maxImposters,
 } from "@/lib/games/imposter/engine";
 import { IMPOSTER_CATEGORIES, IMPOSTER_WORDS } from "@/lib/games/imposter/words";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Secret word", body: "Pass the phone round. Everyone sees the same secret word, except the imposter, who only knows they're the imposter." },
@@ -72,29 +74,29 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
   };
 
   return (
-    <GameShell teamColor={teamColor(0)}>
-      <section className="anim-rise pt-2 sm:pt-10">
-        <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-accent-2 sm:text-sm">
+    <GameShell gameBar teamColor={teamColor(0)}>
+      <section className="anim-rise pt-2 sm:pt-6">
+        <p className="font-display text-xs font-semibold text-accent-2 sm:text-sm">
           Social deduction · {IMPOSTER_WORDS.length} words
         </p>
-        <h1 className="mt-1 font-display text-[clamp(2.1rem,10vw,5rem)] sm:mt-2 font-extrabold leading-[0.95] tracking-[-0.03em]">
+        <h1 className="mt-1 font-title text-title sm:mt-2 font-semibold">
           Imp<span className="text-accent-2">o</span>ster
         </h1>
-        <p className="mt-2 max-w-md text-[0.9375rem] leading-snug text-muted sm:mt-4 sm:text-lg">
+        <p className="mt-2 max-w-md text-sm leading-snug text-muted sm:mt-4 sm:text-base">
           Everyone knows the secret word except one of you. Give clues, trust no one, and vote out the faker.
         </p>
       </section>
 
       <form
-        className="mt-5 flex flex-1 flex-col gap-4 sm:mt-10 sm:gap-6"
+        className="mt-5 flex flex-1 flex-col gap-4 sm:mt-6 sm:gap-6"
         onSubmit={(event) => {
           event.preventDefault();
           if (!noCategory) onStart(drafts, { ...settings, imposterCount });
         }}
       >
-        <section className="card rounded-[1.75rem] p-4 sm:p-6" aria-labelledby="players-heading">
+        <section className="card rounded-2xl p-4 sm:p-6" aria-labelledby="players-heading">
           <div className="flex items-center justify-between gap-4 px-1">
-            <h2 id="players-heading" className="font-display text-lg font-bold tracking-tight sm:text-xl">
+            <h2 id="players-heading" className="font-display text-base font-semibold tracking-tight sm:text-lg">
               Players
             </h2>
             <Stepper value={drafts.length} min={MIN_PLAYERS} max={MAX_PLAYERS} onChange={setCount} label="Number of players" unit="players" />
@@ -123,7 +125,7 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
                   autoComplete="off"
                   placeholder={defaultPlayerName(index)}
                   onChange={(event) => rename(draft.id, event.target.value)}
-                  className="h-10 min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none placeholder:text-subtle"
+                  className="h-10 min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-subtle"
                 />
                 <div className="flex shrink-0 items-center">
                   <button
@@ -162,7 +164,7 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
             <button
               type="button"
               onClick={addPlayer}
-              className="mt-2.5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong font-display font-bold text-muted transition hover:border-edge hover:text-foreground"
+              className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong font-display font-semibold text-muted transition hover:border-edge hover:text-foreground"
             >
               <PlusIcon size={18} strokeWidth={3} /> Add player
             </button>
@@ -171,9 +173,9 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
           )}
         </section>
 
-        <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+        <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
           <div>
-            <h2 id="imposters-heading" className="px-1 font-display text-lg font-bold tracking-tight sm:text-xl">
+            <h2 id="imposters-heading" className="px-1 font-display text-base font-semibold tracking-tight sm:text-lg">
               Imposters
             </h2>
             <p className="mb-3 px-1 text-sm text-muted">
@@ -191,20 +193,22 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
           </div>
 
           <div>
-            <h2 id="timer-heading" className="px-1 font-display text-lg font-bold tracking-tight sm:text-xl">
+            <h2 id="timer-heading" className="px-1 font-display text-base font-semibold tracking-tight sm:text-lg">
               Discussion timer
             </h2>
             <p className="mb-3 px-1 text-sm text-muted">Time for clues and arguing before the vote.</p>
-            <Segmented
+            <TimePicker
               labelledBy="timer-heading"
               value={settings.discussSeconds}
               onChange={(value) => set("discussSeconds", value)}
-              options={DISCUSS_OPTIONS.map((seconds) => ({ value: seconds, label: seconds ? `${seconds / 60} min` : "Off" }))}
+              options={DISCUSS_OPTIONS}
+              limits={DISCUSS_LIMITS}
+              format={(s) => `${s / 60} min`}
             />
           </div>
 
           <div>
-            <h2 className="px-1 font-display text-lg font-bold tracking-tight sm:text-xl">Word categories</h2>
+            <h2 className="px-1 font-display text-base font-semibold tracking-tight sm:text-lg">Word categories</h2>
             <p className="mb-3 px-1 text-sm text-muted">The secret word comes from one of these.</p>
             <MultiSelect
               label="Word categories"
@@ -214,7 +218,7 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
               className="grid-cols-2 sm:grid-cols-3"
             />
             {noCategory ? (
-              <p role="alert" className="mt-2 px-1 text-sm font-semibold text-miss">
+              <p role="alert" className="mt-2 px-1 text-sm font-medium text-miss">
                 Pick at least one category.
               </p>
             ) : null}
@@ -233,17 +237,17 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
         <ol className="grid gap-3 sm:grid-cols-3">
           {RULES.map((rule, i) => (
             <li key={rule.title} className="card rounded-2xl p-4">
-              <span className="inline-grid size-7 place-items-center rounded-full bg-[var(--select-bg)] font-display text-sm font-bold text-[var(--select-fg)]">
+              <span className="inline-grid size-7 place-items-center rounded-full bg-[var(--select-bg)] font-display text-sm font-semibold text-[var(--select-fg)]">
                 {i + 1}
               </span>
-              <p className="mt-2 font-display font-bold">{rule.title}</p>
+              <p className="mt-2 font-display font-semibold">{rule.title}</p>
               <p className="mt-1 text-sm leading-relaxed text-muted">{rule.body}</p>
             </li>
           ))}
         </ol>
 
         <div className="cta-bar mt-auto">
-          <button type="submit" className="btn btn-primary h-14 w-full text-base sm:h-16 sm:text-lg" disabled={noCategory}>
+          <button type="submit" className="btn btn-primary h-12 w-full text-base" disabled={noCategory}>
             Deal the cards <ArrowRightIcon size={20} />
           </button>
         </div>

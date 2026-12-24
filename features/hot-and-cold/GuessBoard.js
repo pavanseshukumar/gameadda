@@ -1,5 +1,6 @@
 "use client";
 
+import { teamInk } from "@/lib/games/core/teams";
 import { temperatureStyle, yearClue } from "./thermo";
 
 /**
@@ -43,42 +44,38 @@ function GuessRow({ guess, team, latest }) {
 
   return (
     <li
-      className={`clay clay-sm relative overflow-hidden rounded-2xl bg-panel px-3 py-2.5 sm:px-4 ${latest ? "anim-pop clay-ring" : ""}`}
+      className={`box relative flex overflow-hidden rounded-xl bg-panel ${latest ? "anim-pop box-ring" : ""}`}
       style={{ "--ring": color }}
     >
-      {/* Thermometer fill behind the row. */}
+      {/* The reading, on a solid block of its temperature. */}
       <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 opacity-15"
-        style={{ width: `${Math.max(3, result.score)}%`, background: color }}
-      />
-      <div className="relative flex items-center gap-3">
-        <span className="w-14 shrink-0 text-right font-display text-2xl font-extrabold tabular-nums" style={{ color }}>
-          {result.score}°
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">
-            {movie.title}
-            {movie.year ? <span className="ml-1.5 text-sm font-normal text-subtle">{movie.year}</span> : null}
-          </p>
-          <p className="flex items-center gap-1.5 text-xs text-muted">
-            <span className="size-2 shrink-0 rounded-full" style={{ background: team?.color }} aria-hidden="true" />
-            <span className="truncate">{team?.name ?? "A team"}</span>
-            <span aria-hidden="true">·</span>
-            <span style={{ color }}>{band.label}</span>
-          </p>
-        </div>
+        className="grid w-16 shrink-0 place-items-center font-display text-lg font-semibold tabular-nums sm:w-20 sm:text-xl"
+        style={{ background: color, color: teamInk(color) }}
+      >
+        {result.score}°
+      </span>
+      <div className="min-w-0 flex-1 px-3 py-2.5 sm:px-4">
+        <p className="truncate font-medium">
+          {movie.title}
+          {movie.year ? <span className="ml-1.5 text-sm font-normal text-subtle">{movie.year}</span> : null}
+        </p>
+        <p className="flex items-center gap-1.5 text-xs text-muted">
+          <span className="size-2 shrink-0 rounded-full" style={{ background: team?.color }} aria-hidden="true" />
+          <span className="truncate">{team?.name ?? "A team"}</span>
+          <span aria-hidden="true">·</span>
+          <span className="shrink-0 font-medium text-foreground">{band.label}</span>
+        </p>
+        {chips.length || year ? (
+          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Shared with the secret">
+            {chips.map((chip) => (
+              <li key={`${chip.icon}${chip.text}`} className="chip px-2 py-0.5 text-xs">
+                <span aria-hidden="true">{chip.icon}</span> {chip.text}
+              </li>
+            ))}
+            {year ? <li className="rounded-full border border-dashed border-line-strong px-2 py-0.5 text-xs text-muted">📅 {year}</li> : null}
+          </ul>
+        ) : null}
       </div>
-      {chips.length || year ? (
-        <ul className="relative mt-2 flex flex-wrap gap-1.5 pl-[4.25rem]" aria-label="Shared with the secret">
-          {chips.map((chip) => (
-            <li key={`${chip.icon}${chip.text}`} className="chip px-2 py-0.5 text-xs">
-              <span aria-hidden="true">{chip.icon}</span> {chip.text}
-            </li>
-          ))}
-          {year ? <li className="rounded-full border border-dashed border-line-strong px-2 py-0.5 text-xs text-muted">📅 {year}</li> : null}
-        </ul>
-      ) : null}
     </li>
   );
 }

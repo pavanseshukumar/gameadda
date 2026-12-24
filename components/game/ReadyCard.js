@@ -1,4 +1,5 @@
 import { teamInk, teamText } from "@/lib/games/core/teams";
+import { formatSeconds } from "@/lib/games/core/turnTime";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
 /**
@@ -23,26 +24,26 @@ export function ReadyCard({ team, solo = false, eyebrow, paused = false, pausedN
   const content = (
       <section
         aria-labelledby="ready-title"
-        className={bare ? "anim-rise text-center" : "card anim-pop w-full max-w-sm rounded-[2rem] px-5 pb-5 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8"}
+        className={bare ? "anim-rise text-center" : "card anim-pop w-full max-w-sm rounded-2xl px-5 pb-5 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8"}
       >
         <span
-          className="clay-color mx-auto grid size-16 place-items-center rounded-full font-display text-2xl font-extrabold"
+          className="mx-auto grid size-14 place-items-center rounded-full font-display text-xl font-semibold"
           style={{ background: team.color, color: teamInk(team.color), "--tint": team.color }}
           aria-hidden="true"
         >
           {team.name.replace(/^team\s+/i, "").charAt(0).toUpperCase()}
         </span>
-        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: teamText(team.color) }}>
+        <p className="mt-4 text-xs font-medium" style={{ color: teamText(team.color) }}>
           {paused ? "Paused" : eyebrow}
         </p>
-        <h2 id="ready-title" className="mt-1 font-display text-[1.75rem] font-bold leading-tight tracking-tight">
+        <h2 id="ready-title" className="mt-1 font-display text-lg font-semibold leading-tight tracking-tight">
           {solo ? (paused ? "Take a breather" : "Ready?") : team.name}
         </h2>
 
         {paused ? <p className="mt-2 text-sm text-muted">{pausedNote}</p> : children}
 
-        <button type="button" autoFocus onClick={onStart} className="btn btn-primary mt-6 h-14 w-full text-base">
-          {paused ? `Resume · ${seconds}s left` : seconds ? `Start · ${seconds}s` : "Start"} <ArrowRightIcon size={18} />
+        <button type="button" autoFocus onClick={onStart} className="btn btn-primary mt-6 h-12 w-full text-base">
+          {paused ? `Resume · ${formatSeconds(seconds)} left` : seconds ? `Start · ${formatSeconds(seconds)}` : "Start"} <ArrowRightIcon size={18} />
         </button>
       </section>
   );
@@ -53,8 +54,8 @@ export function ReadyCard({ team, solo = false, eyebrow, paused = false, pausedN
 export function SoloScore({ score }) {
   return (
     <p className="min-w-0">
-      <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-subtle sm:text-xs">Score</span>
-      <span key={score} className="anim-pop block font-display text-3xl font-bold tabular-nums leading-none sm:text-4xl">
+      <span className="block text-xs font-medium text-subtle">Score</span>
+      <span key={score} className="anim-pop block font-display text-2xl font-semibold tabular-nums leading-none sm:text-3xl">
         {score}
       </span>
     </p>
@@ -63,7 +64,7 @@ export function SoloScore({ score }) {
 
 /**
  * The shape of a hidden answer: one group of blanks per word, nothing given away.
- * "tile" draws pressed-in clay slots; "line" draws chalk-style underlines.
+ * "tile" draws empty tile slots; "line" draws chalk-style underlines.
  *
  * @param {{ lengths: number[], variant?: "tile" | "line" }} props
  */
@@ -76,7 +77,7 @@ export function WordShape({ lengths, variant = "tile" }) {
             variant === "line" ? (
               <span key={i} className="h-6 w-4 border-b-[3px] border-[color-mix(in_oklab,var(--team)_70%,transparent)]" />
             ) : (
-              <span key={i} className="clay-well h-7 w-5 rounded-md bg-[var(--tile-hidden)]" />
+              <span key={i} className="box-well h-7 w-5 rounded-md bg-[var(--tile-hidden)]" />
             ),
           )}
         </span>

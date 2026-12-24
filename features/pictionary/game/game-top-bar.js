@@ -31,10 +31,10 @@ export function GameTopBar({ session }) {
       </Link>
 
       <div className="flex min-w-0 flex-col items-center text-center leading-tight">
-        <span className="text-xs font-bold tracking-[0.14em] text-ink-muted uppercase">
+        <span className="text-xs font-semibold text-ink-muted">
           {session.mode === "classic" ? "Classic Board" : "Quick Play"}
         </span>
-        {progress && <span className="font-display font-bold">{progress}</span>}
+        {progress && <span className="font-display font-semibold">{progress}</span>}
         {session.mode === "quick" && progress && (
           <QuickProgress done={session.history.length} total={totalQuickTurns(session)} />
         )}
@@ -57,7 +57,7 @@ export function GameTopBar({ session }) {
         <button
           type="button"
           onClick={() => setConfirmEnd(true)}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-coral/30 bg-paper px-3.5 text-sm font-bold text-coral-deep transition hover:bg-coral/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun active:scale-95"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-coral/30 bg-paper px-3.5 text-sm font-semibold text-coral-deep transition hover:bg-coral/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun active:scale-95"
         >
           <LogOut className="size-4" />
           End

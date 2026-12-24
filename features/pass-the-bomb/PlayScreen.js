@@ -115,10 +115,9 @@ export function PlayScreen({ state, dispatch }) {
 
   return (
     <GameShell
-      teamColor="#dc2626"
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">Round {state.round}</span>
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">Round {state.round}</span>
           <button type="button" className="btn btn-ghost h-10 px-2 text-sm sm:px-3" onClick={pause} disabled={!ticking} aria-label="Pause the bomb">
             <PauseIcon size={18} />
             <span className="hidden md:inline">Pause</span>
@@ -130,10 +129,10 @@ export function PlayScreen({ state, dispatch }) {
       {ticking ? (
         // The live bomb: the challenge and the bomb. No button: say an answer, hand it on.
         <section className={`bomb-stage relative flex flex-1 flex-col items-center text-center ${alarm ? "is-hot" : ""}`} aria-live="off">
-          <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-subtle">{packLabel(state.challengeId)}</p>
-          <h1 className="mt-2 max-w-xl font-display text-[clamp(1.8rem,8vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">{challenge}</h1>
-          <Bomb heat={alarm ? 1 : 0} lit className="mt-6 w-[min(64vw,18rem)] sm:mt-8" />
-          <p className="mt-6 max-w-sm font-display text-xl font-bold leading-snug sm:mt-8">
+          <p className="mt-1 text-xs font-semibold text-subtle">{packLabel(state.challengeId)}</p>
+          <h1 className="mt-2 max-w-xl font-display text-hero font-semibold">{challenge}</h1>
+          <Bomb heat={alarm ? 1 : 0} lit className="mt-6 w-[min(64vw,18rem)] sm:mt-6" />
+          <p className="mt-6 max-w-sm font-display text-lg font-semibold leading-snug sm:mt-6">
             Say an answer, hand it to your left.
           </p>
           <p className="mt-2 max-w-sm text-sm text-muted">Repeated or no answer? The group shouts &ldquo;Nope!&rdquo; and nobody takes it until you get one right.</p>
@@ -141,7 +140,7 @@ export function PlayScreen({ state, dispatch }) {
       ) : boom ? (
         <section className="flex flex-1 flex-col items-center text-center" aria-live="assertive">
           <Bomb exploded className="anim-pop w-[min(56vw,15rem)]" />
-          <h1 className="mt-2 font-display text-[clamp(3rem,16vw,5.5rem)] font-extrabold leading-none tracking-tight text-accent-2">BOOM!</h1>
+          <h1 className="mt-2 font-display text-[clamp(3rem,16vw,5.5rem)] font-semibold leading-none tracking-tight text-accent-2">BOOM!</h1>
           <p className="mt-2 text-muted">
             Who was holding it?
           </p>
@@ -150,11 +149,11 @@ export function PlayScreen({ state, dispatch }) {
               <li key={p.id}>
                 <button
                   type="button"
-                  className="btn btn-secondary h-14 w-full justify-start gap-2.5 px-3 text-left"
+                  className="btn btn-secondary h-12 w-full justify-start gap-2.5 px-3 text-left"
                   onClick={() => dispatch({ type: ACTIONS.LOSER, playerId: p.id, random: Math.random() })}
                 >
                   <span className="size-3 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden="true" />
-                  <span className="truncate font-bold">{p.name}</span>
+                  <span className="truncate font-semibold">{p.name}</span>
                 </button>
               </li>
             ))}
@@ -165,30 +164,30 @@ export function PlayScreen({ state, dispatch }) {
         <section className="flex flex-1 flex-col items-center text-center">
           {paused ? (
             <>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">Paused</p>
-              <h1 className="mt-2 font-display text-[clamp(1.8rem,8vw,3rem)] font-extrabold leading-tight tracking-tight">The fuse is on hold</h1>
+              <p className="text-xs font-semibold text-subtle">Paused</p>
+              <h1 className="mt-2 font-display text-title font-semibold">The fuse is on hold</h1>
               <p className="mt-2 text-muted">Hand the phone back to whoever had it, then carry on.</p>
               <Bomb lit={false} className="mt-6 w-[min(44vw,12rem)]" />
-              <button type="button" autoFocus className="btn btn-primary mt-6 h-16 w-full max-w-md text-lg" onClick={resume}>
+              <button type="button" autoFocus className="btn btn-primary mt-6 h-12 w-full max-w-md text-base" onClick={resume}>
                 Relight the fuse
               </button>
             </>
           ) : (
             <>
               {lastLoser ? (
-                <p className="text-sm font-semibold text-accent-2">
+                <p className="text-sm font-medium text-accent-2">
                   {selectPlayer(state, lastLoser.playerId)?.name} lost a life{selectPlayer(state, lastLoser.playerId)?.lives === 0 ? " and is out!" : "."}
                 </p>
               ) : null}
-              <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-subtle">Round {state.round}</p>
-              <h1 className="mt-2 font-display text-[clamp(1.9rem,8vw,3.25rem)] font-extrabold leading-tight tracking-tight">
+              <p className="mt-2 text-xs font-semibold text-subtle">Round {state.round}</p>
+              <h1 className="mt-2 font-display text-title font-semibold">
                 <span style={{ color: starter?.color }}>{starter?.name}</span> starts
               </h1>
               <p className="mt-2 max-w-md text-muted">
                 Hold the phone. The challenge shows when the fuse is lit. Say an answer, then hand it to your left.
               </p>
               <Bomb className="mt-5 w-[min(44vw,12rem)]" />
-              <button type="button" autoFocus className="btn btn-primary mt-6 h-16 w-full max-w-md text-lg" onClick={light}>
+              <button type="button" autoFocus className="btn btn-primary mt-6 h-12 w-full max-w-md text-base" onClick={light}>
                 Light the fuse
               </button>
               <Lives players={state.players} maxLives={state.settings.lives} highlightId={lastLoser?.playerId} className="mt-6 w-full max-w-xl text-left" />

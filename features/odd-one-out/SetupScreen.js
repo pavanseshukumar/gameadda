@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { Segmented } from "@/components/ui/Controls";
 import { DEFAULT_TURN_SECONDS, HINT_COST, LINK_BONUS, SPOT_END, SPOT_START, TURN_SECONDS_OPTIONS } from "@/lib/games/odd-one-out/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Four movies", body: "Three Telugu movies (2000 onwards) share someone: the director, the music director or a lead actor. The fourth doesn't." },
@@ -15,14 +15,14 @@ const RULES = [
 ];
 
 export function SetupScreen({ initialTeams, initialSeconds, pool, starting, error, onStart }) {
-  const [turnSeconds, setTurnSeconds] = useState(TURN_SECONDS_OPTIONS.includes(initialSeconds) ? initialSeconds : DEFAULT_TURN_SECONDS);
+  const [turnSeconds, setTurnSeconds] = useState(initialSeconds ?? DEFAULT_TURN_SECONDS);
   return (
     <TeamSetup
       eyebrow="Movie game · Telugu movies"
       title={
         <>
           Odd One
-          <br />
+          {" "}
           <span className="text-accent-2">Out</span>
         </>
       }
@@ -33,20 +33,20 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       startLabel={starting ? "Dealing four movies…" : !pool ? "Loading movies…" : undefined}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Turn timer
             </h2>
             <p className="text-sm text-muted">The faster the tap, the more it&rsquo;s worth.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((seconds) => ({ value: seconds, label: `${seconds}s` }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
         {error ? (

@@ -48,12 +48,12 @@ export function CluePicker({ open, onClose, onPick, movie = null, options, shown
       <div className="flex items-center gap-3">
         <span
           className="grid size-11 shrink-0 place-items-center rounded-2xl"
-          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "var(--btn-primary-fg, #fff)" }}
+          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "#fff" }}
         >
           <BulbIcon size={22} />
         </span>
         <div>
-          <h2 id="clue-picker-title" className="font-display text-2xl font-bold tracking-tight">
+          <h2 id="clue-picker-title" className="font-display text-xl font-semibold tracking-tight">
             Pick a clue
           </h2>
           {note || cost ? <p className="text-sm text-muted">{note ?? `Each clue costs ${cost}.`}</p> : null}
@@ -83,11 +83,11 @@ export function CluePicker({ open, onClose, onPick, movie = null, options, shown
                 }
               >
                 <span className="flex w-full items-baseline justify-between gap-2">
-                  <span className="font-display text-lg font-bold">{label}</span>
-                  {cost && !isShown && !missing ? <span className="text-sm font-semibold text-miss">{cost}</span> : null}
+                  <span className="font-display text-base font-semibold">{label}</span>
+                  {cost && !isShown && !missing ? <span className="text-sm font-medium text-miss">{cost}</span> : null}
                 </span>
                 <span className="text-xs font-normal text-subtle">
-                  {isShown ? <span className="font-semibold text-muted">{value}</span> : missing ? "Not known for this one" : hint}
+                  {isShown ? <span className="font-medium text-muted">{value}</span> : missing ? "Not known for this one" : hint}
                 </span>
               </button>
             </li>
@@ -112,7 +112,7 @@ export function ShownClues({ movie, shown, className = "" }) {
     <ul className={`flex flex-wrap gap-1.5 ${className}`} aria-label="Clues">
       {items.map((kind) => (
         <li key={kind} className="chip px-2.5 py-1 text-xs sm:text-sm">
-          <span className="text-subtle">{CLUE_LABEL[kind]}</span> <span className="font-semibold">{clueValue(movie, kind)}</span>
+          <span className="text-subtle">{CLUE_LABEL[kind]}</span> <span className="font-medium">{clueValue(movie, kind)}</span>
         </li>
       ))}
     </ul>
