@@ -10,6 +10,9 @@ const CLAY_NUB = "0 3px 5px -2px var(--depth), inset 2px 2px 3px -1px rgb(255 25
 
 /** A made-up poster (warm sky, dark ground) the "scramble" preview cuts into strips. */
 const POSTER_ART = "linear-gradient(165deg, #1e1b4b 0%, #7c2d12 30%, #f59e0b 48%, #fde68a 56%, #ea580c 68%, #4c1d95 84%, #0f172a 100%)";
+/** A film still: a hero's silhouette against a sunset (Scene Stealer's zoom preview). */
+const SCENE_ART =
+  "radial-gradient(circle at 50% 40%, #171717 0 7%, transparent 7.5%), radial-gradient(ellipse 22% 26% at 50% 70%, #171717 0 98%, transparent 100%), linear-gradient(180deg, #fbbf24 0%, #f97316 45%, #b91c1c 72%, #3b0d0d 100%)";
 
 /** Thermometer colours, freezing → burning (matches Hot & Cold's bands). */
 function heatColor(degrees) {
@@ -32,6 +35,7 @@ function previewText(game, tile) {
   if (game.preview.style === "curtain") return tile === "c" ? null : tile || null;
   if (game.preview.style === "script") return tile || null;
   if (game.preview.style === "onesheet") return tile || null;
+  if (game.preview.style === "zoom") return tile === "?" ? tile : null;
   if (game.preview.style === "roll") return tile || null;
   if (game.preview.style === "odd") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "housie") return tile ? tile.replace("*", "") : null;
@@ -213,6 +217,11 @@ function previewStyle(game, tile, i) {
     return tile === "?"
       ? { background: game.accent[0], color: "#14110d", fontFamily: "var(--font-marquee), 'Arial Narrow', sans-serif", fontWeight: 700 }
       : { background: "#14110d", color: "#f6efe2", border: "1px solid #14110d", fontFamily: "var(--font-marquee), 'Arial Narrow', sans-serif", fontWeight: 600, fontSize: "clamp(0.48rem,2vw,0.74rem)", letterSpacing: "0.02em" };
+  }
+  if (game.preview.style === "zoom") {
+    // `tile` is how far in that frame is zoomed on the same scene; "?" is the film to name.
+    if (tile === "?") return { background: game.accent[0], color: "#141414", fontFamily: "var(--font-marquee), 'Arial Narrow', sans-serif", fontWeight: 700 };
+    return { backgroundImage: SCENE_ART, backgroundSize: `${tile * 100}% ${tile * 100}%`, backgroundPosition: "50% 42%", border: "1.5px solid #141414", borderRadius: "0.3rem" };
   }
   if (game.preview.style === "ladder") {
     // Rungs climbing left to right; one out of order (taller than the next) is highlighted.

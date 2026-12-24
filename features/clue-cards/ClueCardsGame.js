@@ -32,11 +32,20 @@ import { ArrowRightIcon, EyeIcon, FlagIcon } from "@/components/ui/icons";
  *     sayIt: string,          prompt while the clues are up
  *     leadClue?: boolean,     show the first clue big, in quotes (Lost in Translation's translated title)
  *     credit?: string,        where the cards come from, under the settings (a data licence's attribution)
+ *     step?: string,          what one clue is called on the card: "Clue" (default), "Shot"
+ *     nextStep?: string,      the button for the next one: "Next clue" (default), "Zoom out"
+ *     readyHint?: string,     replaces "3 clues, one at a time…" on the ready card
  *     rules: { title: string, body: string }[],
  *   },
+ *   Media?: React.ComponentType<{ card: any, step: number, revealed: boolean }>,
+ *                             a picture above the clues (Scene Stealer's still), drawn
+ *                             for `step` clues showing; `revealed` once the answer is out
+ *   ReadyNote?: React.ComponentType<{ card: any, onSwap: () => void }>,
+ *                             under the ready card, before the turn starts (preloads the
+ *                             picture, and offers a swap when it won't load)
  * }} props
  */
-export function ClueCardsGame({ game, copy }) {
+export function ClueCardsGame({ game, copy, Media, ReadyNote }) {
   const [state, dispatch] = useGameStore(game.store);
 
   if (!state) {
@@ -53,7 +62,7 @@ export function ClueCardsGame({ game, copy }) {
   if (state.phase === PHASES.FINISHED) {
     return <FinalResults teams={state.teams} rounds={state.round} onPlayAgain={() => dispatch({ type: ACTIONS.NEW_GAME })} />;
   }
-  return <Play state={state} dispatch={dispatch} game={game} copy={copy} />;
+  return <Play state={state} dispatch={dispatch} game={game} copy={copy} Media={Media} ReadyNote={ReadyNote} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -93,7 +102,7 @@ function Setup({ state, copy, count, onStart }) {
 
 /* ------------------------------------------------------------------ */
 
-function Play({ state, dispatch, game, copy }) {
+function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const team = game.selectActiveTeam(state);
   const card = game.selectCard(state);
@@ -147,11 +156,12 @@ function Play({ state, dispatch, game, copy }) {
       {state.phase === PHASES.READY ? (
         <ReadyCard team={team} solo={solo} eyebrow={`Round ${state.round}`} seconds={state.settings.turnSeconds} onStart={() => act(ACTIONS.START_TURN, { now: Date.now() })}>
           <p className="mt-4 text-sm text-muted">
-            3 clues, one at a time. Name the {copy.thing} on the first clue for {CLUE_POINTS[0]}, then {CLUE_POINTS.slice(1).join(", then ")}.
+            {copy.readyHint ?? `3 clues, one at a time. Name the ${copy.thing} on the first clue for ${CLUE_POINTS[0]}, then ${CLUE_POINTS.slice(1).join(", then ")}.`}
           </p>
+          {ReadyNote ? <ReadyNote key={card.id} card={card} onSwap={() => act(ACTIONS.SKIP_CARD, { seed: Math.random() })} /> : null}
         </ReadyCard>
       ) : state.phase === PHASES.RESULT ? (
-        <Result state={state} dispatch={dispatch} game={game} copy={copy} card={card} />
+        <Result state={state} dispatch={dispatch} game={game} copy={copy} card={card} Media={Media} />
       ) : (
         <>
           <div className="mt-3 flex items-center justify-between gap-3 sm:mt-5">
@@ -165,7 +175,7 @@ function Play({ state, dispatch, game, copy }) {
                 <span aria-hidden="true" className="text-2xl">
                   {copy.cardIcon}
                 </span>
-                Clue {state.cluesShown} of {CLUE_POINTS.length}
+                {copy.step ?? "Clue"} {state.cluesShown} of {CLUE_POINTS.length}
               </p>
               <p className="text-right leading-none">
                 <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">Worth</span>
@@ -174,6 +184,8 @@ function Play({ state, dispatch, game, copy }) {
                 </span>
               </p>
             </div>
+
+            {Media ? <Media card={card} step={state.cluesShown} revealed={state.phase === PHASES.JUDGING} /> : null}
 
             <ol className="mt-4 flex flex-col gap-2.5" aria-live="polite">
               {card.clues.map((clue, i) =>
@@ -213,7 +225,7 @@ function Play({ state, dispatch, game, copy }) {
                 onClick={() => act(ACTIONS.MORE_CLUE)}
                 disabled={state.cluesShown >= CLUE_POINTS.length}
               >
-                {state.cluesShown >= CLUE_POINTS.length ? "No more clues" : `Next clue · ${CLUE_POINTS[state.cluesShown]}`}
+                {state.cluesShown >= CLUE_POINTS.length ? "No more clues" : `${copy.nextStep ?? "Next clue"} · ${CLUE_POINTS[state.cluesShown]}`}
               </button>
               <button type="button" className="btn btn-primary h-14 text-base" onClick={() => act(ACTIONS.SHOW_ANSWER)}>
                 <EyeIcon size={18} /> Show answer
@@ -254,7 +266,7 @@ function Play({ state, dispatch, game, copy }) {
 
 /* ------------------------------------------------------------------ */
 
-function Result({ state, dispatch, game, copy, card }) {
+function Result({ state, dispatch, game, copy, card, Media }) {
   const result = state.result;
   const team = game.selectTeam(state, result.teamId);
   const next = game.selectNextTeam(state);
@@ -277,6 +289,11 @@ function Result({ state, dispatch, game, copy, card }) {
       </section>
 
       <section className="clue-card card anim-rise relative mt-5 rounded-[1.75rem] p-5 text-center" style={{ animationDelay: "100ms" }}>
+        {Media ? (
+          <div className="mb-4">
+            <Media card={card} step={CLUE_POINTS.length} revealed />
+          </div>
+        ) : null}
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{copy.answerLabel}</p>
         <p className="mt-1 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{card.answer}</p>
         <p className="mt-1 text-sm text-muted">

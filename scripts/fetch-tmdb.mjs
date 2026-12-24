@@ -35,6 +35,10 @@ const TODAY = new Date().toISOString().slice(0, 10);
 /** Billed cast kept per film (TMDB lists 20+, down to the extras). */
 const MAX_CAST = 12;
 const MAX_ALIASES = 8;
+/** Scene stills kept per film (Scene Stealer's pictures). */
+const MAX_STILLS = 3;
+/** A still narrower than this looks soft once Scene Stealer zooms into it. */
+const MIN_STILL_WIDTH = 1280;
 const CONCURRENCY = 10;
 /** Fewer films than this means something went wrong: keep the old snapshot. */
 const MIN_FILMS = 300;
@@ -130,6 +134,18 @@ function aliasesOf(details) {
   return out.slice(0, MAX_ALIASES);
 }
 
+/**
+ * Wide stills with no text on them (TMDB tags images that carry no language as such),
+ * best-rated first: Scene Stealer zooms into these.
+ */
+function stillsOf(details) {
+  return (details.images?.backdrops ?? [])
+    .filter((b) => b.iso_639_1 == null && b.width >= MIN_STILL_WIDTH && b.aspect_ratio >= 1.6 && typeof b.file_path === "string")
+    .sort((a, b) => b.vote_average - a.vote_average || b.vote_count - a.vote_count || b.width - a.width)
+    .map((b) => b.file_path)
+    .slice(0, MAX_STILLS);
+}
+
 async function main() {
   const started = Date.now();
   let genres;
@@ -162,7 +178,12 @@ async function main() {
     await mapLimit(listed, CONCURRENCY, async (id) => {
       let d;
       try {
-        d = await tmdb(`/movie/${id}`, { append_to_response: "credits,alternative_titles", language: "en-US" });
+        // include_image_language=null: only images with no language, i.e. no title or text on them.
+        d = await tmdb(`/movie/${id}`, {
+          append_to_response: "credits,alternative_titles,images",
+          include_image_language: "null",
+          language: "en-US",
+        });
       } catch (error) {
         failed.push(`${id} (${error.message})`);
         return null;
@@ -186,6 +207,8 @@ async function main() {
       const aliases = aliasesOf(d);
       if (aliases.length) movie.aliases = aliases;
       if (d.poster_path) movie.poster = d.poster_path;
+      const stills = stillsOf(d);
+      if (stills.length) movie.stills = stills;
       const g = (d.genres ?? []).map((x) => genreName.get(x.id) ?? x.name.toLowerCase());
       if (g.length) movie.genres = g;
       if (cast.length) movie.cast = cast;

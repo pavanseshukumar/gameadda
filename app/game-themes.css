@@ -927,6 +927,69 @@ html[data-page="clapper"] body { background: #eceef1; }
   color: #14110d;
 }
 
+/* ── Scene Stealer · "Viewfinder": a camera's frame on a grey card, a red record dot ── */
+.theme-viewfinder {
+  color-scheme: light;
+  --background: #eceae6;
+  --foreground: #141414;
+  --panel: #faf9f7;
+  --well: #dedbd5;
+  --shade: #34322e;
+  --fg-muted: #3d3b37;
+  --fg-subtle: #57544e;
+
+  --accent: #d9381e;
+  --accent-2: #c2301a;
+  --accent-2-ink: #fff;
+  --accent-3: #7a5a00;
+  --accent-3-ink: #fff;
+  --hit: #1f8a4f;
+  --hit-deep: #13703c;
+  --miss: #c8323f;
+  --miss-deep: #9a1f2b;
+
+  --select-bg: #141414;
+  --select-fg: #f2b705;
+  --select-mark: #f2b705;
+  --btn-primary-bg: #f2b705;
+  --btn-primary-fg: #141414;
+  --btn-primary-depth: #b98a00;
+  --key-bg: #ffffff;
+  --key-fg: #141414;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #141414;
+  --blob-a: #d9d5cd;
+  --blob-b: #f6d77a;
+  --stage-glow: 20%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-marquee), "Arial Narrow", sans-serif;
+}
+/* The still sits in a black frame, with a camera's corner marks over it. */
+.scene-frame {
+  background: #141414;
+  box-shadow: 0 0 0 1px #141414;
+}
+.scene-corners {
+  --mark: rgb(255 255 255 / 0.85);
+  background:
+    linear-gradient(var(--mark), var(--mark)) top left / 18px 2px,
+    linear-gradient(var(--mark), var(--mark)) top left / 2px 18px,
+    linear-gradient(var(--mark), var(--mark)) top right / 18px 2px,
+    linear-gradient(var(--mark), var(--mark)) top right / 2px 18px,
+    linear-gradient(var(--mark), var(--mark)) bottom left / 18px 2px,
+    linear-gradient(var(--mark), var(--mark)) bottom left / 2px 18px,
+    linear-gradient(var(--mark), var(--mark)) bottom right / 18px 2px,
+    linear-gradient(var(--mark), var(--mark)) bottom right / 2px 18px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6));
+}
+.scene-zoom {
+  background: rgb(0 0 0 / 0.6);
+  color: #f2b705;
+  font-family: var(--font-arcade), ui-monospace, monospace;
+}
+
 /* ── Lost in Translation · "Subtitle": a dark screen with yellow subtitles ── */
 .theme-subtitle {
   color-scheme: light;
@@ -981,6 +1044,8 @@ html[data-page="pitch"],
 html[data-page="pitch"] body { background: #eef3e8; }
 html[data-page="onesheet"],
 html[data-page="onesheet"] body { background: #f1ebe1; }
+html[data-page="viewfinder"],
+html[data-page="viewfinder"] body { background: #eceae6; }
 html[data-page="subtitle"],
 html[data-page="subtitle"] body { background: #eef0f4; }
 html[data-page="script"],
