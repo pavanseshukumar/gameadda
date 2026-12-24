@@ -98,7 +98,7 @@ function MovieCard({ movie, label = "Your film" }) {
       {label ? <p className="text-xs font-medium opacity-80">{label}</p> : null}
       <p className="mt-3 font-title text-hero text-balance">{movie.title}</p>
       <p className="mt-3 text-sm font-medium opacity-85">
-        {movie.year} · {movie.lead}
+        {[movie.year, movie.lead].filter(Boolean).join(" · ")}
       </p>
       <div className="mt-5 flex flex-col items-center gap-2">
         <WordBars title={movie.title} />
@@ -218,13 +218,13 @@ export function ResultScreen({ state, dispatch }) {
         <p className="text-sm font-medium" style={{ color: teamText(team.color) }}>
           {team.name}
         </p>
-        <h1 className="mt-1 font-display text-3xl leading-tight">{got ? `Guessed in ${secs}s! +1` : "Time’s up!"}</h1>
+        <h1 className="mt-1 font-display text-title font-semibold">{got ? `Guessed in ${secs}s! +1` : "Time’s up!"}</h1>
         <div className="mt-5">
           <MovieCard movie={movie} label={got ? "The film" : "It was"} />
         </div>
       </section>
-      <div className="dock mx-auto mt-6 w-full max-w-md">
-        <button type="button" autoFocus className="btn btn-primary h-12 w-full flex-col gap-0 text-base" onClick={() => dispatch({ type: ACTIONS.NEXT })}>
+      <div className="dock mt-6">
+        <button type="button" autoFocus className="btn btn-primary mx-auto min-h-12 w-full max-w-md flex-col gap-0 px-4 py-2 text-base leading-tight" onClick={() => dispatch({ type: ACTIONS.NEXT })}>
           <span className="flex items-center gap-2">
             {lastTurn ? "Final results" : "Next turn"} <ArrowRightIcon size={20} />
           </span>

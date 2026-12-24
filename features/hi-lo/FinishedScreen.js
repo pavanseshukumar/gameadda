@@ -2,6 +2,8 @@
 
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { Confetti } from "@/components/game/Confetti";
+import { NightActions } from "@/components/game/NightActions";
+import { placesByScore } from "@/lib/games/game-night/engine";
 import { GameShell } from "@/components/game/GameShell";
 import { RefreshIcon, TrophyIcon } from "@/components/ui/icons";
 import { leadingTeams, teamInk } from "@/lib/games/core/teams";
@@ -75,11 +77,13 @@ export function FinishedScreen({ state, dispatch }) {
         </section>
       )}
 
-      <div className="relative mt-6">
-        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
-          <RefreshIcon size={20} /> Play again
-        </button>
-      </div>
+      <NightActions places={placesByScore(state.teams)} onReplay={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+        <div className="relative mt-6">
+          <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+            <RefreshIcon size={20} /> Play again
+          </button>
+        </div>
+      </NightActions>
     </GameShell>
   );
 }

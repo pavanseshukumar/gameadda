@@ -7,7 +7,6 @@ export const COPY = {
     eyebrow: "Cast game · Telugu movies",
     titleTop: "Star",
     titleBottom: "Trio",
-    emoji: "⭐",
     intro: "Two stars from one Telugu movie. Name it, or call in a third star for fewer points.",
     rules: [
       { title: "Read the billing", body: "You get two names, picked at random from the cast of a Telugu movie (2000 onwards). Type the movie on the keys below. Guess as often as you like." },
@@ -27,7 +26,6 @@ export const COPY = {
     eyebrow: "Star + director · Telugu movies",
     titleTop: "Director's",
     titleBottom: "Cut",
-    emoji: "🎬",
     intro: "One star and the director. Every wrong guess gets a Hot & Cold temperature: how close it is.",
     rules: [
       { title: "Star + director", body: "You get one star and the director of a Telugu movie (2000 onwards). Type the movie on the keys below." },

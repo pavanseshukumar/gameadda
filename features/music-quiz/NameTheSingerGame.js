@@ -4,7 +4,7 @@ import { nameTheSingerStore } from "@/lib/games/music-quiz/stores";
 import { MusicQuizGame, RULES } from "./MusicQuizGame";
 
 const COPY = {
-  eyebrow: "Music game · 🎤",
+  eyebrow: "Music game",
   title: (
     <>
       Name the

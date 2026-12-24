@@ -1,6 +1,8 @@
 "use client";
 
 import { Confetti } from "@/components/game/Confetti";
+import { NightActions } from "@/components/game/NightActions";
+import { placesByScore } from "@/lib/games/game-night/engine";
 import { GameShell } from "@/components/game/GameShell";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { ArrowRightIcon } from "@/components/ui/icons";
@@ -65,11 +67,13 @@ export function ResultsScreen({ state, dispatch }) {
         </section>
       ) : null}
 
-      <div className="relative mt-6">
-        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
-          New game <ArrowRightIcon size={20} />
-        </button>
-      </div>
+      <NightActions places={placesByScore(state.teams)} onReplay={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+        <div className="relative mt-6">
+          <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+            New game <ArrowRightIcon size={20} />
+          </button>
+        </div>
+      </NightActions>
     </GameShell>
   );
 }

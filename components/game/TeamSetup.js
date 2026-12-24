@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { MAX_TEAMS, MIN_TEAMS, defaultTeamName, teamColor } from "@/lib/games/core/teams";
 import { addDraft, fillNames, namedDrafts, saveNames } from "@/lib/games/core/names";
+import { ACTIONS as NIGHT } from "@/lib/games/game-night/engine";
+import { useNight } from "@/lib/games/game-night/useNight";
 import { ArrowRightIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import { Segmented, Stepper } from "@/components/ui/Controls";
 import { GameShell } from "./GameShell";
@@ -58,7 +60,9 @@ export function TeamSetup({
   const kind = words.one === "player" ? "players" : "teams";
   const [drafts, setDrafts] = useState(() => namedDrafts(kind, { from: initialTeams, min: MIN_TEAMS, max, nameFor }));
   const [soloChoice, setSolo] = useState(initialTeams?.length === 1);
-  const solo = allowSolo && soloChoice;
+  // Part of a game night: the night's teams play, so there's nobody to set up here.
+  const { night, dispatch: nightDispatch, slug, current: atNight } = useNight();
+  const solo = !atNight && allowSolo && soloChoice;
   const [soloName, setSoloName] = useState(
     () => namedDrafts("solo", { from: initialTeams?.length === 1 ? initialTeams : undefined, min: 1, max: 1, nameFor: soloNameFor })[0].name,
   );
@@ -79,6 +83,10 @@ export function TeamSetup({
   };
 
   const start = () => {
+    if (atNight) {
+      nightDispatch({ type: NIGHT.START_GAME, slug });
+      return onStart(night.teams.map((t) => ({ id: Number(t.id), name: t.name })));
+    }
     if (solo) return onStart([{ id: 1, name: soloName.trim() || SOLO_NAME }]);
     const named = fillNames(drafts, nameFor);
     saveNames(kind, named, nameFor);
@@ -106,7 +114,7 @@ export function TeamSetup({
         }}
       >
         <section className="card rounded-2xl p-3.5 sm:p-6" aria-labelledby="teams-heading">
-          {allowSolo ? (
+          {allowSolo && !atNight ? (
             <Segmented
               label="Who's playing"
               value={solo}
@@ -119,7 +127,24 @@ export function TeamSetup({
             />
           ) : null}
 
-          {solo ? (
+          {atNight ? (
+            <>
+              <h2 id="teams-heading" className="px-1 font-display text-base font-semibold tracking-tight sm:text-lg">
+                Game night teams
+              </h2>
+              <p className="px-1 text-sm text-muted">
+                Game {night.results.length + 1} of {night.games.length}.{words.one === "player" ? " Each team picks someone to play this one." : ""}
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {night.teams.map((team) => (
+                  <li key={team.id} className="chip flex min-w-0 items-center gap-2 px-3 py-1.5 text-sm font-medium">
+                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: team.color }} aria-hidden="true" />
+                    <span className="min-w-0 break-words">{team.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : solo ? (
             <>
               <h2 id="teams-heading" className="px-1 font-display text-base font-semibold tracking-tight sm:text-lg">
                 Player

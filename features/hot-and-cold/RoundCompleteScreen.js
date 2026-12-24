@@ -60,7 +60,7 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         <p className="mt-2 font-display text-title font-semibold">{secret.title}</p>
         {secret.year ? <p className="text-muted">{secret.year}</p> : null}
         {facts.length ? (
-          <dl className="mx-auto mt-5 grid max-w-lg gap-x-4 gap-y-1.5 text-left text-sm sm:grid-cols-[auto_1fr]">
+          <dl className="mx-auto mt-5 grid max-w-lg grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-left text-sm">
             {facts.map(([label, value]) => (
               <div key={label} className="contents">
                 <dt className="text-subtle">{label}</dt>

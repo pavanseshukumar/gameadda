@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/games/registry";
 import { GameArt } from "@/components/hub/GameArt";
+import { NightBanner } from "@/components/hub/NightBanner";
 import { GameGrid } from "@/components/hub/GameGrid";
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
       </header>
 
       <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+        <NightBanner />
         {/* Filters and shelves live in GameGrid; the cards are rendered here, on the server. */}
         <GameGrid
           items={GAMES.map((game) => ({

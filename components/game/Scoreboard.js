@@ -10,10 +10,11 @@ import { rankTeams, teamFill, teamInk } from "@/lib/games/core/teams";
  *   activeTeamId?: string | null,
  *   roundPoints?: Record<string, number>,
  *   variant?: "strip" | "ranked",
+ *   gainedLabel?: string,   what `roundPoints` were for, in the ranked list
  * }} props
  */
-export function Scoreboard({ teams, activeTeamId = null, roundPoints = {}, variant = "strip" }) {
-  if (variant === "ranked") return <RankedScoreboard teams={teams} roundPoints={roundPoints} />;
+export function Scoreboard({ teams, activeTeamId = null, roundPoints = {}, variant = "strip", gainedLabel = "this round" }) {
+  if (variant === "ranked") return <RankedScoreboard teams={teams} roundPoints={roundPoints} gainedLabel={gainedLabel} />;
   // Solo: one card saying "You · 0" adds nothing; the turn row shows the score instead
   // (<TurnIndicator solo />).
   if (teams.length === 1) return null;
@@ -80,7 +81,7 @@ export function Scoreboard({ teams, activeTeamId = null, roundPoints = {}, varia
   );
 }
 
-function RankedScoreboard({ teams, roundPoints }) {
+function RankedScoreboard({ teams, roundPoints, gainedLabel }) {
   const ranked = rankTeams(teams);
   const top = Math.max(1, ...teams.map((team) => team.score));
 
@@ -110,11 +111,11 @@ function RankedScoreboard({ teams, roundPoints }) {
               <span className="size-3 shrink-0 rounded-full" style={{ background: team.color }} />
               {/* Phones: round gain sits under the name so the name gets the full width. */}
               <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
-                <span className="min-w-0 truncate font-medium sm:flex-1">{team.name}</span>
+                <span className="min-w-0 break-words font-medium leading-tight sm:flex-1">{team.name}</span>
                 {gained > 0 ? (
                   <span className="text-xs font-medium text-hit tabular-nums sm:rounded-full sm:bg-hit/15 sm:px-2 sm:py-0.5">
                     +{gained}
-                    <span className="sm:hidden"> this round</span>
+                    <span className="sm:hidden"> {gainedLabel}</span>
                   </span>
                 ) : null}
               </span>
