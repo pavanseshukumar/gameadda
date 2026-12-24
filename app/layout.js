@@ -1,4 +1,5 @@
 import { Baloo_2, Courier_Prime, Playfair_Display, Bricolage_Grotesque, Geist, Geist_Mono, Oswald, Chakra_Petch, Kalam, Lilita_One, Nunito, Righteous,Space_Grotesk, Fredoka, Space_Mono, Unbounded, Zilla_Slab } from "next/font/google";
+import { AppSetup } from "@/components/app/AppSetup";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -40,6 +41,7 @@ export const metadata = {
     template: "%s · GameAdda",
   },
   description: "Local multiplayer party games. Gather round one device and play together.",
+  appleWebApp: { capable: true, title: "GameAdda", statusBarStyle: "default" },
 };
 
 export const viewport = {
@@ -54,7 +56,10 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${gameFonts.map((font) => font.variable).join(" ")} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <AppSetup />
+      </body>
     </html>
   );
 }

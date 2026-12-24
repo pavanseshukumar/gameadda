@@ -1236,6 +1236,33 @@ html[data-hue] body {
   color: #17132e;
 }
 
+/* "Install app" on the yellow banner: 44px to tap, without making the banner taller. */
+.hub-install {
+  position: relative;
+  padding: 0.4rem 0.85rem;
+  border-radius: 0.65rem;
+  background: #17132e;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hub-install::after { content: ""; position: absolute; inset: -0.4rem 0; }
+.hub-install:focus-visible { outline: 3px solid #17132e; outline-offset: 3px; }
+/* Shown only without internet (AppSetup sets data-offline). */
+.hub-card-online { display: none; }
+html[data-offline] .hub-card-online {
+  display: block;
+  width: fit-content;
+  margin-block: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #17132e;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
 /* Game night: the hub's way in, and each game's small tile in a line-up. */
 .night-banner {
   --rise: 4px;

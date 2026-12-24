@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { GameShell } from "@/components/game/GameShell";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, selectPlayer, totalRounds } from "@/lib/games/treasure-map/engine";
 import { EndConfirm } from "./EndConfirm";
 import { Scores, clock } from "./Scores";
@@ -42,11 +43,11 @@ export function RoundResultScreen({ state, dispatch, sound }) {
         <h1 className="anim-rise font-display text-title font-semibold">
           {lost ? (
             <>
-              Nobody found it! <span style={{ color: hider.color }}>{hider.name}</span> wins the round
+              Nobody found it! <span style={{ color: teamText(hider.color) }}>{hider.name}</span> wins the round
             </>
           ) : (
             <>
-              <span style={{ color: finder.color }}>{finder.name}</span> found it!
+              <span style={{ color: teamText(finder.color) }}>{finder.name}</span> found it!
             </>
           )}
         </h1>

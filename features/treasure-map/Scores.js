@@ -1,3 +1,4 @@
+import { teamText } from "@/lib/games/core/teams";
 import { selectStandings } from "@/lib/games/treasure-map/engine";
 
 /** Everyone's points as a row of pills, leader first. */
@@ -6,7 +7,7 @@ export function Scores({ state, className = "" }) {
     <ul className={`flex flex-wrap justify-center gap-2 ${className}`} aria-label="Scores">
       {selectStandings(state).map((p) => (
         <li key={p.id} className="rounded-full bg-panel px-3 py-1 text-sm font-semibold">
-          <span style={{ color: p.color }}>{p.name}</span> <span className="tabular-nums">{p.score}</span>
+          <span style={{ color: teamText(p.color) }}>{p.name}</span> <span className="tabular-nums">{p.score}</span>
         </li>
       ))}
     </ul>
