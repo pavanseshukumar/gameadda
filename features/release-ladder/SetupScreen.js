@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented } from "@/components/ui/Controls";
 import { PERFECT_BONUS, SIZE_OPTIONS, SLOT_POINTS, SPREAD_OPTIONS, TURN_SECONDS_OPTIONS } from "@/lib/games/release-ladder/engine";
@@ -41,6 +42,7 @@ export function SetupScreen({ initialTeams, initialSettings, pool, onStart }) {
       onStart={(drafts) => onStart(drafts, settings)}
     >
       <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker stacked headingClass="text-lg" value={settings.films} onChange={(value) => set("films", value)} films={pool?.movies} />
         <div>
           <h2 id="size-heading" className="px-1 font-display text-lg tracking-tight">
             Movies per ladder

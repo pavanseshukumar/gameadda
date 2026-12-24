@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { MultiSelect, Segmented } from "@/components/ui/Controls";
 import { ROUND_OPTIONS, TURN_SECONDS_OPTIONS, WORDS_PER_TURN_OPTIONS } from "@/lib/games/head-rush/engine";
@@ -28,7 +29,8 @@ export function SetupScreen({ kids = false, initialTeams, initialSettings, onSta
   const categories = kids ? KIDS_CATEGORIES : HEAD_RUSH_CATEGORIES;
   const set = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const noCategory = settings.categories.length === 0;
-  const poolSize = wordIdsIn(settings.categories).length;
+  const poolSize = wordIdsIn(settings.categories, settings.films).length;
+  const hasTollywood = settings.categories.some((id) => id === "telugu-movies" || id === "tollywood-stars");
 
   return (
     <TeamSetup
@@ -109,6 +111,17 @@ export function SetupScreen({ kids = false, initialTeams, initialSettings, onSta
             </p>
           ) : null}
         </div>
+
+        {hasTollywood ? (
+          <FilmSetPicker
+            stacked
+            title="Telugu films and stars"
+            note="Popular keeps to the ones most people know."
+            allLabel="All"
+            value={settings.films}
+            onChange={(value) => set("films", value)}
+          />
+        ) : null}
       </section>
     </TeamSetup>
   );

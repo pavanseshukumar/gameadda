@@ -35,7 +35,8 @@ export function MissingLinkGame() {
     setBusy(true);
     setError(null);
     try {
-      const drawn = await drawLinkPuzzle({ usedLinkIds: state.usedLinkIds, avoidId: state.puzzle?.id ?? null });
+      const { films } = extra.settings ?? state.settings;
+      const drawn = await drawLinkPuzzle({ usedLinkIds: state.usedLinkIds, films, avoidId: state.puzzle?.id ?? null });
       if (drawn) dispatch({ type, ...extra, puzzle: drawn.puzzle, recycled: drawn.recycled });
       else setError(NO_MOVIES);
     } finally {
@@ -55,6 +56,7 @@ export function MissingLinkGame() {
         <SetupScreen
           initialTeams={state.teams}
           initialSeconds={state.settings.turnSeconds}
+          initialFilms={state.settings.films}
           pool={pool}
           starting={busy}
           error={error ?? (pool?.source === "unavailable" ? NO_MOVIES : null)}

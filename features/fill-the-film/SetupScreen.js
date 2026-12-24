@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { useNight } from "@/lib/games/game-night/useNight";
 import { Segmented } from "@/components/ui/Controls";
@@ -21,6 +22,7 @@ export function SetupScreen({ initialTeams, initialSettings, pool, starting, onS
   const [listSize, setListSize] = useState(LIST_SIZE_OPTIONS.includes(initialSettings.listSize) ? initialSettings.listSize : DEFAULT_LIST_SIZE);
   const { turns } = useNight();
   const [turnSeconds, setTurnSeconds] = useState(initialSettings.turnSeconds);
+  const [films, setFilms] = useState(initialSettings.films);
   const poolLabel = !pool
     ? "loading movies…"
     : `${pool.movies.length.toLocaleString()} movies`;
@@ -40,11 +42,12 @@ export function SetupScreen({ initialTeams, initialSettings, pool, starting, onS
       initialTeams={initialTeams}
       startDisabled={starting}
       startLabel={starting ? "Dealing the lists…" : "Deal the lists"}
-      onStart={(drafts) => onStart(drafts, { listSize: turns ?? listSize, turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { listSize: turns ?? listSize, turnSeconds, films })}
     >
       <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker value={films} onChange={setFilms} films={pool?.movies} />
         {turns ? null : (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-line px-1 pt-5">
             <div>
               <h2 id="size-heading" className="font-display text-lg font-semibold tracking-tight">
                 Movies per team

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import {
   BASE_POINTS,
@@ -17,8 +18,9 @@ const RULES = [
 ];
 
 /** @param {{ pool: import("@/lib/games/jumble-rumble/moviePool").MoviePool | null }} props */
-export function SetupScreen({ initialTeams, initialSeconds, pool, onStart }) {
+export function SetupScreen({ initialTeams, initialSeconds, initialFilms, pool, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(initialSeconds ?? DEFAULT_TURN_SECONDS);
+  const [films, setFilms] = useState(initialFilms);
   const poolLabel = !pool
     ? "loading movies…"
     : `${pool.movies.length.toLocaleString()} movies`;
@@ -36,9 +38,10 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, onStart }) {
       intro="Scrambled Telugu movie titles, a ticking clock and bragging rights on the line."
       rules={RULES}
       initialTeams={initialTeams}
-      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, films })}
     >
-      <section className="card rounded-2xl p-4 sm:p-6" aria-labelledby="timer-heading">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker value={films} onChange={setFilms} films={pool?.movies} />
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">

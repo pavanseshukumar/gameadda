@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { filmsIn } from "@/lib/games/core/popularFilms";
 import { useGameStore } from "@/lib/games/core/useGameStore";
 import { fillTheFilmStore } from "@/lib/games/fill-the-film/store";
 import { ACTIONS, PHASES } from "@/lib/games/fill-the-film/engine";
@@ -41,7 +42,7 @@ export function FillTheFilmGame() {
           onStart={async (teams, settings) => {
             setStarting(true);
             const { movies } = await loadMoviePool();
-            dispatch({ type: ACTIONS.START_GAME, teams, settings, movies, seed: Math.random() });
+            dispatch({ type: ACTIONS.START_GAME, teams, settings, movies: filmsIn(settings.films, movies), seed: Math.random() });
             setStarting(false);
           }}
         />

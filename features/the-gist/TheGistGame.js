@@ -33,6 +33,7 @@ export function TheGistGame() {
         <SetupScreen
           initialTeams={state.teams}
           initialSeconds={state.settings.turnSeconds}
+          initialFilms={state.settings.films}
           onStart={(teams, settings) => dispatch({ type: ACTIONS.START_GAME, teams, settings, random: Math.random() })}
         />
       );

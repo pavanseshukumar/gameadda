@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useGameStore } from "@/lib/games/core/useGameStore";
 import { useClock } from "@/lib/games/core/useClock";
+import { FILM_SET_NOTE } from "@/lib/games/core/popularFilms";
 import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, CLUE_POINTS, PHASES, TURN_SECONDS_OPTIONS, pointsFor } from "@/lib/games/clue-cards/engine";
 import { TeamSetup } from "@/components/game/TeamSetup";
@@ -41,7 +42,7 @@ import { TimePicker } from "@/components/ui/TimePicker";
  *     guessLabel: string,     the answer box
  *     guessPlaceholder: string,
  *     leadClue?: boolean,     show the first clue big, in quotes (Lost in Translation's translated title)
- *     deckTitle?: string,     heading and hint for the deck choice, when the game has `decks`
+ *     deckTitle?: string,     heading and hint for the deck choice (left out: Popular / All films)
  *     deckHint?: string,
  *     credit?: string,        where the cards come from, under the settings (a data licence's attribution)
  *     step?: string,          what one clue is called on the card: "Clue" (default), "Shot"
@@ -96,9 +97,9 @@ function Setup({ state, copy, count, decks, onStart }) {
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <div>
               <h2 id="deck-heading" className="font-display text-lg font-semibold tracking-tight">
-                {copy.deckTitle}
+                {copy.deckTitle ?? "Films"}
               </h2>
-              <p className="text-sm text-muted">{copy.deckHint}</p>
+              <p className="text-sm text-muted">{copy.deckHint ?? FILM_SET_NOTE}</p>
             </div>
             <Segmented labelledBy="deck-heading" value={deck} onChange={setDeck} options={decks} className="w-full sm:w-auto sm:min-w-80" />
           </div>

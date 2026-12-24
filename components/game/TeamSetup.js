@@ -8,6 +8,7 @@ import { useNight } from "@/lib/games/game-night/useNight";
 import { ArrowRightIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import { Segmented, Stepper } from "@/components/ui/Controls";
 import { GameShell } from "./GameShell";
+import { PlayedReset } from "./PlayedReset";
 import { TurnsPicker } from "./TurnsPicker";
 import { TeamBadge } from "./TeamBadge";
 
@@ -256,6 +257,8 @@ export function TeamSetup({
         </section>
 
         {typeof children === "function" ? children(solo) : children}
+
+        <PlayedReset slug={slug} />
 
         {/* Phones: one compact card of numbered rules. Wider screens: three cards side by side. */}
         <section aria-labelledby="rules-heading" className="rules card rounded-2xl p-3.5">

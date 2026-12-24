@@ -36,7 +36,8 @@ export function HotAndColdGame() {
     setBusy(true);
     setError(null);
     try {
-      const drawn = await drawSecret({ usedSecretIds: state.usedSecretIds, avoidId: state.secret?.id ?? null });
+      const { films } = extra.settings ?? state.settings;
+      const drawn = await drawSecret({ usedSecretIds: state.usedSecretIds, films, avoidId: state.secret?.id ?? null });
       if (drawn) dispatch({ type, ...extra, secret: drawn.secret, recycled: drawn.recycled });
       else setError(NO_MOVIES);
     } finally {
@@ -64,6 +65,7 @@ export function HotAndColdGame() {
         <SetupScreen
           initialTeams={state.teams}
           initialSeconds={state.settings.turnSeconds}
+          initialFilms={state.settings.films}
           pool={pool}
           starting={busy}
           error={error ?? (pool?.source === "unavailable" ? NO_MOVIES : null)}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { GameShell } from "@/components/game/GameShell";
+import { PlayedReset } from "@/components/game/PlayedReset";
 import { TeamBadge } from "@/components/game/TeamBadge";
 import { MultiSelect, Segmented, Stepper, Toggle } from "@/components/ui/Controls";
 import { ArrowRightIcon, ChevronDownIcon, ChevronUpIcon, PlusIcon, ShuffleIcon, XIcon } from "@/components/ui/icons";
@@ -238,6 +239,8 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
             />
           </div>
         </section>
+
+        <PlayedReset slug="imposter" />
 
         <ol className="grid gap-3 sm:grid-cols-3">
           {RULES.map((rule, i) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import {
   CLUE_COST,
@@ -10,6 +11,7 @@ import {
   START_POINTS,
   TURN_SECONDS_OPTIONS,
 } from "@/lib/games/the-gist/engine";
+import { GIST_MOVIES } from "@/lib/games/the-gist/gists";
 import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
@@ -24,10 +26,11 @@ const RULES = [
   { title: "Steal it", body: "Playing in teams? Out of time, and the next team gets one steal: half the time, and its points start at half and drop as it goes." },
 ];
 
-export function SetupScreen({ initialTeams, initialSeconds, onStart }) {
+export function SetupScreen({ initialTeams, initialSeconds, initialFilms, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(
     initialSeconds ?? DEFAULT_TURN_SECONDS,
   );
+  const [films, setFilms] = useState(initialFilms);
 
   return (
     <TeamSetup
@@ -40,9 +43,10 @@ export function SetupScreen({ initialTeams, initialSeconds, onStart }) {
       intro="A Telugu movie's story in a few lines, names blanked out. Name the film before the clock (and your points) run down."
       rules={RULES}
       initialTeams={initialTeams}
-      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, films })}
     >
       <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker value={films} onChange={setFilms} films={GIST_MOVIES} />
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { DEFAULT_TURN_SECONDS, HINT_COST, LINK_BONUS, SPOT_END, SPOT_START, TURN_SECONDS_OPTIONS } from "@/lib/games/odd-one-out/engine";
 import { TimePicker } from "@/components/ui/TimePicker";
@@ -14,8 +15,9 @@ const RULES = [
   { title: "Bonus", body: `Spotted it? Pick what the other three share from four names for +${LINK_BONUS}. Teams take turns, a fresh four each.` },
 ];
 
-export function SetupScreen({ initialTeams, initialSeconds, pool, starting, error, onStart }) {
+export function SetupScreen({ initialTeams, initialSeconds, initialFilms, pool, starting, error, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(initialSeconds ?? DEFAULT_TURN_SECONDS);
+  const [films, setFilms] = useState(initialFilms);
   return (
     <TeamSetup
       eyebrow="Movie game · Telugu movies"
@@ -31,9 +33,10 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       initialTeams={initialTeams}
       startDisabled={starting || !pool}
       startLabel={starting ? "Dealing four movies…" : !pool ? "Loading movies…" : undefined}
-      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, films })}
     >
       <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker value={films} onChange={setFilms} films={pool?.source === "online" ? pool.movies : null} />
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">

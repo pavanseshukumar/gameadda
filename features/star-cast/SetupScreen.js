@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { DEFAULT_TURN_SECONDS, TURN_SECONDS_OPTIONS } from "@/lib/games/star-cast/engine";
 import { COPY } from "./copy";
 import { TimePicker } from "@/components/ui/TimePicker";
 
-export function SetupScreen({ mode, initialTeams, initialSeconds, pool, starting, error, onStart }) {
+export function SetupScreen({ mode, initialTeams, initialSeconds, initialFilms, pool, starting, error, onStart }) {
   const copy = COPY[mode];
   const [turnSeconds, setTurnSeconds] = useState(initialSeconds ?? DEFAULT_TURN_SECONDS);
+  const [films, setFilms] = useState(initialFilms);
   const loading = !pool;
 
   return (
@@ -26,9 +28,10 @@ export function SetupScreen({ mode, initialTeams, initialSeconds, pool, starting
       initialTeams={initialTeams}
       startDisabled={starting || loading}
       startLabel={starting ? "Picking a movie…" : loading ? "Loading movies…" : undefined}
-      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, films })}
     >
       <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker value={films} onChange={setFilms} films={pool?.source === "online" ? pool.secretIds : null} />
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
