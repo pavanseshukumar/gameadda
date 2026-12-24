@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { useNight } from "@/lib/games/game-night/useNight";
 import { MultiSelect, Segmented } from "@/components/ui/Controls";
@@ -19,7 +20,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
   const { turns } = useNight();
   const set = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
   const noEra = settings.eras.length === 0;
-  const pool = movieIdsIn(settings.eras).length;
+  const pool = movieIdsIn(settings.eras, settings.films).length;
 
   return (
     <TeamSetup
@@ -37,6 +38,8 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       onStart={(drafts) => !noEra && onStart(drafts, turns ? { ...settings, rounds: turns } : settings)}
     >
       <section className="card flex flex-col gap-5 rounded-2xl p-3.5 sm:gap-6 sm:p-6">
+        <FilmSetPicker stacked value={settings.films} onChange={(value) => set("films", value)} films={CHARADES_MOVIES} />
+
         <div>
           <h2 id="time-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
             Time to act

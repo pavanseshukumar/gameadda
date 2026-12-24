@@ -47,6 +47,13 @@ or more TMDB users, taken from the wide images TMDB lists with no language, i.e.
 or text on them). The rules are in `scripts/tmdb-derived.mjs`. Scene Stealer's stills
 load from `image.tmdb.org` while people play, so it needs a connection.
 
+The movie games start on **Popular** films, with **All films** a tap away on the setup screen
+(`films` in each game's settings, `lib/games/core/popularFilms.js`). Popular is the 400 films
+with the most TMDB ratings plus the ones listed by hand in `lib/games/core/popular-picks.json`,
+because TMDB has few ratings for older hits. To change it, edit that file: `add` puts a film in,
+`remove` takes one out (each needs the film's TMDB `id`; the title and year are for reading).
+The next build picks it up.
+
 Lost in Translation's English title translations aren't on TMDB: they're kept by hand
 in `lib/games/clue-cards/title-translations.json`, one line per TMDB film id. `by` says
 who wrote each one (`claude`: written by Claude, not yet checked; `tmdb`: TMDB's own
@@ -62,6 +69,13 @@ translation; `hand`: checked by a person). A refresh never changes this file.
   `image.tmdb.org`, which Jio doesn't block.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Films and songs already played
+
+Each game remembers on the device what it has dealt, and doesn't deal it again until everything
+has been played. The setup screen shows how many that is, with a **Reset** button that lets them
+all come up again in a new order. A new game gets this by passing `played` to
+`createPersistentStore`.
 
 ## Song data (iTunes)
 

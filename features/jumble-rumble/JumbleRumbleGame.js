@@ -1,5 +1,6 @@
 "use client";
 
+import { filmsIn } from "@/lib/games/core/popularFilms";
 import { useGameStore } from "@/lib/games/core/useGameStore";
 import { jumbleRumbleStore } from "@/lib/games/jumble-rumble/store";
 import { ACTIONS, PHASES } from "@/lib/games/jumble-rumble/engine";
@@ -29,7 +30,7 @@ export function JumbleRumbleGame() {
   const nextRound = async () => {
     const seed = Math.random();
     const { movies } = await loadMoviePool();
-    dispatch({ type: ACTIONS.NEXT_ROUND, seed, movies });
+    dispatch({ type: ACTIONS.NEXT_ROUND, seed, movies: filmsIn(state.settings.films, movies) });
   };
 
   switch (state.phase) {
@@ -44,11 +45,12 @@ export function JumbleRumbleGame() {
         <SetupScreen
           initialTeams={state.teams}
           initialSeconds={state.settings.turnSeconds}
+          initialFilms={state.settings.films}
           pool={pool}
           onStart={async (teams, settings) => {
             const seed = Math.random();
             const { movies } = await loadMoviePool();
-            dispatch({ type: ACTIONS.START_GAME, teams, settings, seed, movies });
+            dispatch({ type: ACTIONS.START_GAME, teams, settings, seed, movies: filmsIn(settings.films, movies) });
           }}
         />
       );

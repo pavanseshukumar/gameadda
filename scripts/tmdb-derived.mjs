@@ -5,6 +5,9 @@
  *
  *   lib/games/core/tmdb-films.json        every film, slim (title, year, leads,
  *                                         director, music): the bundled movie games
+ *   lib/games/core/popular-films.json     the well-known films, for the games' "Popular"
+ *                                         choice: the most rated on TMDB, plus the ones
+ *                                         kept by hand in lib/games/core/popular-picks.json
  *   lib/games/the-gist/tmdb-gists.json    The Gist: each film's plot, from TMDB's
  *                                         summary, with every name blanked out
  *   lib/games/cast-list/tmdb-casts.json   Cast List: each film's main characters
@@ -29,6 +32,8 @@ import { cleanTitle } from "../lib/games/core/movieTitles.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILMS_OUT = join(ROOT, "lib/games/core/tmdb-films.json");
+const PICKS_IN = join(ROOT, "lib/games/core/popular-picks.json");
+const POPULAR_OUT = join(ROOT, "lib/games/core/popular-films.json");
 const GISTS_OUT = join(ROOT, "lib/games/the-gist/tmdb-gists.json");
 const CASTS_OUT = join(ROOT, "lib/games/cast-list/tmdb-casts.json");
 const TRANSLATIONS_IN = join(ROOT, "lib/games/clue-cards/title-translations.json");
@@ -71,6 +76,29 @@ function writeFilmList(movies, people) {
     return film;
   });
   writeList(FILMS_OUT, films);
+  return films.length;
+}
+
+/* ------------------------------------------------------------------ */
+/* Popular films                                                        */
+/* ------------------------------------------------------------------ */
+
+/** How many of the most rated films count as popular. */
+const POPULAR_COUNT = 400;
+
+/**
+ * The ids of the popular films, best known first. TMDB's users are mostly recent and abroad,
+ * so its ratings miss plenty of older hits: popular-picks.json adds those by hand (and can
+ * take a film out).
+ */
+function writePopularFilms(movies) {
+  const picks = JSON.parse(readFileSync(PICKS_IN, "utf8"));
+  const added = new Set(picks.add.map((film) => film.id));
+  const removed = new Set(picks.remove.map((film) => film.id));
+  const films = [...movies]
+    .sort((a, b) => b.votes - a.votes || a.id - b.id)
+    .filter((m, rank) => (rank < POPULAR_COUNT || added.has(m.id)) && !removed.has(m.id));
+  writeList(POPULAR_OUT, films.map((m) => m.id));
   return films.length;
 }
 
@@ -379,12 +407,13 @@ export function writeDerivedLists({ movies, people }, { minDate, today }) {
   // Making-of and other documentaries have no story or characters to guess from.
   const fiction = released.filter((m) => !(m.genres ?? []).includes("documentary"));
   const films = writeFilmList(released, people);
+  const popular = writePopularFilms(fiction);
   const gists = writeGists(fiction, people);
   const casts = writeCastLists(fiction, people);
   const titles = writeTitleCards(fiction, people);
   const taglines = writeTaglineCards(fiction, people);
   const scenes = writeSceneCards(fiction, people);
   console.log(
-    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation), ${taglines} taglines (Tagline Trail), ${scenes} stills (Scene Stealer).`,
+    `[tmdb] Game lists: ${films} films (${popular} popular), ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation), ${taglines} taglines (Tagline Trail), ${scenes} stills (Scene Stealer).`,
   );
 }

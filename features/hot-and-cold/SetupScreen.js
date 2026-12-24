@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { DEFAULT_TURN_SECONDS, GUESS_COST, HINT_COST, POT_START, TURN_SECONDS_OPTIONS } from "@/lib/games/hot-and-cold/engine";
 import { TimePicker } from "@/components/ui/TimePicker";
@@ -20,8 +21,9 @@ const RULES = [
 /**
  * @param {{ pool: import("@/lib/games/hot-and-cold/pool").HotColdPool | null, starting: boolean, error: string | null }} props
  */
-export function SetupScreen({ initialTeams, initialSeconds, pool, starting, error, onStart }) {
+export function SetupScreen({ initialTeams, initialSeconds, initialFilms, pool, starting, error, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(initialSeconds ?? DEFAULT_TURN_SECONDS);
+  const [films, setFilms] = useState(initialFilms);
   const poolLabel = !pool
     ? "loading movies…"
     : pool.source === "unavailable"
@@ -43,9 +45,10 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       initialTeams={initialTeams}
       startDisabled={starting || !pool}
       startLabel={starting ? "Picking a secret…" : !pool ? "Loading movies…" : undefined}
-      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, films })}
     >
-      <section className="card rounded-2xl p-4 sm:p-6" aria-labelledby="timer-heading">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker value={films} onChange={setFilms} films={pool?.source === "online" ? pool.secretIds : null} />
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
@@ -62,7 +65,7 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
           />
         </div>
         {error ? (
-          <p role="alert" className="mt-4 rounded-2xl border border-miss/40 bg-miss/10 px-4 py-3 text-sm">
+          <p role="alert" className="rounded-2xl border border-miss/40 bg-miss/10 px-4 py-3 text-sm">
             {error}
           </p>
         ) : null}

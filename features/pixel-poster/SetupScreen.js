@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FilmSetPicker } from "@/components/game/FilmSetPicker";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import {
   CLUE_COST,
@@ -26,8 +27,9 @@ const RULES = [
  *   error: string | null,
  * }} props
  */
-export function SetupScreen({ initialTeams, initialSeconds, pool, starting, error, onStart }) {
+export function SetupScreen({ initialTeams, initialSeconds, initialFilms, pool, starting, error, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(initialSeconds ?? DEFAULT_TURN_SECONDS);
+  const [films, setFilms] = useState(initialFilms);
   const poolLabel = !pool
     ? "loading movies…"
     : pool.source === "unavailable"
@@ -49,9 +51,10 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       initialTeams={initialTeams}
       startDisabled={starting}
       startLabel={starting ? "Finding a poster…" : undefined}
-      onStart={(drafts) => onStart(drafts, { turnSeconds })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, films })}
     >
       <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
+        <FilmSetPicker value={films} onChange={setFilms} films={pool?.source === "online" ? pool.movies : null} />
         <Choice
           id="timer"
           title="Turn timer"

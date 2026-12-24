@@ -48,7 +48,8 @@ export function PixelPosterGame() {
     setBusy(true);
     setError(null);
     try {
-      const drawn = await drawPosterMovie({ usedMovieIds: state.usedMovieIds, avoidId: state.movie?.id ?? null });
+      const { films } = extra.settings ?? state.settings;
+      const drawn = await drawPosterMovie({ usedMovieIds: state.usedMovieIds, films, avoidId: state.movie?.id ?? null });
       if (drawn) dispatch({ type, ...extra, movie: drawn.movie, recycled: drawn.recycled });
       else setError(NO_POSTER);
     } finally {
@@ -75,7 +76,9 @@ export function PixelPosterGame() {
       return (
         <SetupScreen
           initialTeams={state.teams}
-          initialSeconds={state.settings.turnSeconds}          pool={pool}
+          initialSeconds={state.settings.turnSeconds}
+          initialFilms={state.settings.films}
+          pool={pool}
           starting={busy}
           error={error ?? (pool?.source === "unavailable" ? "Couldn’t load the movie list. Press start to try again." : null)}
           onStart={(teams, settings) => deal(ACTIONS.START_GAME, { teams, settings })}

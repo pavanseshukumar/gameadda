@@ -1,5 +1,6 @@
 "use client";
 
+import { filmsIn } from "@/lib/games/core/popularFilms";
 import { useGameStore } from "@/lib/games/core/useGameStore";
 import { releaseLadderStore } from "@/lib/games/release-ladder/store";
 import { ACTIONS, PHASES } from "@/lib/games/release-ladder/engine";
@@ -26,14 +27,14 @@ export function ReleaseLadderGame() {
     );
   }
 
-  const withMovies = (action) => dispatch({ ...action, seed: Math.random(), movies: pool.movies });
+  const withMovies = (action, { films }) => dispatch({ ...action, seed: Math.random(), movies: filmsIn(films, pool.movies) });
 
   switch (state.phase) {
     case PHASES.READY:
     case PHASES.PLAYING:
       return <PlayScreen state={state} dispatch={dispatch} />;
     case PHASES.REVEAL:
-      return <RevealScreen state={state} dispatch={dispatch} onNextRound={() => withMovies({ type: ACTIONS.NEXT_ROUND })} />;
+      return <RevealScreen state={state} dispatch={dispatch} onNextRound={() => withMovies({ type: ACTIONS.NEXT_ROUND }, state.settings)} />;
     case PHASES.FINISHED:
       return <FinalResults teams={state.teams} rounds={state.round} onPlayAgain={() => dispatch({ type: ACTIONS.NEW_GAME })} />;
     default:
@@ -42,7 +43,7 @@ export function ReleaseLadderGame() {
           initialTeams={state.teams}
           initialSettings={state.settings}
           pool={pool}
-          onStart={(teams, settings) => withMovies({ type: ACTIONS.START_GAME, teams, settings })}
+          onStart={(teams, settings) => withMovies({ type: ACTIONS.START_GAME, teams, settings }, settings)}
         />
       );
   }
