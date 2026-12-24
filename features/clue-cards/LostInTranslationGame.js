@@ -13,16 +13,17 @@ const COPY = {
       <span className="text-accent-2">Translation</span>
     </>
   ),
-  intro: "A Telugu movie title, translated into English. Say the original Telugu title out loud.",
+  intro: "A Telugu movie title, translated into English. Type the original Telugu title.",
   thing: "movie",
   answerLabel: "The movie",
   cardIcon: "🔤",
-  sayIt: "Say the Telugu title out loud, then show the answer",
+  guessLabel: "Telugu title",
+  guessPlaceholder: "Type the Telugu title",
   leadClue: true,
   rules: [
-    { title: "Read the translation", body: "Each card is a Telugu movie title turned into English: “Doll’s house” is Bommarillu. Say the Telugu title." },
-    { title: "Fewer clues, more points", body: `Say it on the translation for ${CLUE_POINTS[0]}. Need the year and story? ${CLUE_POINTS[1]}. The stars and director? ${CLUE_POINTS[2]}.` },
-    { title: "Say it, then show", body: "Say the title out loud, show the answer, and mark it Got it or Missed. Close enough counts!" },
+    { title: "Read the translation", body: "Each card is a Telugu movie title turned into English: “Doll’s house” is Bommarillu. Name the film by its Telugu title." },
+    { title: "Fewer clues, more points", body: `Name it on the translation for ${CLUE_POINTS[0]}. Need the year and story? ${CLUE_POINTS[1]}. The stars and director? ${CLUE_POINTS[2]}.` },
+    { title: "Type your guess", body: "Start typing and pick the movie from the list, or type it all: small spelling slips are fine. Wrong guesses cost only time." },
   ],
 };
 

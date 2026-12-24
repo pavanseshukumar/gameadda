@@ -24,23 +24,22 @@ import { Segmented } from "@/components/ui/Controls";
 import { TimePicker } from "@/components/ui/TimePicker";
 
 /**
- * A "three clues, say it out loud" game (Song Story, Meme Dialogue): one shared
- * screen set, with the deck and the words coming from `game` and `copy`.
+ * A "three clues, type your guess" game (Scene Stealer, Tagline Trail, Lost in
+ * Translation, Scorecard): one shared screen set, with the deck and the words coming from `game` and `copy`.
  *
  * @param {{
  *   game: ReturnType<typeof import("@/lib/games/clue-cards/engine").createClueGame> & {
  *     store: any,
  *     suggest?: ReturnType<typeof import("@/lib/games/core/titleSearch").createTitleSearch>,
- *                             a typed movie game: films to list under the box while typing
+ *                             a movie game: films to list under the box while typing
  *   },
  *   copy: {
  *     eyebrow: string, title: React.ReactNode, intro: string,
- *     thing: string,          what's being guessed: "song", "dialogue"
- *     answerLabel: string,    "The song was", "The dialogue"
+ *     thing: string,          what's being guessed: "movie", "player"
+ *     answerLabel: string,    "The movie", "The player"
  *     cardIcon: string,       emoji on the card
- *     sayIt: string,          prompt while the clues are up
- *     guessLabel?: string,    the answer box, when the game is typed (`game.typed`)
- *     guessPlaceholder?: string,
+ *     guessLabel: string,     the answer box
+ *     guessPlaceholder: string,
  *     leadClue?: boolean,     show the first clue big, in quotes (Lost in Translation's translated title)
  *     deckTitle?: string,     heading and hint for the deck choice, when the game has `decks`
  *     deckHint?: string,
@@ -50,7 +49,7 @@ import { TimePicker } from "@/components/ui/TimePicker";
  *     readyHint?: string,     replaces "3 clues, one at a time…" on the ready card
  *     rules: { title: string, body: string }[],
  *   },
- *   Media?: React.ComponentType<{ card: any, step: number, revealed: boolean }>,
+ *   Media?: React.ComponentType<{ card: any, step: number, revealed?: boolean }>,
  *                             a picture above the clues (Scene Stealer's still), drawn
  *                             for `step` clues showing; `revealed` once the answer is out
  *   ReadyNote?: React.ComponentType<{ card: any, onSwap: () => void }>,
@@ -139,15 +138,9 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
   const worth = pointsFor(state.cluesShown);
   const act = (type, extra) => dispatch({ type, ...extra });
   const turnsToGo = useTurnsLeft(turnsPlayed(state), state.teams.length);
-  // The last clue can come with names to tap: that shows the answer and marks it in one go.
-  const choices = playing && state.cluesShown >= CLUE_POINTS.length ? card.choices : null;
-  const choose = (name) => {
-    act(ACTIONS.SHOW_ANSWER);
-    act(ACTIONS.JUDGE, { got: name === card.answer });
-  };
-
-  // Typed games: the answer box, until the last clue's names (if it has any) replace it.
-  const typing = game.typed && playing && !choices;
+  // The last clue can come with names to tap, which take the place of the answer box.
+  const choices = game.selectChoices(state);
+  const typing = playing && !choices;
   const guess = useTypedGuess({
     enabled: typing,
     resetKey: `${state.round}-${state.activeTeamIndex}-${state.cardId}`,
@@ -162,17 +155,14 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
     if (timedOut) dispatch({ type: ACTIONS.TIME_UP, now: Date.now() });
   }, [timedOut, dispatch]);
 
-  // Laptop keys: Enter starts / shows the answer (not in typed games) / moves on; C for another clue; 1–4 picks a name; Y / N to judge.
+  // Laptop keys: Enter starts / moves on; C for another clue; 1–4 picks a name.
   const onKeyDown = useEffectEvent((e) => {
     if (confirmEnd || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable], button")) return;
     const k = e.key.toLowerCase();
     if (state.phase === PHASES.READY && k === "enter") act(ACTIONS.START_TURN, { now: Date.now() });
     else if (playing && k === "c") act(ACTIONS.MORE_CLUE);
-    else if (choices) {
-      if (choices[Number(k) - 1]) choose(choices[Number(k) - 1]);
-    } else if (playing && !game.typed && k === "enter") act(ACTIONS.SHOW_ANSWER);
-    else if (state.phase === PHASES.JUDGING && (k === "y" || k === "n")) act(ACTIONS.JUDGE, { got: k === "y" });
+    else if (choices?.[Number(k) - 1]) act(ACTIONS.PICK, { name: choices[Number(k) - 1] });
     else if (state.phase === PHASES.RESULT && k === "enter") act(turnsToGo === 0 ? ACTIONS.END_GAME : ACTIONS.NEXT_TURN, { seed: Math.random() });
   });
   useEffect(() => {
@@ -196,7 +186,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
         </>
       }
     >
-      {game.typed ? <FeedbackToast message={guessFeedback(event)} /> : null}
+      <FeedbackToast message={guessFeedback(event)} />
 
       <Scoreboard teams={state.teams} activeTeamId={state.phase === PHASES.RESULT ? null : team.id} roundPoints={roundPoints} />
 
@@ -212,7 +202,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
       ) : (
         <>
           <div className="mt-3 flex items-center justify-between gap-3 sm:mt-5">
-            <TurnIndicator solo={solo} team={team} hint={choices ? "Tap the right name" : playing ? copy.sayIt : "Did you say it?"} />
+            <TurnIndicator solo={solo} team={team} hint={choices ? `One try: tap the right ${copy.thing}` : "Guess as often as you like"} />
             {timed ? <Countdown remainingMs={left} totalMs={state.settings.turnSeconds * 1000} color={team.color} /> : null}
           </div>
 
@@ -232,12 +222,12 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
               </p>
             </div>
 
-            {Media ? <Media card={card} step={state.cluesShown} revealed={state.phase === PHASES.JUDGING} /> : null}
+            {Media ? <Media card={card} step={state.cluesShown} /> : null}
 
             <ol className="mt-4 flex flex-col gap-2.5" aria-live="polite">
               {card.clues.map((clue, i) =>
-                // The names themselves are the last clue, just below.
-                choices && i === card.clues.length - 1 ? null : i < state.cluesShown && clue.stats ? (
+                // Only the names, just below.
+                choices && !clue ? null : i < state.cluesShown && clue?.stats ? (
                   <li key={i} className="clue-line clue-stats anim-rise">
                     <p className="font-display font-semibold">{clue.title}</p>
                     <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-2">
@@ -265,23 +255,13 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
               )}
             </ol>
 
-            {state.phase === PHASES.JUDGING ? (
-              <div className="clue-answer anim-pop mt-5 rounded-2xl p-4 text-center">
-                <p className="text-xs font-medium text-subtle">{copy.answerLabel}</p>
-                <p className="mt-1 font-display text-xl font-semibold leading-tight sm:text-2xl">{card.answer}</p>
-                <p className="mt-1 text-sm text-muted">
-                  {card.movie}
-                  {card.year ? ` · ${card.year}` : ""}
-                </p>
-              </div>
-            ) : null}
           </section>
 
           {choices ? (
-            <ul className="mt-3 grid grid-cols-2 gap-2.5" aria-label="Pick a name">
+            <ul className="mt-3 grid grid-cols-2 gap-2.5" aria-label={`Pick a ${copy.thing}`}>
               {choices.map((name, i) => (
                 <li key={name}>
-                  <button type="button" className="quiz-option h-full" data-state="idle" onClick={() => choose(name)}>
+                  <button type="button" className="quiz-option h-full" data-state="idle" onClick={() => act(ACTIONS.PICK, { name })}>
                     <span className="quiz-key max-[419px]:hidden!" aria-hidden="true">
                       {i + 1}
                     </span>
@@ -290,7 +270,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
                 </li>
               ))}
             </ul>
-          ) : typing ? (
+          ) : (
             <div className="mt-4">
               <GuessInput
                 guess={guess}
@@ -321,33 +301,6 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
                 </button>
                 <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => act(ACTIONS.GIVE_UP)}>
                   <EyeIcon size={18} /> Give up
-                </button>
-              </div>
-            </div>
-          ) : playing ? (
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                className="btn btn-secondary h-12 text-base"
-                onClick={() => act(ACTIONS.MORE_CLUE)}
-                disabled={allShown}
-              >
-                {allShown ? "No more clues" : `${copy.nextStep ?? "Next clue"} · ${CLUE_POINTS[state.cluesShown]}`}
-              </button>
-              <button type="button" className="btn btn-primary h-12 text-base" onClick={() => act(ACTIONS.SHOW_ANSWER)}>
-                <EyeIcon size={18} /> Show answer
-              </button>
-              <p className="col-span-2 text-center text-xs text-subtle">Say your answer out loud first, then show it.</p>
-            </div>
-          ) : (
-            <div className="mt-4">
-              <p className="mb-2 text-center text-sm font-medium">{solo ? "Did you get it?" : `Did ${team.name} get it?`}</p>
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" className="btn clue-judge clue-got h-12 text-base" onClick={() => act(ACTIONS.JUDGE, { got: true })}>
-                  ✓ Got it · +{worth}
-                </button>
-                <button type="button" className="btn clue-judge clue-missed h-12 text-base" onClick={() => act(ACTIONS.JUDGE, { got: false })}>
-                  ✗ Missed
                 </button>
               </div>
             </div>

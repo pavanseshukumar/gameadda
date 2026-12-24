@@ -17,7 +17,6 @@ const COPY = {
   thing: "player",
   answerLabel: "The player",
   cardIcon: "🏏",
-  sayIt: "Guess as often as you like",
   guessLabel: "Player name",
   guessPlaceholder: "Type the player’s name",
   deckTitle: "Players",
