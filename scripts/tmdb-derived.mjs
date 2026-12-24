@@ -12,6 +12,9 @@
  *                                         lib/games/clue-cards/title-translations.json
  *                                         (English translations of the titles, kept
  *                                         by hand) with a short plot and credits
+ *   lib/games/clue-cards/tmdb-taglines.json
+ *                                         Tagline Trail: each film's poster tagline,
+ *                                         names blanked, with three films to choose from
  *
  * Data from TMDB (https://www.themoviedb.org). This product uses the TMDB API but is
  * not endorsed or certified by TMDB.
@@ -20,6 +23,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cleanTitle } from "../lib/games/core/movieTitles.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILMS_OUT = join(ROOT, "lib/games/core/tmdb-films.json");
@@ -27,6 +31,7 @@ const GISTS_OUT = join(ROOT, "lib/games/the-gist/tmdb-gists.json");
 const CASTS_OUT = join(ROOT, "lib/games/cast-list/tmdb-casts.json");
 const TRANSLATIONS_IN = join(ROOT, "lib/games/clue-cards/title-translations.json");
 const TITLES_OUT = join(ROOT, "lib/games/clue-cards/tmdb-titles.json");
+const TAGLINES_OUT = join(ROOT, "lib/games/clue-cards/tmdb-taglines.json");
 
 /** One record per line: readable diffs when the snapshot is refreshed. */
 function writeList(path, rows) {
@@ -241,6 +246,107 @@ function writeTitleCards(movies, people) {
   return out.length;
 }
 
+/* ------------------------------------------------------------------ */
+/* Tagline Trail                                                        */
+/* ------------------------------------------------------------------ */
+
+/** Fewer words than this (after blanking) and a tagline says nothing: "WANTED", "LAW". */
+const MIN_TAGLINE_WORDS = 3;
+/** A tagline is short: more blanks than this and nothing's left to read. */
+const MAX_TAGLINE_BLANKS = 2;
+/** Wrong options come from the films released this many years either side. */
+const DECOY_YEARS = [3, 8, Infinity];
+/** Only films this well known are wrong options: players can rule them out. */
+const KNOWN_VOTES = 20;
+/** Words a tagline can share with its title without giving it away. */
+const FUNCTION_WORDS = new Set("the and for with from not are was you your our his her its who what all".split(" "));
+
+/** A stable number from a film id and a salt: the same options on every build. */
+function hashOf(id, salt) {
+  let h = 2166136261 ^ salt;
+  for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * The tagline with the title and the star and director names blanked; null when it
+ * can't be used: not in Latin letters, too short, or mostly blanks once cleaned.
+ */
+function taglineOf(m, people) {
+  // "|| Do Not Listen to Us ||": the bars are decoration.
+  const text = String(m.tagline ?? "").replace(/^[\s|]+|[\s|]+$/g, "").trim();
+  if (!text || /[^\u0000-\u024f\u2000-\u206f]/.test(text)) return null;
+  // Unlike The Gist, ordinary title words go too: "The rule begins." is Pushpa 2 - The Rule.
+  const secret = new Set([m.title, ...(m.aliases ?? [])].flatMap(wordsOf).filter((w) => w.length >= 3 && !FUNCTION_WORDS.has(w)));
+  for (const n of [m.title, ...(m.aliases ?? [])].flatMap((t) => String(t).match(/\d+/g) ?? [])) secret.add(n);
+  for (const id of [...(m.cast ?? []).slice(0, 6), ...(m.directors ?? [])]) for (const w of wordsOf(people[id])) if (w.length >= 3) secret.add(w);
+  // Any longer word built on a title word: "Swaganika" for Swag.
+  const isSecret = (key) => secret.has(key) || [...secret].some((w) => w.length >= 4 && key.startsWith(w));
+
+  const words = wordsOf(text);
+  const kept = words.filter((w) => !isSecret(w));
+  if (words.length < MIN_TAGLINE_WORDS || kept.length < MIN_TAGLINE_WORDS || kept.length < words.length * 0.6) return null;
+  // "A Film by ____" keeps three words but says nothing.
+  if (kept.filter((w) => w.length >= 3 && !FUNCTION_WORDS.has(w)).length < 2) return null;
+  const blanked = text
+    .replace(/[\p{L}\d][\p{L}\d'’-]*/gu, (word) => {
+      const key = plain(word).replace(/['’]s$/, "").replace(/[^a-z0-9]/g, "");
+      return key && isSecret(key) ? BLANK : word;
+    })
+    .replace(new RegExp(`${BLANK}(?:\\s+${BLANK})+`, "g"), () => BLANK);
+  return blanked.split(BLANK).length - 1 > MAX_TAGLINE_BLANKS ? null : blanked;
+}
+
+/**
+ * Three wrong options for a card: well-known films (KNOWN_VOTES or more) from about the
+ * same years that share a genre. An obscure answer so gets known options, and the
+ * last clue can be solved by ruling them out.
+ */
+function decoysFor(m, pool) {
+  const year = Number(m.date.slice(0, 4));
+  const genres = new Set(m.genres ?? []);
+  const own = new Set(wordsOf(m.title).filter((w) => w.length >= 4));
+  const answer = cleanTitle(m.title).toLowerCase();
+  // An option has to read as a title on the card (cleanTitle, as the game shows it),
+  // and can't share the answer's name or words ("MAD" for MAD 2).
+  const fair = pool.filter((o) => {
+    const shown = cleanTitle(o.title).toLowerCase();
+    return o.id !== m.id && o.votes >= KNOWN_VOTES && shown && shown !== answer && !wordsOf(o.title).some((w) => own.has(w));
+  });
+  for (const span of DECOY_YEARS) {
+    const near = fair.filter((o) => Math.abs(Number(o.date.slice(0, 4)) - year) <= span && (span === Infinity || (o.genres ?? []).some((g) => genres.has(g))));
+    if (near.length < 3) continue;
+    // A known answer gets options about as famous; an obscure one any known film, so
+    // the same few just-known films don't turn up on every card.
+    const likely =
+      m.votes >= KNOWN_VOTES
+        ? near
+            .sort((a, b) => Math.abs(Math.log1p(a.votes) - Math.log1p(m.votes)) - Math.abs(Math.log1p(b.votes) - Math.log1p(m.votes)) || a.id - b.id)
+            .slice(0, 9)
+        : near;
+    // Two films called "Hero" can't both be options.
+    const picked = [...new Map(likely.sort((a, b) => hashOf(m.id, a.id) - hashOf(m.id, b.id)).map((o) => [cleanTitle(o.title).toLowerCase(), o.title])).values()];
+    if (picked.length >= 3) return picked.slice(0, 3);
+  }
+  return null;
+}
+
+function writeTaglineCards(movies, people) {
+  // A line on several films ("Exploring Wonder Orbis") is a studio's slogan, not a clue.
+  const uses = new Map();
+  for (const m of movies) if (m.tagline) uses.set(plain(m.tagline).trim(), (uses.get(plain(m.tagline).trim()) ?? 0) + 1);
+  const out = [];
+  for (const m of movies) {
+    if (uses.get(plain(m.tagline).trim()) > 1 || !cleanTitle(m.title)) continue;
+    const tagline = taglineOf(m, people);
+    if (!tagline) continue;
+    const decoys = decoysFor(m, movies);
+    if (decoys) out.push({ ...basics(m, people), genres: (m.genres ?? []).slice(0, 3), tagline, decoys });
+  }
+  writeList(TAGLINES_OUT, out);
+  return out.length;
+}
+
 /** Writes every list from the snapshot; `today` drops anything not yet released. */
 export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const released = movies.filter((m) => m.date >= minDate && m.date <= today);
@@ -250,7 +356,8 @@ export function writeDerivedLists({ movies, people }, { minDate, today }) {
   const gists = writeGists(fiction, people);
   const casts = writeCastLists(fiction, people);
   const titles = writeTitleCards(fiction, people);
+  const taglines = writeTaglineCards(fiction, people);
   console.log(
-    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation).`,
+    `[tmdb] Game lists: ${films} films, ${gists} gists (The Gist), ${casts} cast lists (Cast List), ${titles} title cards (Lost in Translation), ${taglines} taglines (Tagline Trail).`,
   );
 }

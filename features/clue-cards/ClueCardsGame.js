@@ -31,6 +31,7 @@ import { ArrowRightIcon, EyeIcon, FlagIcon } from "@/components/ui/icons";
  *     cardIcon: string,       emoji on the card
  *     sayIt: string,          prompt while the clues are up
  *     leadClue?: boolean,     show the first clue big, in quotes (Lost in Translation's translated title)
+ *     credit?: string,        where the cards come from, under the settings (a data licence's attribution)
  *     rules: { title: string, body: string }[],
  *   },
  * }} props
@@ -85,6 +86,7 @@ function Setup({ state, copy, count, onStart }) {
           />
         </div>
       </section>
+      {copy.credit ? <p className="px-1 text-center text-xs text-subtle">{copy.credit}</p> : null}
     </TeamSetup>
   );
 }

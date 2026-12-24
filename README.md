@@ -31,8 +31,11 @@ year, leads, director, music) in `lib/games/core/tmdb-films.json`, written by th
 script from the snapshot (also when TMDB can't be reached, so the two always match).
 The same step writes The Gist's plots (`lib/games/the-gist/tmdb-gists.json`: TMDB
 overviews with the title and names blanked out), Cast List's character names
-(`lib/games/cast-list/tmdb-casts.json`) and Lost in Translation's cards
-(`lib/games/clue-cards/tmdb-titles.json`). The rules are in `scripts/tmdb-derived.mjs`.
+(`lib/games/cast-list/tmdb-casts.json`), Lost in Translation's cards
+(`lib/games/clue-cards/tmdb-titles.json`) and Tagline Trail's cards
+(`lib/games/clue-cards/tmdb-taglines.json`: each film's poster tagline from TMDB, names
+blanked, with three well-known films from the same years as wrong options). The rules
+are in `scripts/tmdb-derived.mjs`.
 
 Lost in Translation's English title translations aren't on TMDB: they're kept by hand
 in `lib/games/clue-cards/title-translations.json`, one line per TMDB film id. `by` says
@@ -65,6 +68,22 @@ iTunes while people play.
   Refresh the TMDB snapshot first (`npm run tmdb`) for newer films.
 - `node scripts/fetch-itunes.mjs --refilter` re-applies the script's matching rules to the
   snapshot on disk without searching again, after changing them.
+
+## Cricket data (Cricsheet)
+
+The cricket games (Scorecard, Stat Duel) read IPL career stats from
+`lib/games/cricket/ipl-players.json`: every player with 30+ IPL matches, built from
+[Cricsheet](https://cricsheet.org)'s ball-by-ball data of every IPL match. Cricsheet's
+data is under the Open Data Commons Attribution License (ODC-By); both games credit it
+on their setup screen.
+
+- `npm run cricket` rebuilds it (`scripts/fetch-cricsheet.mjs`): it downloads
+  `ipl_json.zip` (about 5 MB) and the register's `names.csv`, and takes a few seconds.
+  Run it after an IPL season; it isn't part of the build.
+- `node scripts/fetch-cricsheet.mjs --from=<folder>` uses files already downloaded (the
+  unzipped matches in `<folder>/ipl/` and `<folder>/names.csv`).
+- Names come from the register (`names.csv`: "V Kohli" → "Virat Kohli"). The few it has no
+  full name for are in the script's `FULL_NAMES`.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

@@ -816,6 +816,117 @@ html[data-page="clapper"] body { background: #eceef1; }
   color: #fff;
 }
 
+/* ── Scorecard, Stat Duel · "Pitch": a cricket scoreboard, white figures on green ── */
+.theme-pitch {
+  color-scheme: light;
+  --background: #eef3e8;
+  --foreground: #142218;
+  --panel: #fbfcf8;
+  --well: #dfe8d6;
+  --shade: #2f4a36;
+  --fg-muted: #34473a;
+  --fg-subtle: #4d6052;
+
+  --accent: #1f6b3a;
+  --accent-2: #1f6b3a;
+  --accent-2-ink: #fff;
+  --accent-3: #8a5a00;
+  --accent-3-ink: #fff;
+  --hit: #1f8a4f;
+  --hit-deep: #13703c;
+  --miss: #c8323f;
+  --miss-deep: #9a1f2b;
+
+  --select-bg: #1f4d2e;
+  --select-fg: #f4c430;
+  --select-mark: #f4c430;
+  --btn-primary-bg: #f4c430;
+  --btn-primary-fg: #142218;
+  --btn-primary-depth: #c49a12;
+  --key-bg: #ffffff;
+  --key-fg: #142218;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #142218;
+  --blob-a: #cfe3c4;
+  --blob-b: #f6e3a1;
+  --stage-glow: 20%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-marquee), "Arial Narrow", sans-serif;
+}
+/* Scorecard: the career line reads like the scoreboard. */
+.theme-pitch .clue-line:first-child {
+  background: #1f4d2e;
+  color: #f5f7f0;
+  font-family: var(--font-arcade), ui-monospace, monospace;
+}
+.theme-pitch .clue-line:first-child .clue-num {
+  background: #f4c430;
+  color: #142218;
+}
+/* Stat Duel: the numbers on scoreboard green; after a call, right or wrong. */
+.theme-pitch .duel-card .tabular-nums {
+  font-family: var(--font-arcade), ui-monospace, monospace;
+}
+.theme-pitch .duel-card[data-verdict="right"] {
+  box-shadow: inset 0 0 0 3px var(--hit);
+}
+.theme-pitch .duel-card[data-verdict="wrong"] {
+  box-shadow: inset 0 0 0 3px var(--miss);
+}
+
+/* ── Tagline Trail · "One-sheet": a film poster, the tagline in tall black type ── */
+.theme-onesheet {
+  color-scheme: light;
+  --background: #f1ebe1;
+  --foreground: #14110d;
+  --panel: #fbf8f2;
+  --well: #e4dccd;
+  --shade: #3b342a;
+  --fg-muted: #433b30;
+  --fg-subtle: #5b5246;
+
+  --accent: #b3121b;
+  --accent-2: #b3121b;
+  --accent-2-ink: #fff;
+  --accent-3: #7a5a00;
+  --accent-3-ink: #fff;
+  --hit: #1f8a4f;
+  --hit-deep: #13703c;
+  --miss: #c8323f;
+  --miss-deep: #9a1f2b;
+
+  --select-bg: #14110d;
+  --select-fg: #e8b923;
+  --select-mark: #e8b923;
+  --btn-primary-bg: #e8b923;
+  --btn-primary-fg: #14110d;
+  --btn-primary-depth: #b58b0d;
+  --key-bg: #ffffff;
+  --key-fg: #14110d;
+
+  --tile-revealed: #ffffff;
+  --tile-revealed-fg: #14110d;
+  --blob-a: #e7d9c0;
+  --blob-b: #f3d58a;
+  --stage-glow: 20%;
+  --team-text-mix: 60%;
+  --font-display-face: var(--font-marquee), "Arial Narrow", sans-serif;
+}
+/* The tagline is set like the line on a poster: tall type on black. */
+.theme-onesheet .clue-line:first-child {
+  background: #14110d;
+  color: #f6efe2;
+}
+.theme-onesheet .clue-line:first-child .font-display {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.theme-onesheet .clue-line:first-child .clue-num {
+  background: #e8b923;
+  color: #14110d;
+}
+
 /* ── Lost in Translation · "Subtitle": a dark screen with yellow subtitles ── */
 .theme-subtitle {
   color-scheme: light;
@@ -866,6 +977,10 @@ html[data-page="clapper"] body { background: #eceef1; }
 
 html[data-page="corkboard"],
 html[data-page="corkboard"] body { background: #efe6d8; }
+html[data-page="pitch"],
+html[data-page="pitch"] body { background: #eef3e8; }
+html[data-page="onesheet"],
+html[data-page="onesheet"] body { background: #f1ebe1; }
 html[data-page="subtitle"],
 html[data-page="subtitle"] body { background: #eef0f4; }
 html[data-page="script"],

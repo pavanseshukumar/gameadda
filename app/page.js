@@ -31,6 +31,7 @@ function previewText(game, tile) {
   if (game.preview.style === "picture") return tile;
   if (game.preview.style === "curtain") return tile === "c" ? null : tile || null;
   if (game.preview.style === "script") return tile || null;
+  if (game.preview.style === "onesheet") return tile || null;
   if (game.preview.style === "roll") return tile || null;
   if (game.preview.style === "odd") return tile ? tile.replace("*", "") : null;
   if (game.preview.style === "housie") return tile ? tile.replace("*", "") : null;
@@ -38,6 +39,7 @@ function previewText(game, tile) {
   if (game.preview.style === "hum") return null;
   if (game.preview.style === "draw") return tile === "g" ? "GO" : null;
   if (game.preview.style === "lcd") return tile;
+  if (game.preview.style === "scoreboard") return tile || null;
   if (game.preview.style === "marble") return null;
   if (game.preview.style === "map") return tile || null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
@@ -159,6 +161,19 @@ function previewStyle(game, tile, i) {
       boxShadow: "inset 0 0 0 1.5px #3c4a43",
     };
   }
+  if (game.preview.style === "scoreboard") {
+    // A cricket scoreboard: white figures on green, labels in yellow, the "?" still to call.
+    if (!tile) return { background: "transparent", boxShadow: "none" };
+    const label = /^[A-Z▲▼]$/.test(tile);
+    return {
+      background: "#1f4d2e",
+      color: tile === "?" ? "#f4c430" : label ? "#f4c430" : "#f5f7f0",
+      fontFamily: "var(--font-arcade), ui-monospace, monospace",
+      fontWeight: 700,
+      fontSize: tile.length > 3 ? "clamp(0.45rem,1.9vw,0.7rem)" : "clamp(0.7rem,3vw,1.05rem)",
+      boxShadow: "inset 0 0 0 1.5px #2f6b43",
+    };
+  }
   if (game.preview.style === "hum") {
     // Sound bars: each tile is a bar this many tenths tall, centred.
     const h = Number(tile) * 10;
@@ -192,6 +207,12 @@ function previewStyle(game, tile, i) {
     return tile
       ? { background: "#fffdf6", color: "#1b1a17", border: "1px solid #d9d0bb", fontFamily: "var(--font-script), 'Courier New', monospace", fontWeight: 700, fontSize: "clamp(0.5rem,2.2vw,0.8rem)", letterSpacing: "-0.03em" }
       : { background: "#1b1a17", border: "1px solid #1b1a17", boxShadow: "none" };
+  }
+  if (game.preview.style === "onesheet") {
+    // A poster tagline in tall black type; the last tile is the film still to name.
+    return tile === "?"
+      ? { background: game.accent[0], color: "#14110d", fontFamily: "var(--font-marquee), 'Arial Narrow', sans-serif", fontWeight: 700 }
+      : { background: "#14110d", color: "#f6efe2", border: "1px solid #14110d", fontFamily: "var(--font-marquee), 'Arial Narrow', sans-serif", fontWeight: 600, fontSize: "clamp(0.48rem,2vw,0.74rem)", letterSpacing: "0.02em" };
   }
   if (game.preview.style === "ladder") {
     // Rungs climbing left to right; one out of order (taller than the next) is highlighted.
