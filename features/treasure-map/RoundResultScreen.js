@@ -33,13 +33,13 @@ export function RoundResultScreen({ state, dispatch, sound }) {
   return (
     <GameShell teamColor={(finder ?? hider).color} right={<EndGameButton onClick={() => setConfirmEnd(true)} />}>
       <section className="flex flex-1 flex-col items-center justify-center gap-5 py-4 text-center">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+        <p className="anim-rise text-xs font-medium text-subtle">
           Round {state.round} of {totalRounds(state)}
         </p>
-        <p className="map-x anim-rise font-display text-6xl font-extrabold" aria-hidden="true">
+        <p className="map-x anim-rise font-display text-4xl font-semibold" aria-hidden="true">
           {lost ? "?" : "✕"}
         </p>
-        <h1 className="anim-rise font-display text-[clamp(2rem,9vw,3.4rem)] font-extrabold leading-[1.05] tracking-tight">
+        <h1 className="anim-rise font-display text-title font-semibold">
           {lost ? (
             <>
               Nobody found it! <span style={{ color: hider.color }}>{hider.name}</span> wins the round
@@ -54,8 +54,8 @@ export function RoundResultScreen({ state, dispatch, sound }) {
           {lost ? `+${last.points} for ${hider.name}.` : `In ${clock(last.foundAfterMs)}. +${last.points} ${last.points === 1 ? "point" : "points"}.`}
         </p>
         {beeping ? (
-          <div className="map-card anim-rise w-full max-w-sm rounded-[1.5rem] px-5 py-4">
-            <p className="font-semibold">The phone is beeping so you can find it.</p>
+          <div className="map-card anim-rise w-full max-w-sm rounded-2xl px-5 py-4">
+            <p className="font-medium">The phone is beeping so you can find it.</p>
             <button type="button" className="btn btn-ghost mt-3 h-11 w-full" onClick={() => setSilencedRound(state.round)}>
               Got it back, stop beeping
             </button>
@@ -68,7 +68,7 @@ export function RoundResultScreen({ state, dispatch, sound }) {
         <button
           type="button"
           autoFocus
-          className="btn btn-primary h-16 w-full text-lg"
+          className="btn btn-primary h-12 w-full text-base"
           onClick={() => {
             setSilencedRound(state.round);
             dispatch({ type: ACTIONS.NEXT });

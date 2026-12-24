@@ -1,7 +1,9 @@
+import { clockText, formatClock } from "@/lib/games/core/turnTime";
+
 /**
- * Circular countdown. Turns red and pulses in the last `urgentAt` seconds.
+ * Countdown on a solid block, with a bar that drains along the bottom. Turns red and pulses in the last `urgentAt` seconds.
  *
- * `format="clock"` shows m:ss instead of seconds (for minute-long timers).
+ * Turns of 100 seconds or more show m:ss; `format="clock"` always does.
  *
  * @param {{ remainingMs: number, totalMs: number, color?: string, urgentAt?: number, paused?: boolean, format?: "seconds" | "clock" }} props
  */
@@ -9,37 +11,26 @@ export function Countdown({ remainingMs, totalMs, color = "var(--team)", urgentA
   const seconds = Math.ceil(remainingMs / 1000);
   const progress = totalMs > 0 ? Math.max(0, Math.min(1, remainingMs / totalMs)) : 0;
   const urgent = !paused && seconds <= urgentAt && seconds > 0;
-  const radius = 26;
-  const circumference = 2 * Math.PI * radius;
-  const stroke = urgent ? "var(--miss)" : color;
-  const clock = format === "clock";
-  const text = clock ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` : seconds;
+  const text = format === "clock" ? formatClock(seconds) : clockText(seconds, totalMs / 1000);
+  const clock = text.includes(":");
 
   return (
     <div
-      className="countdown relative grid size-16 shrink-0 place-items-center rounded-full sm:size-20"
+      className={`countdown relative grid h-11 min-w-14 shrink-0 place-items-center overflow-hidden rounded-xl px-3 pb-1.5 sm:h-12 sm:min-w-16 ${
+        urgent ? "bg-miss text-white" : "bg-foreground text-panel"
+      }`}
       data-urgent={urgent}
       role="timer"
       aria-label={`${seconds} seconds left${paused ? ", paused" : ""}`}
-      style={{ "--team": stroke }}
+      style={{ "--team": urgent ? "var(--miss)" : color }}
     >
-      <svg viewBox="0 0 60 60" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-        <circle cx="30" cy="30" r={radius} fill="none" stroke="var(--surface-strong)" strokeWidth="5" />
-        <circle
-          cx="30"
-          cy="30"
-          r={radius}
-          fill="none"
-          stroke={stroke}
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - progress)}
-          style={{ transition: "stroke-dashoffset 200ms linear, stroke 300ms ease" }}
-        />
-      </svg>
       <span
-        className={`font-display font-extrabold tabular-nums ${clock ? "text-base sm:text-lg" : "text-xl sm:text-2xl"} ${urgent ? "text-miss" : ""}`}
+        className="absolute bottom-0 left-0 h-1.5 w-full origin-left"
+        style={{ background: urgent ? "#fff" : color, transform: `scaleX(${progress})`, transition: "transform 200ms linear" }}
+        aria-hidden="true"
+      />
+      <span
+        className={`font-display font-semibold leading-none tabular-nums ${clock ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}
         aria-hidden="true"
       >
         {paused ? "❚❚" : text}

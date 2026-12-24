@@ -58,7 +58,7 @@ export function StatDuelGame() {
         title={
           <>
             Stat
-            <br />
+            {" "}
             <span className="text-accent-2">Duel</span>
           </>
         }
@@ -110,7 +110,7 @@ function Play({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             {state.round}
           </span>
@@ -133,14 +133,14 @@ function Play({ state, dispatch }) {
           <div className="mt-3 flex items-center justify-between gap-3 sm:mt-5">
             <TurnIndicator solo={solo} team={team} hint={state.phase === PHASES.CALLING ? `${more} or ${fewer.toLowerCase()}?` : state.lastCall?.correct ? "Right!" : "Wrong!"} />
             <p className="shrink-0 text-right leading-none">
-              <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">Streak</span>
-              <span key={state.streak} className="anim-pop inline-block font-display text-3xl font-bold tabular-nums text-accent-3">
+              <span className="block text-xs font-medium text-subtle">Streak</span>
+              <span key={state.streak} className="anim-pop inline-block font-display text-2xl font-semibold tabular-nums text-accent-3">
                 {state.streak}
               </span>
             </p>
           </div>
 
-          <h1 className="mt-4 text-center font-display text-xl font-bold tracking-tight sm:text-2xl">
+          <h1 className="mt-4 text-center font-display text-lg font-semibold tracking-tight sm:text-xl">
             {stat.key === "hs" ? "Whose highest IPL score is higher?" : `Who has more ${stat.label}?`}
           </h1>
 
@@ -157,10 +157,10 @@ function Play({ state, dispatch }) {
 
           {state.phase === PHASES.CALLING ? (
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <button type="button" className="btn btn-primary h-16 text-lg" onClick={() => dispatch({ type: ACTIONS.CALL, guess: "more" })}>
+              <button type="button" className="btn btn-primary h-12 text-base" onClick={() => dispatch({ type: ACTIONS.CALL, guess: "more" })}>
                 ▲ {more}
               </button>
-              <button type="button" className="btn btn-secondary h-16 text-lg" onClick={() => dispatch({ type: ACTIONS.CALL, guess: "fewer" })}>
+              <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => dispatch({ type: ACTIONS.CALL, guess: "fewer" })}>
                 ▼ {fewer}
               </button>
               <p className="col-span-2 text-center text-xs text-subtle">
@@ -170,7 +170,7 @@ function Play({ state, dispatch }) {
           ) : (
             <div className="mt-4">
               {state.lastCall.correct ? <Confetti /> : null}
-              <button type="button" autoFocus className="btn btn-primary h-14 w-full text-base" onClick={() => dispatch({ type: ACTIONS.CONTINUE, seed: Math.random() })}>
+              <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.CONTINUE, seed: Math.random() })}>
                 {state.lastCall.correct ? (state.streak >= MAX_STREAK ? `${MAX_STREAK} in a row! Bank it` : `Right! +${CALL_POINTS} · Next player`) : "Wrong! End turn"}
                 <ArrowRightIcon size={20} />
               </button>
@@ -201,18 +201,18 @@ function PlayerCard({ id, statKey, unit, shown, verdict = null }) {
   const teams = player.teams.map(([team]) => team).join(", ");
   return (
     <section
-      className="duel-card card anim-rise flex flex-col items-center gap-1 rounded-[1.75rem] p-5 text-center"
+      className="duel-card card anim-rise flex flex-col items-center gap-1 rounded-2xl p-5 text-center"
       data-verdict={verdict ?? undefined}
       aria-live={verdict ? "polite" : undefined}
     >
-      <p className="font-display text-2xl font-extrabold leading-tight">{player.name}</p>
+      <p className="font-display text-xl font-semibold leading-tight">{player.name}</p>
       <p className="text-xs text-muted">
         {teams} · {player.first === player.last ? player.first : `${player.first}–${player.last}`}
       </p>
-      <p className="mt-2 font-display text-5xl font-bold tabular-nums" key={shown ? "shown" : "hidden"}>
+      <p className="mt-2 font-display text-3xl font-semibold tabular-nums" key={shown ? "shown" : "hidden"}>
         {shown ? <span className="anim-pop inline-block">{formatCount(value)}</span> : "?"}
       </p>
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{unit}</p>
+      <p className="text-xs font-medium text-subtle">{unit}</p>
     </section>
   );
 }
@@ -229,7 +229,7 @@ function TurnOver({ state, dispatch }) {
     <>
       {streak >= 3 ? <Confetti /> : null}
       <section className="relative pt-5 text-center sm:pt-8">
-        <h1 className="anim-rise font-display text-[clamp(2rem,7vw,3.5rem)] font-extrabold leading-none tracking-[-0.02em]" style={{ color: streak ? teamText(team.color) : "var(--miss)" }}>
+        <h1 className="anim-rise font-display text-title font-semibold" style={{ color: streak ? teamText(team.color) : "var(--miss)" }}>
           {streak ? `${streak} in a row!` : "Out first ball!"}
         </h1>
         <p className="anim-rise mt-2 text-muted">{streak ? `${solo ? "You" : team.name} scored +${streak * CALL_POINTS}.` : "No points this turn."}</p>
@@ -237,7 +237,7 @@ function TurnOver({ state, dispatch }) {
 
       {solo ? null : (
         <section className="relative mt-6" aria-labelledby="round-heading">
-          <h2 id="round-heading" className="mb-2 px-1 font-display text-xl font-bold tracking-tight">
+          <h2 id="round-heading" className="mb-2 px-1 font-display text-lg font-semibold tracking-tight">
             Round {state.round}
           </h2>
           <ul className="grid gap-2">
@@ -245,12 +245,12 @@ function TurnOver({ state, dispatch }) {
               const r = state.roundResults[t.id];
               return (
                 <li key={t.id} className="card flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
-                  <span className="min-w-0 truncate font-semibold" style={{ color: teamText(t.color) }}>
+                  <span className="min-w-0 truncate font-medium" style={{ color: teamText(t.color) }}>
                     {t.name}
                   </span>
                   <span className="shrink-0 text-sm tabular-nums">
                     {r ? (
-                      <span className="font-display text-lg font-bold">{r.points ? `+${r.points}` : "0"}</span>
+                      <span className="font-display text-base font-semibold">{r.points ? `+${r.points}` : "0"}</span>
                     ) : (
                       <span className="text-subtle">{t.id === next?.id ? "Up next" : "Waiting"}</span>
                     )}
@@ -262,11 +262,11 @@ function TurnOver({ state, dispatch }) {
         </section>
       )}
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg" onClick={() => dispatch({ type: ACTIONS.NEXT_TURN, seed: Math.random() })}>
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={() => dispatch({ type: ACTIONS.NEXT_TURN, seed: Math.random() })}>
           <span className="min-w-0 truncate">{next ? `Next: ${next.name}` : solo ? "Next turn" : `Start round ${state.round + 1}`}</span> <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => dispatch({ type: ACTIONS.END_GAME })}>
           <FlagIcon size={18} /> Finish game
         </button>
       </div>

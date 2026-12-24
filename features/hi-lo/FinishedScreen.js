@@ -33,24 +33,24 @@ export function FinishedScreen({ state, dispatch }) {
   const showcase = showcaseId ? (state.won[showcaseId] ?? []) : [];
 
   return (
-    <GameShell teamColor={champion?.color ?? "#1f7a4d"}>
+    <GameShell teamColor={champion?.color}>
       {celebrate ? <Confetti count={60} /> : null}
 
-      <section className="relative pt-8 text-center sm:pt-14">
+      <section className="relative pt-4 text-center sm:pt-8">
         <div
-          className="clay-color anim-pop mx-auto grid size-24 place-items-center rounded-[2rem]"
+          className="anim-pop mx-auto grid size-16 place-items-center rounded-2xl"
           style={{
             color: champion ? teamInk(champion.color) : "var(--btn-primary-fg)",
             background: champion?.color ?? "var(--btn-primary-bg)",
             "--tint": champion?.color ?? "var(--btn-primary-depth)",
           }}
         >
-          <TrophyIcon size={44} />
+          <TrophyIcon size={30} />
         </div>
-        <p className="anim-rise mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+        <p className="anim-rise mt-6 text-xs font-medium text-subtle">
           {hand} cards each{state.bestStreak > 1 ? ` · longest run ${state.bestStreak}` : ""}
         </p>
-        <h1 className="anim-rise mt-3 font-display text-[clamp(2.2rem,7vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">{headline}</h1>
+        <h1 className="anim-rise mt-3 font-display text-title font-semibold">{headline}</h1>
         {solo ? (
           <p className="anim-rise mt-3 text-muted">
             {result?.complete === false
@@ -67,16 +67,16 @@ export function FinishedScreen({ state, dispatch }) {
       {showcase.length ? <WonCards cards={showcase} /> : null}
 
       {solo ? null : (
-        <section className="relative mt-8" aria-labelledby="standings-heading">
-          <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
+        <section className="relative mt-6" aria-labelledby="standings-heading">
+          <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
             Cards won
           </h2>
           <Scoreboard variant="ranked" teams={state.teams} />
         </section>
       )}
 
-      <div className="relative mt-8">
-        <button type="button" autoFocus className="btn btn-primary h-14 w-full text-base sm:h-16 sm:text-lg" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+      <div className="relative mt-6">
+        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
           <RefreshIcon size={20} /> Play again
         </button>
       </div>
@@ -92,8 +92,8 @@ export function FinishedScreen({ state, dispatch }) {
  */
 function WonCards({ cards }) {
   return (
-    <section className="anim-rise relative mt-8" aria-label={`${cards.length} cards won`} style={{ animationDelay: "120ms" }}>
-      <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.16em] text-subtle">
+    <section className="anim-rise relative mt-6" aria-label={`${cards.length} cards won`} style={{ animationDelay: "120ms" }}>
+      <p className="mb-3 text-center text-xs font-medium text-subtle">
         {cards.length} {cards.length === 1 ? "card" : "cards"} won
       </p>
       <ul className="mx-auto flex max-w-xl flex-wrap justify-center gap-1.5 sm:gap-2">

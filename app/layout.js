@@ -43,7 +43,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#eeeafb",
+  themeColor: "#ffd21f",
   // Lets pages draw under the notch / home bar; GameShell pads with env(safe-area-inset-*).
   viewportFit: "cover",
 };

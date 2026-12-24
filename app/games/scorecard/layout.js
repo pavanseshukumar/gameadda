@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#eef3e8",
-};
+export const viewport = gameViewport("scorecard");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-pitch flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="pitch" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="scorecard">{children}</GameTheme>;
 }

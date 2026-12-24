@@ -46,7 +46,7 @@ export function DuelScreen({ state, dispatch }) {
       {pie ? (
         <PieArena players={players} common={common} onEnd={armed ? null : () => setConfirmEnd(true)}>
           {armed ? (
-            <span className="font-display text-xs font-bold uppercase leading-relaxed tracking-[0.2em] text-muted">
+            <span className="font-display text-xs font-semibold leading-relaxed text-muted">
               Hands
               <br />
               ready
@@ -65,13 +65,13 @@ export function DuelScreen({ state, dispatch }) {
           <div className="draw-strip relative z-10 flex items-center justify-between gap-2 px-3 py-2">
             {endButton}
             {armed ? (
-              <span className="font-display text-sm font-bold uppercase tracking-[0.2em] text-muted">Hands ready</span>
+              <span className="font-display text-sm font-semibold text-muted">Hands ready</span>
             ) : (
               <button type="button" autoFocus className="btn btn-primary h-12 min-w-40 px-6 text-base" onClick={arm}>
                 {startLabel}
               </button>
             )}
-            <span className="w-16 text-right text-xs font-semibold text-subtle tabular-nums">First to {state.settings.target}</span>
+            <span className="w-16 text-right text-xs font-medium text-subtle tabular-nums">First to {state.settings.target}</span>
           </div>
           <div className="flex min-h-0 flex-1">
             <Zone player={players[0]} {...common} />
@@ -201,8 +201,8 @@ function Slice({ player, slice, target, signal, duel, onTap }) {
         style={{ left: slice.x, top: slice.y, transform: `translate(-50%, -50%) rotate(${slice.rotate}deg)` }}
       >
         <ScoreTag player={player} />
-        <span className="draw-big font-display font-extrabold leading-none tracking-tight">{big}</span>
-        <span className="text-xs font-semibold opacity-80">{small}</span>
+        <span className="draw-big font-display font-semibold leading-none tracking-tight">{big}</span>
+        <span className="text-xs font-medium opacity-80">{small}</span>
         <Pips player={player} target={target} />
       </span>
     </button>
@@ -236,7 +236,7 @@ function zoneText(player, signal, duel) {
 
 function ScoreTag({ player }) {
   return (
-    <span className="draw-tag rounded-full px-2.5 py-0.5 text-xs font-bold" aria-hidden="true">
+    <span className="draw-tag rounded-full px-2.5 py-0.5 text-xs font-semibold" aria-hidden="true">
       {player.score}
     </span>
   );
@@ -267,8 +267,8 @@ function Zone({ player, target, signal, duel, flipped, onTap }) {
       onContextMenu={(e) => e.preventDefault()}
       aria-label={`${player.name}: tap`}
     >
-      <span className="draw-big font-display font-extrabold leading-none tracking-tight [overflow-wrap:anywhere]">{big}</span>
-      <span className="text-sm font-semibold opacity-80">{small}</span>
+      <span className="draw-big font-display font-semibold leading-none tracking-tight [overflow-wrap:anywhere]">{big}</span>
+      <span className="text-sm font-medium opacity-80">{small}</span>
       <span className="absolute bottom-3">
         <Pips player={player} target={target} />
       </span>

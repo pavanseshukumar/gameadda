@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { Segmented } from "@/components/ui/Controls";
 import { CHOICES_COST, CLUE_COST, DEFAULT_TURN_SECONDS, START_POINTS, TURN_SECONDS_OPTIONS } from "@/lib/games/missing-link/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Three movies, one link", body: "Three Telugu movies (2000 onwards) share someone: an actor, the director or the music director. Type who it is on the keys below." },
@@ -22,7 +22,7 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       title={
         <>
           Missing
-          <br />
+          {" "}
           <span className="text-accent-2">Link</span> <span aria-hidden="true">🔗</span>
         </>
       }
@@ -33,20 +33,20 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, starting, erro
       startLabel={starting ? "Finding a link…" : !pool ? "Loading movies…" : undefined}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Turn timer
             </h2>
             <p className="text-sm text-muted">A steal gets half of it.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((seconds) => ({ value: seconds, label: `${seconds}s` }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
         {error ? (

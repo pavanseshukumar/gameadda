@@ -26,7 +26,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       title={
         <>
           Twin
-          <br />
+          {" "}
           <span className="text-accent-2">Hunt</span>
         </>
       }
@@ -35,9 +35,9 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       initialTeams={initialTeams}
       onStart={(drafts) => onStart(drafts, settings)}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div>
-          <h2 id="board-heading" className="px-1 font-display text-xl font-bold tracking-tight">
+          <h2 id="board-heading" className="px-1 font-display text-lg font-semibold tracking-tight">
             Board size
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">More pairs, more to remember.</p>
@@ -50,7 +50,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
         </div>
 
         <div>
-          <h2 id="deck-heading" className="px-1 font-display text-xl font-bold tracking-tight">
+          <h2 id="deck-heading" className="px-1 font-display text-lg font-semibold tracking-tight">
             Pictures
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">What’s on the cards.</p>

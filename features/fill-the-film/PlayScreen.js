@@ -111,7 +111,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             {done}/{list.length}
             <span className="hidden min-[380px]:inline"> done</span>
           </span>
@@ -142,7 +142,7 @@ export function PlayScreen({ state, dispatch }) {
 
       <div className="mt-3 flex flex-1 flex-col sm:mt-5 lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(24rem,28rem)] lg:items-start lg:gap-8">
         {/* Laptop: the whole list, always visible. */}
-        <section aria-label={`${team.name}’s movies`} className="card hidden rounded-[2rem] p-3 lg:block">
+        <section aria-label={`${team.name}’s movies`} className="card hidden rounded-2xl p-3 lg:block">
           <MovieList list={list} statusOf={statusOf} reveal={reveal} teamId={team.id} />
         </section>
 
@@ -151,14 +151,14 @@ export function PlayScreen({ state, dispatch }) {
           <ProgressStrip list={list} statusOf={statusOf} onOpen={() => setDialog("list")} />
 
           {entry ? (
-            <section aria-label={`Movie ${index + 1} of ${list.length}`} className="card mt-3 rounded-[1.75rem] px-3 pb-3 pt-3.5 lg:mt-0 lg:p-5">
+            <section aria-label={`Movie ${index + 1} of ${list.length}`} className="card mt-3 rounded-2xl px-3 pb-3 pt-3.5 lg:mt-0 lg:p-5">
               <div className="flex items-start justify-between gap-3 px-1">
-                <p className="font-display text-lg font-bold leading-tight sm:text-xl">
+                <p className="font-display text-base font-semibold leading-tight sm:text-lg">
                   Movie {index + 1} <span className="text-sm font-medium text-subtle sm:text-base">of {list.length}</span>
                 </p>
                 <p className="shrink-0 text-right leading-none">
-                  <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">Worth</span>
-                  <span key={pointsFor(entry)} className="anim-pop inline-block font-display text-2xl font-bold tabular-nums text-accent-3">
+                  <span className="block text-xs font-medium text-subtle">Worth</span>
+                  <span key={pointsFor(entry)} className="anim-pop inline-block font-display text-xl font-semibold tabular-nums text-accent-3">
                     {pointsFor(entry)}
                   </span>
                 </p>
@@ -172,7 +172,7 @@ export function PlayScreen({ state, dispatch }) {
                 <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                   {entry.clues.map((clue) => (
                     <span key={clue} className="chip px-2.5 py-0.5 text-xs">
-                      <span className="text-subtle">{CLUE_LABEL[clue]}</span> <span className="font-semibold">{entry[clue]}</span>
+                      <span className="text-subtle">{CLUE_LABEL[clue]}</span> <span className="font-medium">{entry[clue]}</span>
                     </span>
                   ))}
                 </div>
@@ -231,10 +231,10 @@ export function PlayScreen({ state, dispatch }) {
       {/* Phones: the full list, in a sheet. */}
       <Dialog open={dialog === "list"} onClose={() => setDialog(null)} labelledBy="film-list-title" accent={team.color}>
         <div className="flex items-center justify-between gap-3">
-          <h2 id="film-list-title" className="font-display text-xl font-bold tracking-tight">
+          <h2 id="film-list-title" className="font-display text-lg font-semibold tracking-tight">
             {solo ? "Your list" : `${team.name}’s list`}
           </h2>
-          <span className="chip px-2.5 py-1 text-xs font-semibold tabular-nums">
+          <span className="chip px-2.5 py-1 text-xs font-medium tabular-nums">
             {done}/{list.length} done
           </span>
         </div>
@@ -316,7 +316,7 @@ function ProgressStrip({ list, statusOf, onOpen }) {
           </li>
         ))}
       </ol>
-      <span className="shrink-0 text-xs font-semibold text-subtle underline underline-offset-2">List</span>
+      <span className="shrink-0 text-xs font-medium text-subtle underline underline-offset-2">List</span>
     </button>
   );
 }

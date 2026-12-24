@@ -21,8 +21,8 @@ export function CategoryPicker({ value, onChange, all }) {
             aria-checked={on}
             onClick={() => toggle(id)}
             className={cn(
-              "relative flex min-h-14 items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left font-display font-bold transition active:scale-[0.97]",
-              on ? "border-transparent clay clay-sm" : "border-line bg-paper text-ink-muted",
+              "relative flex min-h-12 items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left font-display font-semibold transition active:scale-[0.97]",
+              on ? "border-transparent box" : "border-line bg-paper text-ink-muted",
             )}
             style={on ? { background: c.color, color: c.ink } : undefined}
           >

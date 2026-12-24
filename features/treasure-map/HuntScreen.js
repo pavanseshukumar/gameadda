@@ -52,7 +52,7 @@ export function HuntScreen({ state, dispatch, sound }) {
 
   return (
     <div className="map-night fixed inset-0 flex flex-col items-center px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-60">The hunt is on</p>
+      <p className="text-xs font-medium opacity-60">The hunt is on</p>
       <p className="map-clock mt-1 text-5xl tabular-nums" data-low={left < 20000}>
         {clock(left)}
       </p>
@@ -60,22 +60,22 @@ export function HuntScreen({ state, dispatch, sound }) {
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         {picking ? (
           <div className="w-full max-w-sm">
-            <p className="font-display text-2xl font-bold">Who found it?</p>
+            <p className="font-display text-xl font-semibold">Who found it?</p>
             <ul className="mt-4 grid grid-cols-2 gap-2">
               {seekers.map((p) => (
                 <li key={p.id}>
-                  <button type="button" className="map-pick h-14 w-full rounded-2xl px-3 font-bold" style={{ "--player": p.color }} data-player={p.id} onClick={found}>
+                  <button type="button" className="map-pick h-12 w-full rounded-2xl px-3 font-semibold" style={{ "--player": p.color }} data-player={p.id} onClick={found}>
                     {p.name}
                   </button>
                 </li>
               ))}
             </ul>
-            <button type="button" className="mt-4 text-sm font-semibold opacity-70 underline underline-offset-4" onClick={() => setPicking(false)}>
+            <button type="button" className="mt-4 text-sm font-medium opacity-70 underline underline-offset-4" onClick={() => setPicking(false)}>
               Oops, not found yet
             </button>
           </div>
         ) : (
-          <button type="button" autoFocus className="map-found grid size-56 place-items-center rounded-full font-display text-3xl font-extrabold" onClick={() => setPicking(true)}>
+          <button type="button" autoFocus className="map-found grid size-56 place-items-center rounded-full font-display text-2xl font-semibold" onClick={() => setPicking(true)}>
             Found it!
           </button>
         )}
@@ -84,7 +84,7 @@ export function HuntScreen({ state, dispatch, sound }) {
       {muted ? (
         <button
           type="button"
-          className="map-ghost rounded-2xl px-4 py-3 text-sm font-semibold"
+          className="map-ghost rounded-2xl px-4 py-3 text-sm font-medium"
           onClick={() => {
             sound.unlock();
             sound.keepAwake(true);

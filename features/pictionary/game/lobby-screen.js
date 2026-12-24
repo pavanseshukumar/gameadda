@@ -8,6 +8,7 @@ import { drawerFor } from "@/lib/games/pictionary/game-engine/engine";
 import { Button } from "@/features/pictionary/shared/button";
 import { CategoryBadge } from "@/features/pictionary/shared/category-badge";
 import { TeamToken } from "./team-bits";
+import { formatSeconds } from "@/lib/games/core/turnTime";
 
 const DIFFICULTY_LABEL = { easy: "Easy", medium: "Medium", hard: "Hard", mixed: "Mixed" };
 
@@ -15,7 +16,7 @@ export function LobbyScreen({ session }) {
   const { settings, teams } = session;
 
   const rules = [
-    { icon: Clock, label: `${settings.timerSeconds} seconds to draw` },
+    { icon: Clock, label: `${settings.timerSeconds < 100 ? `${settings.timerSeconds} seconds` : formatSeconds(settings.timerSeconds)} to draw` },
     { icon: Gauge, label: `${DIFFICULTY_LABEL[settings.difficulty]} words` },
     settings.mode === "quick"
       ? { icon: Hash, label: `${settings.rounds} round${settings.rounds === 1 ? "" : "s"} · ${settings.rounds * teams.length} turns` }
@@ -34,8 +35,8 @@ export function LobbyScreen({ session }) {
   return (
     <div className="flex flex-1 flex-col gap-8 animate-rise">
       <div className="text-center">
-        <p className="font-display text-sm font-bold tracking-[0.14em] text-coral uppercase">The lobby</p>
-        <h1 className="mt-1 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Everyone ready?</h1>
+        <p className="font-display text-sm font-semibold text-coral">The lobby</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Everyone ready?</h1>
         <p className="mt-2 text-ink-soft">Grab paper and pens for each team, then pick a comfy spot.</p>
       </div>
 
@@ -46,18 +47,18 @@ export function LobbyScreen({ session }) {
             className="card-ink flex items-start gap-4 p-4 animate-pop-in"
             style={{ ...teamStyle(team.color), animationDelay: `${i * 70}ms` }}
           >
-            <TeamToken color={team.color} size={44} className="text-lg">
+            <TeamToken color={team.color} size={44} className="text-base">
               {i + 1}
             </TeamToken>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-xl font-extrabold">{team.name}</p>
+              <p className="truncate font-display text-lg font-semibold">{team.name}</p>
               {team.players.length ? (
                 <p className="mt-0.5 text-sm text-ink-soft">{team.players.map((p) => p.name).join(" · ")}</p>
               ) : (
                 <p className="mt-0.5 text-sm text-ink-muted italic">Pass the pen around as you like</p>
               )}
               {i === 0 && (
-                <p className="mt-2 inline-flex rounded-full bg-[var(--team-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--team-deep)]">
+                <p className="mt-2 inline-flex rounded-full bg-[var(--team-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--team-deep)]">
                   First up{team.players.length > 0 && ` · ${drawerFor(team)} draws`}
                 </p>
               )}
@@ -66,8 +67,8 @@ export function LobbyScreen({ session }) {
         ))}
       </ul>
 
-      <section className="rounded-[1.75rem] bg-ink p-5 text-cream sm:p-6">
-        <h2 className="font-display text-xl font-extrabold">Tonight’s rules</h2>
+      <section className="rounded-2xl bg-ink p-5 text-cream sm:p-6">
+        <h2 className="font-display text-lg font-semibold">Tonight’s rules</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {rules.map(({ icon: Icon, label }) => (
             <li key={label} className="flex items-center gap-3">

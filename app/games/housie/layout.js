@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#fbf1df",
-};
+export const viewport = gameViewport("housie");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-tambola flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="tambola" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="housie">{children}</GameTheme>;
 }

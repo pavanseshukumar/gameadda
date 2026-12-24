@@ -22,14 +22,14 @@ export function TurnOverScreen({ state, dispatch }) {
   const last = state.turnsPlayed >= totalTurns(state);
 
   return (
-    <GameShell teamColor={winner?.color ?? "#64748b"}>
+    <GameShell teamColor={winner?.color}>
       {winner ? <Confetti /> : null}
 
-      <section className="relative pt-6 text-center sm:pt-10">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+      <section className="relative pt-6 text-center sm:pt-6">
+        <p className="anim-rise text-xs font-medium text-subtle">
           Song {state.turnsPlayed} of {totalTurns(state)}
         </p>
-        <h1 className="anim-rise mt-4 font-display text-[clamp(2.1rem,8vw,3.75rem)] font-extrabold leading-none tracking-tight">
+        <h1 className="anim-rise mt-4 font-display text-title font-semibold">
           {result?.outcome === "guessed" ? (
             solo ? (
               "Got it!"
@@ -55,14 +55,14 @@ export function TurnOverScreen({ state, dispatch }) {
         </p>
       </section>
 
-      <SongCard song={song} className="anim-rise relative mt-8" />
+      <SongCard song={song} className="anim-rise relative mt-6" />
 
-      <section className="relative mt-8" aria-labelledby="standings-heading">
+      <section className="relative mt-6" aria-labelledby="standings-heading">
         {solo ? (
           <SoloScore score={state.teams[0].score} />
         ) : (
           <>
-            <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
+            <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
               Standings
             </h2>
             <Scoreboard variant="ranked" teams={state.teams} roundPoints={winner ? { [winner.id]: result.points } : {}} />
@@ -70,17 +70,17 @@ export function TurnOverScreen({ state, dispatch }) {
         )}
       </section>
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
         <button
           type="button"
           autoFocus
-          className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg"
+          className="btn btn-primary h-12 text-base sm:flex-1"
           onClick={() => dispatch({ type: ACTIONS.NEXT, random: Math.random() })}
         >
           {last ? "See results" : "Next song"} <ArrowRightIcon size={20} />
         </button>
         {last ? null : (
-          <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => setConfirmEnd(true)}>
+          <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
             <FlagIcon size={18} /> Finish game
           </button>
         )}

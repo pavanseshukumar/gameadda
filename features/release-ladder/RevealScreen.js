@@ -30,31 +30,31 @@ export function RevealScreen({ state, dispatch, onNextRound, nextLoading }) {
     <GameShell teamColor={team.color}>
       {result.perfect ? <Confetti /> : null}
 
-      <section className="relative pt-6 text-center sm:pt-10">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+      <section className="relative pt-6 text-center sm:pt-6">
+        <p className="anim-rise text-xs font-medium text-subtle">
           Round {state.round}
           {result.timedOut ? " · time ran out" : ""}
         </p>
-        <h1 className="anim-rise mt-3 font-display text-[clamp(2.1rem,7vw,3.75rem)] leading-none tracking-[-0.02em]">{headline}</h1>
-        <p className="anim-rise mt-3 font-display text-2xl tabular-nums">
+        <h1 className="anim-rise mt-3 font-display text-title">{headline}</h1>
+        <p className="anim-rise mt-3 font-display text-xl tabular-nums">
           {solo ? null : <span style={{ color: teamText(team.color) }}>{team.name} </span>}+{result.points}
         </p>
         <div className="anim-rise mt-3 flex flex-wrap justify-center gap-2 text-sm">
           <span className="chip px-3 py-1">
-            {result.correct} in the right spot × {SLOT_POINTS} = <span className="font-semibold tabular-nums">{result.correct * SLOT_POINTS}</span>
+            {result.correct} in the right spot × {SLOT_POINTS} = <span className="font-medium tabular-nums">{result.correct * SLOT_POINTS}</span>
           </span>
           {result.perfect ? (
             <span className="chip px-3 py-1 text-hit">
-              Perfect bonus <span className="font-semibold tabular-nums">+{PERFECT_BONUS}</span>
+              Perfect bonus <span className="font-medium tabular-nums">+{PERFECT_BONUS}</span>
             </span>
           ) : null}
         </div>
       </section>
 
-      <section aria-labelledby="ladder-heading" className="relative mt-6 sm:mt-8">
+      <section aria-labelledby="ladder-heading" className="relative mt-6 sm:mt-6">
         <div className="flex flex-wrap items-end justify-between gap-3 px-1">
           <div>
-            <h2 id="ladder-heading" className="font-display text-xl tracking-tight">
+            <h2 id="ladder-heading" className="font-display text-lg tracking-tight">
               {view === "yours" ? (solo ? "Your ladder" : `${team.name}’s ladder`) : "The correct order"}
             </h2>
             <p className="text-sm text-muted">
@@ -76,10 +76,10 @@ export function RevealScreen({ state, dispatch, onNextRound, nextLoading }) {
         {/* What the colours mean. */}
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted">
           <span>
-            <span className="font-semibold text-hit">✓ Right spot</span> +{SLOT_POINTS} each
+            <span className="font-medium text-hit">✓ Right spot</span> +{SLOT_POINTS} each
           </span>
           <span>
-            <span className="font-semibold text-miss">✗ Wrong spot</span> 0 · {view === "yours" ? "the number is where it really belongs" : "the number is where it was put"}
+            <span className="font-medium text-miss">✗ Wrong spot</span> 0 · {view === "yours" ? "the number is where it really belongs" : "the number is where it was put"}
           </span>
         </p>
 
@@ -96,13 +96,13 @@ export function RevealScreen({ state, dispatch, onNextRound, nextLoading }) {
                   {spot}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-lg leading-tight sm:text-2xl">{movie.title}</span>
+                  <span className="block truncate font-display text-base leading-tight sm:text-xl">{movie.title}</span>
                   <span className="mt-0.5 block truncate text-xs sm:text-sm">
-                    <span className="font-semibold tabular-nums">{movie.year}</span>
+                    <span className="font-medium tabular-nums">{movie.year}</span>
                     {movie.lead ? <span className="text-muted"> · {movie.lead}</span> : null}
                   </span>
                 </span>
-                <span className={`shrink-0 text-right text-xs font-semibold leading-tight sm:text-sm ${hit ? "text-hit" : "text-miss"}`}>
+                <span className={`shrink-0 text-right text-xs font-medium leading-tight sm:text-sm ${hit ? "text-hit" : "text-miss"}`}>
                   {hit ? (
                     <>
                       ✓ Right spot
@@ -125,19 +125,19 @@ export function RevealScreen({ state, dispatch, onNextRound, nextLoading }) {
       </section>
 
       {solo ? null : (
-        <section className="relative mt-8" aria-labelledby="standings-heading">
-          <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl tracking-tight">
+        <section className="relative mt-6" aria-labelledby="standings-heading">
+          <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg tracking-tight">
             Standings
           </h2>
           <Scoreboard variant="ranked" teams={state.teams} roundPoints={{ [team.id]: result.points }} />
         </section>
       )}
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg" disabled={nextLoading} onClick={onNextRound}>
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" disabled={nextLoading} onClick={onNextRound}>
           Next round <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => setConfirmEnd(true)}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
           <FlagIcon size={18} /> Finish game
         </button>
       </div>

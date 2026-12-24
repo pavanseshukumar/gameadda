@@ -142,7 +142,7 @@ export function PlayScreen({ state, dispatch, pool }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -169,13 +169,13 @@ export function PlayScreen({ state, dispatch, pool }) {
             )}
           </div>
 
-          <section aria-label={`${copy.name} puzzle`} className="card mt-3 rounded-[1.5rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-8">
+          <section aria-label={`${copy.name} puzzle`} className="card mt-3 rounded-2xl p-4 sm:mt-5 sm:p-6">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div className="flex min-w-0 items-center gap-3">
                 <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                 <div className="min-w-0">
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth right now</p>
-                  <p className="font-display text-3xl font-extrabold tabular-nums text-accent-3 sm:text-4xl">{currentPoints(state)}</p>
+                  <p className="text-xs font-medium text-subtle">Worth right now</p>
+                  <p className="font-display text-2xl font-semibold tabular-nums text-accent-3 sm:text-3xl">{currentPoints(state)}</p>
                 </div>
               </div>
               <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
@@ -200,7 +200,7 @@ export function PlayScreen({ state, dispatch, pool }) {
               </div>
             </div>
 
-            <div className="billing-screen mt-3 rounded-[1.25rem] px-3 py-5 sm:mt-5 sm:rounded-[1.6rem] sm:px-6 sm:py-9">
+            <div className="billing-screen mt-3 rounded-2xl px-3 py-5 sm:mt-5 sm:px-6 sm:py-6">
               <Billing stars={stars} director={mode.showDirector ? selectDirector(state) : ""} more={canStar ? 1 : 0} />
             </div>
 
@@ -209,7 +209,7 @@ export function PlayScreen({ state, dispatch, pool }) {
                 <ul className="flex flex-wrap gap-1.5" aria-label="Clues">
                   {shownClues.map((c) => (
                     <li key={c.kind} className="chip px-2.5 py-1 text-xs sm:text-sm">
-                      <span className="text-subtle">{c.label}</span> <span className="font-semibold">{c.value}</span>
+                      <span className="text-subtle">{c.label}</span> <span className="font-medium">{c.value}</span>
                     </li>
                   ))}
                 </ul>
@@ -235,7 +235,7 @@ export function PlayScreen({ state, dispatch, pool }) {
             <div className="mt-3 flex justify-end">
               <button
                 type="button"
-                className="flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-subtle transition hover:bg-surface-strong hover:text-miss"
+                className="flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-subtle transition hover:bg-surface-strong hover:text-miss"
                 onClick={() => openDialog("reveal")}
                 disabled={!running}
               >
@@ -260,7 +260,7 @@ export function PlayScreen({ state, dispatch, pool }) {
                     <li key={movie.id} className="shrink-0">
                       <button
                         type="button"
-                        className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-semibold"
+                        className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-medium"
                         onClick={() => {
                           guess.clear();
                           act(ACTIONS.GUESS, { title: movie.title, movie: toGuessMovie(movie), now: Date.now() });
@@ -278,7 +278,7 @@ export function PlayScreen({ state, dispatch, pool }) {
 
           {readings.length ? (
             <section aria-labelledby="readings-heading" className="mt-4">
-              <h2 id="readings-heading" className="mb-2 px-1 text-xs font-semibold uppercase tracking-[0.16em] text-subtle">
+              <h2 id="readings-heading" className="mb-2 px-1 text-xs font-medium text-subtle">
                 Hot or cold · hottest first
               </h2>
               <GuessBoard guesses={readings} teams={state.teams} latestIndex={event?.type === "reading" ? state.guesses.length - 1 : -1} />
@@ -297,7 +297,7 @@ export function PlayScreen({ state, dispatch, pool }) {
           onStart={startTurn}
         >
           {state.steal ? (
-            <p className="mt-4 text-sm font-semibold text-accent-3">Same movie, every name and clue still showing · half the time, half the points</p>
+            <p className="mt-4 text-sm font-medium text-accent-3">Same movie, every name and clue still showing · half the time, half the points</p>
           ) : (
             <>
               <p className="mt-4 text-sm text-muted">{copy.readyNote}</p>

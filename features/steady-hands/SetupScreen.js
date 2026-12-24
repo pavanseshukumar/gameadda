@@ -36,10 +36,10 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       startLabel="Start game"
       onStart={(drafts) => onStart(drafts, { lives, difficulty })}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="lives-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="lives-heading" className="font-display text-lg font-semibold tracking-tight">
               Lives
             </h2>
             <p className="text-sm text-muted">Lose one each time the marble hits the edge on your watch.</p>
@@ -54,7 +54,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="difficulty-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="difficulty-heading" className="font-display text-lg font-semibold tracking-tight">
               Difficulty
             </h2>
             <p className="text-sm text-muted">How big the circle starts, how fast it shrinks, how lively the marble is.</p>

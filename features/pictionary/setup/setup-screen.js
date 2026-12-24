@@ -21,6 +21,7 @@ import { CHALLENGE_IDS, CHALLENGE_MODES } from "@/lib/games/pictionary/data/chal
 import { normalizeChallengeSettings } from "@/lib/games/pictionary/game-engine/challenges";
 import { ChallengePicker } from "@/features/pictionary/challenges/challenge-visuals";
 import { TeamEditor } from "./team-editor";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 function defaultTeam(i) {
   return { key: uid("t"), name: DEFAULT_TEAM_NAMES[i], color: DEFAULT_TEAM_COLORS[i], players: [] };
@@ -50,7 +51,7 @@ export function SetupScreen() {
   return (
     <PageShell>
       <PageHeader eyebrow="New game" title="Set the table" />
-      {ready ? <SetupForm /> : <div className="h-96 animate-pulse rounded-[1.75rem] bg-cream-deep" />}
+      {ready ? <SetupForm /> : <div className="h-96 animate-pulse rounded-2xl bg-cream-deep" />}
     </PageShell>
   );
 }
@@ -160,11 +161,12 @@ function SetupForm() {
         <SectionTitle step="3">House rules</SectionTitle>
         <div className="card-ink flex flex-col gap-7 p-5 sm:p-6">
           <Field label="Drawing time">
-            <Segmented
+            <TimePicker
               label="Drawing time"
               value={settings.timerSeconds}
               onChange={(v) => setSetting("timerSeconds", v)}
-              options={TIMER_OPTIONS.map((s) => ({ value: s, label: `${s}s` }))}
+              options={TIMER_OPTIONS}
+              choices={Segmented}
             />
           </Field>
 
@@ -217,9 +219,9 @@ function SetupForm() {
               onChange={(v) => setSetting("categories", v)}
               all={CATEGORY_IDS}
             />
-            {!hasCategory && <p className="mt-2 text-sm font-semibold text-coral-deep">Pick at least one category.</p>}
+            {!hasCategory && <p className="mt-2 text-sm font-medium text-coral-deep">Pick at least one category.</p>}
             {settings.mode === "classic" && onlyAllPlay && (
-              <p className="mt-2 text-sm font-semibold text-coral-deep">
+              <p className="mt-2 text-sm font-medium text-coral-deep">
                 Classic needs at least one category besides All Play.
               </p>
             )}
@@ -281,7 +283,7 @@ function SetupForm() {
               />
               <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <span>
-                  <span className="block font-semibold">Word skips per turn</span>
+                  <span className="block font-medium">Word skips per turn</span>
                   <span className="block text-sm text-ink-muted">The clock keeps its time when a word is skipped.</span>
                 </span>
                 <Segmented
@@ -301,7 +303,7 @@ function SetupForm() {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-4">
           <p className="min-w-0 flex-1 text-sm leading-tight text-ink-soft">
-            <span className="block font-display text-base font-bold text-ink">
+            <span className="block font-display text-base font-semibold text-ink">
               {settings.mode === "classic" ? "Classic Board" : `Quick Play · ${settings.rounds} rounds`}
             </span>
             {wordCount} words ready
@@ -337,10 +339,10 @@ function ModeCard({ selected, onSelect, icon: Icon, title, body }) {
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "group relative flex flex-col items-start gap-3 rounded-[1.75rem] border-2 p-5 text-left transition active:scale-[0.98]",
+        "group relative flex flex-col items-start gap-3 rounded-2xl border-2 p-5 text-left transition active:scale-[0.98]",
         selected
-          ? "border-transparent bg-ink text-cream clay-color [--tint:var(--color-coral)]"
-          : "border-transparent bg-paper clay hover:-translate-y-0.5",
+          ? "border-transparent bg-ink text-cream "
+          : "border-transparent bg-paper box hover:-translate-y-0.5",
       )}
     >
       <span
@@ -351,7 +353,7 @@ function ModeCard({ selected, onSelect, icon: Icon, title, body }) {
       >
         <Icon className="size-6" strokeWidth={2.5} />
       </span>
-      <span className="font-display text-2xl font-extrabold tracking-tight">{title}</span>
+      <span className="font-display text-xl font-semibold tracking-tight">{title}</span>
       <span className={cn("text-sm", selected ? "text-cream/80" : "text-ink-soft")}>{body}</span>
       <span
         aria-hidden
@@ -367,7 +369,7 @@ function ModeCard({ selected, onSelect, icon: Icon, title, body }) {
 function Field({ label, hint, children }) {
   return (
     <div>
-      <p className="mb-2 font-display text-lg font-bold">{label}</p>
+      <p className="mb-2 font-display text-base font-semibold">{label}</p>
       {children}
       {hint && <p className="mt-2 text-sm text-ink-muted">{hint}</p>}
     </div>

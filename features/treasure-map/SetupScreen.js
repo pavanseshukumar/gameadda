@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { Segmented, Toggle } from "@/components/ui/Controls";
-import { HUNT_OPTIONS, INTERVAL_OPTIONS, MAX_PLAYERS, TURN_OPTIONS, defaultPlayerName, normalizeSettings, playerColor } from "@/lib/games/treasure-map/engine";
+import { HUNT_LIMITS, HUNT_OPTIONS, INTERVAL_LIMITS, INTERVAL_OPTIONS, MAX_PLAYERS, TURN_OPTIONS, defaultPlayerName, normalizeSettings, playerColor } from "@/lib/games/treasure-map/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Hide the treasure", body: "The phone is the treasure. One player hides it somewhere in the room while everyone else closes their eyes, then taps Start and walks away." },
@@ -25,7 +26,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
   const row = (id, title, note, control) => (
     <div className="flex flex-wrap items-center justify-between gap-3 px-1">
       <div>
-        <h2 id={id} className="font-display text-xl font-bold tracking-tight">
+        <h2 id={id} className="font-display text-lg font-semibold tracking-tight">
           {title}
         </h2>
         <p className="text-sm text-muted">{note}</p>
@@ -53,24 +54,25 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       startLabel="Start game"
       onStart={(drafts) => onStart(drafts, { huntSec, intervalSec, trickyVolume, turns })}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         {row(
           "interval-heading",
           "Chirp every",
           "How often the phone makes its sound.",
-          <Segmented
+          <TimePicker
             labelledBy="interval-heading"
             value={intervalSec}
             onChange={setIntervalSec}
-            options={INTERVAL_OPTIONS.map((n) => ({ value: n, label: `${n}s` }))}
-            className="w-full sm:w-auto sm:min-w-72"
+            options={INTERVAL_OPTIONS}
+            limits={INTERVAL_LIMITS}
+            className="w-full sm:w-auto sm:min-w-80"
           />,
         )}
         {row(
           "hunt-heading",
           "Time to hunt",
           "How long the seekers get, from the moment the hider taps Start.",
-          <Segmented labelledBy="hunt-heading" value={huntSec} onChange={setHuntSec} options={HUNT_OPTIONS.map((n) => ({ value: n, label: label(n) }))} className="w-full sm:w-auto sm:min-w-64" />,
+          <TimePicker labelledBy="hunt-heading" value={huntSec} onChange={setHuntSec} options={HUNT_OPTIONS} limits={HUNT_LIMITS} format={(s) => `${s / 60} min`} className="w-full sm:w-auto sm:min-w-80" />,
         )}
         {row(
           "turns-heading",

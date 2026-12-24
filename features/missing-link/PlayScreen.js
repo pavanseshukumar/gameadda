@@ -121,7 +121,7 @@ export function PlayScreen({ state, dispatch, pool }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -150,18 +150,18 @@ export function PlayScreen({ state, dispatch, pool }) {
             {solo ? <SoloScore score={team.score} /> : <TurnIndicator team={team} hint={state.steal ? "Steal! Half time, half points" : "Guess as often as you like"} />}
           </div>
           {!solo && state.steal ? (
-            <p className="mt-2 rounded-full bg-accent-3/10 px-3 py-1 text-center text-xs font-semibold text-accent-3 sm:hidden">
+            <p className="mt-2 rounded-full bg-accent-3/10 px-3 py-1 text-center text-xs font-medium text-accent-3 sm:hidden">
               {team.name} steal · half time, half points
             </p>
           ) : null}
 
-          <section aria-label="Missing Link puzzle" className="card mt-2.5 rounded-[1.4rem] p-3 sm:mt-5 sm:rounded-[2rem] sm:p-8">
+          <section aria-label="Missing Link puzzle" className="card mt-2.5 rounded-2xl p-3 sm:mt-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
                 <div className="min-w-0">
-                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth</p>
-                  <p className="font-display text-3xl font-extrabold leading-none tabular-nums text-accent-3 sm:text-4xl">{currentPoints(state)}</p>
+                  <p className="text-xs font-medium text-subtle">Worth</p>
+                  <p className="font-display text-2xl font-semibold leading-none tabular-nums text-accent-3 sm:text-3xl">{currentPoints(state)}</p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -186,8 +186,8 @@ export function PlayScreen({ state, dispatch, pool }) {
               </div>
             </div>
 
-            <div className="link-board mt-2.5 rounded-[1.1rem] p-2 sm:mt-5 sm:rounded-[1.6rem] sm:p-5">
-              <p className="mb-1.5 text-center text-xs font-semibold text-[#3b2a15] sm:mb-3 sm:text-sm">
+            <div className="link-board mt-2.5 rounded-2xl p-2 sm:mt-5 sm:p-5">
+              <p className="mb-1.5 text-center text-xs font-medium text-[var(--hue-ink)] sm:mb-3 sm:text-sm">
                 <span aria-hidden="true">🔗 </span>Who links all three?
               </p>
               <FilmTrio films={puzzle.films} size="md" />
@@ -197,7 +197,7 @@ export function PlayScreen({ state, dispatch, pool }) {
               <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Clues" aria-live="polite">
                 {shownClues.map((c) => (
                   <li key={c.kind} className="chip px-2.5 py-1 text-xs sm:text-sm">
-                    <span className="text-subtle">{c.label}</span> <span className="font-semibold">{c.value}</span>
+                    <span className="text-subtle">{c.label}</span> <span className="font-medium">{c.value}</span>
                   </li>
                 ))}
               </ul>
@@ -207,13 +207,13 @@ export function PlayScreen({ state, dispatch, pool }) {
 
             {state.choicesShown ? (
               <section aria-label="Pick one" className="mt-3">
-                <p className="mb-1.5 text-center text-xs font-semibold uppercase tracking-[0.14em] text-subtle">One of these is the link</p>
+                <p className="mb-1.5 text-center text-xs font-medium text-subtle">One of these is the link</p>
                 <ul className="grid grid-cols-2 gap-2">
                   {puzzle.choices.map((name) => (
                     <li key={name}>
                       <button
                         type="button"
-                        className="btn btn-secondary min-h-14 w-full px-3 py-2 text-[0.95rem] font-semibold leading-tight"
+                        className="btn btn-secondary min-h-12 w-full px-3 py-2 text-sm font-medium leading-tight"
                         disabled={!running || wrongPicks.has(name)}
                         onClick={() => act(ACTIONS.GUESS, { text: name, now: Date.now() })}
                       >
@@ -242,7 +242,7 @@ export function PlayScreen({ state, dispatch, pool }) {
                       <li key={person.id} className="shrink-0">
                         <button
                           type="button"
-                          className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-semibold"
+                          className="chip max-w-[14rem] truncate px-3 py-1.5 text-sm font-medium"
                           onClick={() => {
                             guess.clear();
                             act(ACTIONS.GUESS, { text: person.name, now: Date.now() });
@@ -279,7 +279,7 @@ export function PlayScreen({ state, dispatch, pool }) {
           onStart={startTurn}
         >
           {state.steal ? (
-            <p className="mt-4 text-sm font-semibold text-accent-3">Same three movies, every clue still showing · half the time, half the points</p>
+            <p className="mt-4 text-sm font-medium text-accent-3">Same three movies, every clue still showing · half the time, half the points</p>
           ) : (
             <>
               <p className="mt-4 text-sm text-muted">Three movies, one person in common. Name them for 100.</p>

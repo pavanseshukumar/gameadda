@@ -81,7 +81,7 @@ export function LadderList({ items, disabled = false, onMove }) {
               {index + 1}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-display text-lg leading-tight sm:text-2xl">{movie.title}</span>
+              <span className="block truncate font-display text-base leading-tight sm:text-xl">{movie.title}</span>
               {movie.lead ? <span className="mt-0.5 block truncate text-xs text-muted sm:text-sm">{movie.lead}</span> : null}
             </span>
             <span className="flex shrink-0 flex-col gap-1 sm:flex-row">

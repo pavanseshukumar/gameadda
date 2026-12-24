@@ -14,7 +14,7 @@ export function Lives({ players, maxLives, highlightId = null, className = "" })
           >
             <span className="flex min-w-0 items-center gap-2">
               <span className="size-2.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden="true" />
-              <span className={`truncate text-sm font-bold ${out ? "line-through" : ""}`}>{p.name}</span>
+              <span className={`truncate text-sm font-semibold ${out ? "line-through" : ""}`}>{p.name}</span>
             </span>
             <span className="flex shrink-0 gap-0.5" aria-label={out ? "Out" : `${p.lives} ${p.lives === 1 ? "life" : "lives"} left`}>
               {Array.from({ length: maxLives }, (_, i) => (

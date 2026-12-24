@@ -10,6 +10,7 @@ import {
   PHASES,
   START_POINTS,
   TURN_SECONDS_OPTIONS,
+  TURN_TIME_LIMITS,
   remainingMs,
   selectActiveTeam,
   selectNextTeam,
@@ -25,9 +26,9 @@ import { FinalResults } from "@/components/game/FinalResults";
 import { Confetti } from "@/components/game/Confetti";
 import { EndGameButton } from "@/components/game/EndGameButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { Segmented } from "@/components/ui/Controls";
-import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, FlagIcon, MusicIcon } from "@/components/ui/icons";
 import { ClipPlayer } from "@/features/tune-in/ClipPlayer";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 /**
  * A four-option song quiz (Music Director, Name the Singer), driven by `kind` and `copy`.
@@ -105,20 +106,21 @@ function Setup({ state, copy, busy, error, onStart }) {
       startLabel={busy ? "Finding a song…" : undefined}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Time per song
             </h2>
             <p className="text-sm text-muted">The clock starts when you press play.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: `${s}s` }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            limits={TURN_TIME_LIMITS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
         {error ? (
@@ -189,7 +191,7 @@ function Play({ state, dispatch, copy, busy, error, onNext }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             {state.round}
           </span>
@@ -201,57 +203,51 @@ function Play({ state, dispatch, copy, busy, error, onNext }) {
       <Scoreboard teams={state.teams} activeTeamId={answered ? null : team.id} roundPoints={answered && result.points ? { [team.id]: result.points } : {}} />
 
       <div className="mt-3 flex items-center justify-between gap-3 sm:mt-5">
-        <TurnIndicator solo={solo} team={team} hint={copy.question} />
+        <TurnIndicator solo={solo} team={team} />
         <div className="flex shrink-0 items-center gap-3">
           {!answered ? (
             <p className="text-right leading-none">
-              <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">Worth</span>
-              <span className="font-display text-2xl font-bold tabular-nums text-accent-3">{playing ? worth : START_POINTS}</span>
+              <span className="block text-xs font-medium text-subtle">Worth</span>
+              <span className="font-display text-xl font-semibold tabular-nums text-accent-3">{playing ? worth : START_POINTS}</span>
             </p>
           ) : null}
           {playing ? <Countdown remainingMs={left} totalMs={state.settings.turnSeconds * 1000} color={team.color} /> : null}
         </div>
       </div>
 
-      <section aria-label="The song" className="card mt-3 rounded-[1.75rem] p-4 sm:mt-5 sm:p-7">
+      <section aria-label="The song" className="card mt-3 p-4 sm:mt-5 sm:p-6">
         {/* Just listen: the song is only named once the team has answered. */}
-        <h2 className="text-center font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{copy.question}</h2>
-        <p className="mt-1 text-center text-sm text-muted">{answered ? "The song was" : "Listen and pick an answer"}</p>
         {answered ? (
-          <p className="anim-pop mt-1 text-center">
-            <span className="font-display text-xl font-bold">{q.songTitle}</span>
-            <span className="block text-sm text-muted">
-              {q.movie}
-              {q.year ? ` · ${q.year}` : ""}
+          <div className="anim-pop flex items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--night)] text-[var(--hue)]" aria-hidden="true">
+              <MusicIcon size={22} />
             </span>
-          </p>
-        ) : null}
-
-        <div className="mt-5">
-          {q.preview ? (
-            <ClipPlayer
-              key={q.songId}
-              src={q.preview}
-              running={playing}
-              canStart={state.phase === PHASES.READY}
-              onStart={start}
-              startRef={startRef}
-              heardSeconds={heard}
-              color={team.color}
-              onHeard={(s) => setHeard((h) => Math.max(h, s))}
-            />
-          ) : null}
-        </div>
-
-        {state.phase === PHASES.READY ? (
-          <div className="mt-4 text-center">
-            <p className="text-sm font-semibold">Press play: the clock starts with the song.</p>
+            <p className="min-w-0">
+              <span className="block font-display text-lg font-semibold leading-tight">{q.songTitle}</span>
+              <span className="block text-sm text-muted">
+                {q.movie}
+                {q.year ? ` · ${q.year}` : ""}
+              </span>
+            </p>
           </div>
+        ) : q.preview ? (
+          <ClipPlayer
+            key={q.songId}
+            src={q.preview}
+            running={playing}
+            canStart={state.phase === PHASES.READY}
+            onStart={start}
+            startRef={startRef}
+            heardSeconds={heard}
+            color={team.color}
+            onHeard={(s) => setHeard((h) => Math.max(h, s))}
+          />
         ) : null}
       </section>
 
+      <h2 className="mt-5 px-1 font-display text-lg font-semibold">{copy.question}</h2>
       {/* The four options. */}
-      <ul className="mt-4 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2" aria-label="Options">
+      <ul className="mt-2 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2" aria-label="Options">
         {q.options.map((option, i) => (
           <li key={option}>
             <button
@@ -270,15 +266,14 @@ function Play({ state, dispatch, copy, busy, error, onNext }) {
           </li>
         ))}
       </ul>
-      {!playing && !answered ? <p className="mt-2 text-center text-xs text-subtle">The options unlock when the clock starts.</p> : null}
 
       {answered ? (
-        <section className="card anim-rise mt-4 rounded-[1.75rem] p-4 text-center sm:p-6" aria-live="polite">
-          <p className="font-display text-2xl font-bold" style={{ color: result.correct ? teamText(team.color) : "var(--miss)" }}>
+        <section className="card anim-rise mt-4 rounded-2xl p-4 text-center sm:p-6" aria-live="polite">
+          <p className="font-display text-xl font-semibold" style={{ color: result.correct ? teamText(team.color) : "var(--miss)" }}>
             {result.correct ? `Right! +${result.points}` : result.timedOut ? "Time’s up!" : "Not quite"}
           </p>
           <p className="mt-1 text-sm text-muted">
-            {copy.answerLabel}: <span className="font-semibold text-foreground">{q.answer}</span>
+            {copy.answerLabel}: <span className="font-medium text-foreground">{q.answer}</span>
           </p>
           {q.credit ? <p className="mt-0.5 text-xs text-subtle">{q.credit}</p> : null}
           {error ? (
@@ -287,11 +282,11 @@ function Play({ state, dispatch, copy, busy, error, onNext }) {
             </p>
           ) : null}
           <div className="mt-4 flex flex-col gap-3 sm:flex-row-reverse">
-            <button type="button" autoFocus className="btn btn-primary h-14 text-base sm:flex-1" onClick={onNext} disabled={busy}>
+            <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={onNext} disabled={busy}>
               <span className="min-w-0 truncate">{busy ? "Finding a song…" : next ? `Next: ${next.name}` : solo ? "Next song" : `Start round ${state.round + 1}`}</span>
               {busy ? null : <ArrowRightIcon size={20} />}
             </button>
-            <button type="button" className="btn btn-secondary h-14 px-6 text-base" onClick={() => setConfirmEnd(true)}>
+            <button type="button" className="btn btn-secondary h-12 px-6 text-base" onClick={() => setConfirmEnd(true)}>
               <FlagIcon size={18} /> Finish game
             </button>
           </div>

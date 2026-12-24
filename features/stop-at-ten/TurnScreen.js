@@ -36,10 +36,10 @@ function ReadyCard({ state, player, dispatch, onStart }) {
   return (
     <GameShell teamColor={player.color} right={<EndGameButton onClick={() => setConfirmEnd(true)} />}>
       <section className="flex flex-1 flex-col items-center justify-center gap-6 py-4 text-center">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+        <p className="anim-rise text-xs font-medium text-subtle">
           Round {round} of {settings.rounds}
         </p>
-        <h1 className="anim-rise font-display text-[clamp(2rem,9vw,3.5rem)] font-extrabold leading-[1.05] tracking-tight">
+        <h1 className="anim-rise font-display text-title font-semibold">
           {solo ? (
             "Your go"
           ) : (
@@ -51,15 +51,15 @@ function ReadyCard({ state, player, dispatch, onStart }) {
           )}
         </h1>
 
-        <div className="watch-face anim-rise w-full max-w-sm rounded-[2rem] px-6 py-6" style={{ animationDelay: "80ms" }}>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-70">Stop at</p>
+        <div className="watch-face anim-rise w-full max-w-sm rounded-2xl px-6 py-6" style={{ animationDelay: "80ms" }}>
+          <p className="text-xs font-medium opacity-70">Stop at</p>
           <p className="watch-digits mt-1 text-[clamp(3.5rem,18vw,5.5rem)] leading-none">{seconds(current.targetMs)}</p>
-          <p className="mt-1 text-sm font-semibold opacity-70">seconds</p>
+          <p className="mt-1 text-sm font-medium opacity-70">seconds</p>
         </div>
 
-        <div className="card anim-rise w-full max-w-sm rounded-[1.5rem] px-5 py-4 text-left" style={{ animationDelay: "140ms" }}>
-          <p className="font-display text-lg font-bold">
-            <span className="watch-twist mr-2 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">Twist</span>
+        <div className="card anim-rise w-full max-w-sm rounded-2xl px-5 py-4 text-left" style={{ animationDelay: "140ms" }}>
+          <p className="font-display text-base font-semibold">
+            <span className="watch-twist mr-2 rounded-full px-2.5 py-0.5 text-xs font-semibold">Twist</span>
             {twist.label}
           </p>
           <p className="mt-1 text-sm text-muted">{twist.note}</p>
@@ -71,7 +71,7 @@ function ReadyCard({ state, player, dispatch, onStart }) {
             {players.map((p) => (
               <li
                 key={p.id}
-                className="rounded-full px-2.5 py-1 text-xs font-bold"
+                className="rounded-full px-2.5 py-1 text-xs font-semibold"
                 style={{ background: done.has(p.id) ? p.color : "var(--well)", color: done.has(p.id) ? "#fff" : "var(--fg-muted)" }}
               >
                 {done.has(p.id) ? "✓ " : ""}
@@ -84,7 +84,7 @@ function ReadyCard({ state, player, dispatch, onStart }) {
       </section>
 
       <div className="dock">
-        <button type="button" autoFocus className="btn btn-primary h-16 w-full text-lg" onClick={onStart}>
+        <button type="button" autoFocus className="btn btn-primary h-12 w-full text-base" onClick={onStart}>
           Start the clock
         </button>
         <p className="mt-2 text-center text-xs text-subtle">Then tap anywhere to stop.</p>
@@ -177,14 +177,14 @@ function RunningClock({ state, dispatch, ticker }) {
       aria-label="Stop the clock"
     >
       {twist === "dark" ? (
-        <span className="text-xs font-semibold opacity-30">Tap anywhere to stop</span>
+        <span className="text-xs font-medium opacity-30">Tap anywhere to stop</span>
       ) : (
         <>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] opacity-70">Stop at {seconds(current.targetMs)}</span>
+          <span className="text-xs font-medium opacity-70">Stop at {seconds(current.targetMs)}</span>
           <span ref={digitsRef} className="watch-digits text-[clamp(4.5rem,26vw,9rem)] leading-none" data-hidden={showsClock ? "false" : "true"}>
             {showsClock ? "0.00" : "?.??"}
           </span>
-          <span className="font-display text-xl font-bold">{twist === "tick" ? "Ignore the ticking…" : "Tap anywhere to stop"}</span>
+          <span className="font-display text-lg font-semibold">{twist === "tick" ? "Ignore the ticking…" : "Tap anywhere to stop"}</span>
         </>
       )}
     </button>

@@ -26,23 +26,23 @@ export function HandoffScreen({ session }) {
 
   return (
     <div className="flex flex-1 flex-col gap-5" style={teamStyle(team.color)}>
-      <section className="relative overflow-hidden rounded-[2rem] border-2 border-transparent bg-[var(--team)] px-6 pt-7 pb-8 text-center text-[var(--team-fg)] clay animate-pop-in">
+      <section className="relative overflow-hidden rounded-2xl border-2 border-transparent bg-[var(--team)] px-6 pt-7 pb-8 text-center text-[var(--team-fg)] box animate-pop-in">
         <Scribbles />
-        <p className="relative inline-flex items-center gap-2 rounded-full bg-black/15 px-3 py-1 font-display text-sm font-bold">
+        <p className="relative inline-flex items-center gap-2 rounded-full bg-black/15 px-3 py-1 font-display text-sm font-semibold">
           Turn {turn.number} · {team.name}
         </p>
-        <p className="relative mt-5 text-lg font-semibold opacity-90">{named ? "Up to draw" : "Pick someone to draw"}</p>
-        <h1 className="relative mt-1 font-display text-[clamp(2.75rem,15vw,5rem)] leading-[0.95] font-extrabold tracking-tight text-balance break-words">
+        <p className="relative mt-5 text-base font-medium opacity-90">{named ? "Up to draw" : "Pick someone to draw"}</p>
+        <h1 className="relative mt-1 font-display text-hero font-semibold text-balance break-words">
           {named ? drawer : team.name}
         </h1>
         <div className="relative mt-6 flex justify-center">
-          <CategoryBadge category={turn.category} size="lg" className="border-2 border-transparent clay clay-sm" />
+          <CategoryBadge category={turn.category} size="lg" className="border-2 border-transparent box" />
         </div>
       </section>
 
       {turn.isAllPlay && (
         <Notice icon={Users} tone="sun">
-          <strong className="font-display text-lg">All Play!</strong>{" "}
+          <strong className="font-display text-base">All Play!</strong>{" "}
           {named ? drawer : "The drawer"} draws, but <strong>every team</strong> guesses. First team to shout it takes
           the point{session.mode === "classic" ? " and the roll" : ""}.
         </Notice>
@@ -56,7 +56,7 @@ export function HandoffScreen({ session }) {
 
       {challengeMode === "host" && (
         <section className="card-ink p-4 animate-rise" aria-labelledby="pick-style">
-          <h2 id="pick-style" className="mb-3 flex items-center gap-2 font-display text-lg font-extrabold">
+          <h2 id="pick-style" className="mb-3 flex items-center gap-2 font-display text-base font-semibold">
             <Sparkles className="size-5 text-coral" />
             Host: pick the drawing style
           </h2>
@@ -80,12 +80,12 @@ export function HandoffScreen({ session }) {
         </Notice>
       )}
 
-      <section className="flex items-center gap-4 rounded-[1.75rem] border-2 border-dashed border-ink/30 p-5 animate-rise [animation-delay:120ms]">
+      <section className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-ink/30 p-5 animate-rise [animation-delay:120ms]">
         <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-sun">
           <ArrowRightLeft className="size-7" />
         </span>
         <p className="text-ink-soft">
-          <strong className="block font-display text-lg text-ink">
+          <strong className="block font-display text-base text-ink">
             Pass the phone to {named ? drawer : "your drawer"}
           </strong>
           Everyone else, eyes off the screen until the timer starts.

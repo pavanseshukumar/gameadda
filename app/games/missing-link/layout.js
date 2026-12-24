@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#efe6d8",
-};
+export const viewport = gameViewport("missing-link");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-corkboard flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="corkboard" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="missing-link">{children}</GameTheme>;
 }

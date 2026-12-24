@@ -21,12 +21,12 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
   const heard = result?.heardSeconds ?? 0;
 
   return (
-    <GameShell teamColor={winner?.color ?? "#64748b"}>
+    <GameShell teamColor={winner?.color}>
       {solved ? <Confetti /> : null}
 
-      <section className="relative pt-6 text-center sm:pt-10">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">Round {state.round} complete</p>
-        <h1 className="anim-rise mt-4 font-display text-[clamp(2.1rem,7vw,3.75rem)] font-extrabold leading-none tracking-[-0.03em]">
+      <section className="relative pt-6 text-center sm:pt-6">
+        <p className="anim-rise text-xs font-medium text-subtle">Round {state.round} complete</p>
+        <h1 className="anim-rise mt-4 font-display text-title font-semibold">
           {solved ? (
             <>
               {winner.name} <span style={{ color: teamText(winner.color) }}>{result.steal ? "stole it!" : "got it!"}</span>
@@ -51,7 +51,7 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
       </section>
 
       <section
-        className="card anim-rise relative mt-8 grid gap-5 rounded-[2rem] p-5 sm:grid-cols-[10rem_1fr] sm:items-center sm:p-8"
+        className="card anim-rise relative mt-6 grid gap-5 rounded-2xl p-5 sm:grid-cols-[10rem_1fr] sm:items-center sm:p-6"
         style={{ animationDelay: "120ms" }}
       >
         {song.artwork ? (
@@ -63,7 +63,7 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
             alt={`Cover art for ${song.songTitle || song.title}`}
             width={160}
             height={160}
-            className="mx-auto size-36 rounded-2xl object-cover shadow-2xl sm:size-40"
+            className="mx-auto size-36 rounded-2xl object-cover sm:size-40"
           />
         ) : (
           <span className="mx-auto grid size-36 place-items-center rounded-2xl bg-surface-strong text-subtle sm:size-40">
@@ -71,8 +71,8 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
           </span>
         )}
         <div className="min-w-0 text-center sm:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">The movie was</p>
-          <p className="mt-2 font-display text-[clamp(1.9rem,6vw,2.75rem)] font-extrabold leading-tight tracking-tight">{song.title}</p>
+          <p className="text-xs font-medium text-subtle">The movie was</p>
+          <p className="mt-2 font-display text-title font-semibold">{song.title}</p>
           <p className="mt-1 text-muted">
             “{song.songTitle}”{song.year ? ` · ${song.year}` : ""}
             {song.composer ? ` · ${song.composer}` : ""}
@@ -86,7 +86,7 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
               href={song.trackUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-block text-xs font-semibold text-accent underline-offset-4 hover:underline"
+              className="mt-2 inline-block text-xs font-medium text-accent underline-offset-4 hover:underline"
             >
               Listen on Apple Music ↗
             </a>
@@ -101,14 +101,14 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
             <PointsCell label="Clue" value={result.cluePenalty ? `−${result.cluePenalty}` : "0"} tone={result.cluePenalty ? "miss" : undefined} />
             {result.steal ? <PointsCell label="Steal" value="×½" tone="accent" /> : null}
           </div>
-          <p className="mt-3 text-center font-display text-2xl font-extrabold tabular-nums">
+          <p className="mt-3 text-center font-display text-xl font-semibold tabular-nums">
             <span style={{ color: teamText(winner.color) }}>{winner.name}</span> +{result.points}
           </p>
         </section>
       ) : null}
 
-      <section className="relative mt-8" aria-labelledby="standings-heading">
-        <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
+      <section className="relative mt-6" aria-labelledby="standings-heading">
+        <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
           Standings
         </h2>
         <Scoreboard variant="ranked" teams={state.teams} roundPoints={solved ? { [winner.id]: result.points } : {}} />
@@ -120,17 +120,17 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         </p>
       ) : null}
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
         <button
           type="button"
           autoFocus
-          className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg"
+          className="btn btn-primary h-12 text-base sm:flex-1"
           onClick={onNextRound}
           disabled={loadingNext}
         >
           {loadingNext ? "Finding a song…" : "Next round"} <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => setConfirmEnd(true)}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
           <FlagIcon size={18} /> Finish game
         </button>
       </div>
@@ -153,8 +153,8 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
 function PointsCell({ label, value, tone }) {
   return (
     <div className="card rounded-2xl px-2 py-3">
-      <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle">{label}</p>
-      <p className={`mt-1 font-display text-2xl font-bold tabular-nums ${tone === "miss" ? "text-miss" : tone === "accent" ? "text-accent-3" : ""}`}>
+      <p className="text-xs font-medium text-subtle">{label}</p>
+      <p className={`mt-1 font-display text-xl font-semibold tabular-nums ${tone === "miss" ? "text-miss" : tone === "accent" ? "text-accent-3" : ""}`}>
         {value}
       </p>
     </div>

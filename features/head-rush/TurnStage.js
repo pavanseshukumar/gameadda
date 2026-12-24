@@ -7,6 +7,7 @@ import { ACTIONS, CLOCK, PHASES, remainingMs, selectActiveTeam, selectCurrentWor
 import { categoryOf } from "@/lib/games/head-rush/words";
 import { PauseIcon } from "@/components/ui/icons";
 import { buzz, enterPlayMode, usePortrait } from "./landscape";
+import { clockText, formatSeconds } from "@/lib/games/core/turnTime";
 
 /** How far (px) a finger has to travel sideways to count as a swipe. */
 const SWIPE_PX = 56;
@@ -116,18 +117,18 @@ export function TurnStage({ state, dispatch, counting, onCountdownDone }) {
           {/* Top bar: timer, card count, score, pause. Small: the word is the star. */}
           <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-[max(1rem,env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))]">
             <span
-              className={`clay-color grid h-12 min-w-16 place-items-center rounded-full px-3 font-display text-2xl tabular-nums ${urgent ? "anim-pulse" : ""}`}
+              className={`grid h-12 min-w-16 place-items-center rounded-full px-3 font-display text-xl tabular-nums ${urgent ? "anim-pulse" : ""}`}
               style={{ background: urgent ? "var(--miss)" : team.color, color: "#fff", "--tint": urgent ? "var(--miss)" : team.color }}
               role="timer"
               aria-label={`${seconds} seconds left`}
             >
-              {seconds}
+              {clockText(seconds, state.settings.turnSeconds)}
             </span>
-            <span className="chip px-3 py-1.5 text-sm font-semibold tabular-nums text-muted">
+            <span className="chip px-3 py-1.5 text-sm font-medium tabular-nums text-muted">
               Card {Math.min(state.cardIndex + 1, state.deck.length)} of {state.deck.length}
             </span>
             <div className="flex items-center gap-2">
-              <span className="chip px-3 py-1.5 font-display text-lg tabular-nums" aria-label={`${selectTurnScore(state)} got`}>
+              <span className="chip px-3 py-1.5 font-display text-base tabular-nums" aria-label={`${selectTurnScore(state)} got`}>
                 <span className="text-hit">✓</span> {selectTurnScore(state)}
               </span>
               <button
@@ -146,7 +147,7 @@ export function TurnStage({ state, dispatch, counting, onCountdownDone }) {
           {/* The word, as big as it can be. */}
           <div className="absolute inset-0 grid place-items-center px-[12vw] pt-14">
             <div key={word.id} className="anim-pop text-center">
-              <p className="mb-2 font-semibold uppercase tracking-[0.2em]" style={{ color: category.color, fontSize: "clamp(0.75rem, 3.2dvh, 1.1rem)" }}>
+              <p className="mb-2 font-medium" style={{ color: category.color, fontSize: "clamp(0.75rem, 3.2dvh, 1.1rem)" }}>
                 {category.label}
               </p>
               {word.emoji ? (
@@ -199,9 +200,9 @@ function EdgeHint({ side, label, color, onPress }) {
       className={`pointer-events-none absolute inset-y-0 ${side === "left" ? "left-0" : "right-0"} flex w-[9vw] min-w-14 items-center justify-center`}
       style={{ background: `linear-gradient(to ${side === "left" ? "right" : "left"}, color-mix(in oklab, ${color} 16%, transparent), transparent)` }}
     >
-      <span className="flex flex-col items-center gap-1 font-display text-lg" style={{ color }}>
-        <span className="text-3xl leading-none">{arrow}</span>
-        <span className="[writing-mode:vertical-rl] text-sm uppercase tracking-[0.2em]" style={side === "left" ? { rotate: "180deg" } : undefined}>
+      <span className="flex flex-col items-center gap-1 font-display text-base" style={{ color }}>
+        <span className="text-2xl leading-none">{arrow}</span>
+        <span className="[writing-mode:vertical-rl] text-sm" style={side === "left" ? { rotate: "180deg" } : undefined}>
           {label}
         </span>
       </span>
@@ -256,7 +257,7 @@ function Countdown({ team, ready, onDone }) {
   return (
     <div className="absolute inset-0 grid place-items-center text-center">
       <div>
-        <p className="font-semibold uppercase tracking-[0.2em]" style={{ color: team.color, fontSize: "clamp(0.8rem, 3.5dvh, 1.2rem)" }}>
+        <p className="font-medium" style={{ color: team.color, fontSize: "clamp(0.8rem, 3.5dvh, 1.2rem)" }}>
           {team.name} · Phone on your forehead!
         </p>
         <p key={n} className="anim-pop font-display leading-none" style={{ fontSize: "min(30vw, 55dvh)", color: team.color }}>
@@ -278,10 +279,10 @@ function PausedOverlay({ seconds, onResume }) {
       onPointerUp={(e) => e.stopPropagation()}
     >
       <div className="text-center">
-        <p className="font-display text-4xl">Paused</p>
+        <p className="font-display text-3xl">Paused</p>
         <p className="mt-1 text-muted">The word is hidden while paused.</p>
-        <button type="button" autoFocus className="btn btn-primary mt-5 h-14 px-10 text-lg" onClick={onResume}>
-          Resume · {seconds}s left
+        <button type="button" autoFocus className="btn btn-primary mt-5 h-12 px-10 text-base" onClick={onResume}>
+          Resume · {formatSeconds(seconds)} left
         </button>
       </div>
     </div>
@@ -293,7 +294,7 @@ function RotatePrompt() {
     <div className="absolute inset-0 z-20 grid place-items-center bg-[var(--background)] p-8 text-center" onPointerUp={(e) => e.stopPropagation()}>
       <div>
         <div className="hr-rotate mx-auto h-24 w-14 rounded-2xl border-4 border-[var(--foreground)]" aria-hidden="true" />
-        <p className="mt-8 font-display text-3xl">Turn your phone sideways</p>
+        <p className="mt-6 font-display text-2xl">Turn your phone sideways</p>
         <p className="mx-auto mt-2 max-w-xs text-muted">
           Head Rush plays in landscape. If it doesn’t turn, switch off rotation lock. The clock waits for you.
         </p>

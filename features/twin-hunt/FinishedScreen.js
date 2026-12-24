@@ -34,24 +34,24 @@ export function FinishedScreen({ state, dispatch }) {
         : "No pairs found";
 
   return (
-    <GameShell teamColor={champion?.color ?? "#ff9f6b"}>
+    <GameShell teamColor={champion?.color}>
       {celebrate ? <Confetti count={60} /> : null}
 
-      <section className="relative pt-8 text-center sm:pt-14">
+      <section className="relative pt-4 text-center sm:pt-8">
         <div
-          className="clay-color anim-pop mx-auto grid size-24 place-items-center rounded-[2rem]"
+          className="anim-pop mx-auto grid size-16 place-items-center rounded-2xl"
           style={{
             color: champion ? teamInk(champion.color) : "var(--btn-primary-fg)",
             background: champion?.color ?? "var(--btn-primary-bg)",
             "--tint": champion?.color ?? "var(--btn-primary-depth)",
           }}
         >
-          <TrophyIcon size={44} />
+          <TrophyIcon size={30} />
         </div>
-        <p className="anim-rise mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-subtle">
+        <p className="anim-rise mt-6 text-xs font-medium text-subtle">
           {found} of {totalPairs} pairs · {result.moves} {result.moves === 1 ? "move" : "moves"} · {formatTime(result.ms)}
         </p>
-        <h1 className="anim-rise mt-3 font-display text-[clamp(2.2rem,7vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">{headline}</h1>
+        <h1 className="anim-rise mt-3 font-display text-title font-semibold">{headline}</h1>
         {solo && result.newBest && result.previousBest ? (
           <p className="anim-rise mt-3 text-muted">
             Down from {result.previousBest.moves} moves on the {state.settings.pairs}-pair board.
@@ -60,27 +60,27 @@ export function FinishedScreen({ state, dispatch }) {
       </section>
 
       {solo ? (
-        <section className="anim-rise relative mt-8 grid grid-cols-3 gap-2 text-center sm:gap-3" aria-label="Your game" style={{ animationDelay: "120ms" }}>
+        <section className="anim-rise relative mt-6 grid grid-cols-3 gap-2 text-center sm:gap-3" aria-label="Your game" style={{ animationDelay: "120ms" }}>
           <Cell label="Moves" value={result.moves} />
           <Cell label="Time" value={formatTime(result.ms)} />
           <Cell label="Best" value={best ? best.moves : "—"} tone={result.newBest ? "hit" : undefined} />
         </section>
       ) : (
-        <section className="relative mt-10">
+        <section className="relative mt-6">
           <Scoreboard variant="ranked" teams={state.teams} />
         </section>
       )}
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
         <button
           type="button"
           autoFocus
-          className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg"
+          className="btn btn-primary h-12 text-base sm:flex-1"
           onClick={() => dispatch({ type: ACTIONS.REMATCH, seed: Math.random(), now: Date.now() })}
         >
           <RefreshIcon size={20} /> Play again
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => dispatch({ type: ACTIONS.NEW_GAME })}>
           Change setup
         </button>
       </div>
@@ -91,8 +91,8 @@ export function FinishedScreen({ state, dispatch }) {
 function Cell({ label, value, tone }) {
   return (
     <div className="card rounded-2xl px-2 py-3">
-      <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle">{label}</p>
-      <p className={`mt-1 font-display text-2xl font-bold tabular-nums ${tone === "hit" ? "text-hit" : ""}`}>{value}</p>
+      <p className="text-xs font-medium text-subtle">{label}</p>
+      <p className={`mt-1 font-display text-xl font-semibold tabular-nums ${tone === "hit" ? "text-hit" : ""}`}>{value}</p>
     </div>
   );
 }

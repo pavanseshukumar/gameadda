@@ -6,15 +6,16 @@ import { CLIP_SECONDS, LISTEN_TIERS } from "@/lib/games/tune-in/engine";
 import { teamInk } from "@/lib/games/core/teams";
 
 /**
- * The song's play/pause control: a full-width bar whose fill shows how far the clip
- * has played (the faint fill: heard in earlier plays; ticks: where the prize drops).
+ * The song's play/pause control: a record you tap, with a ring and a waveform that
+ * show how far the clip has played (faint bars: heard in earlier plays). In Tune In the
+ * points for each stretch of the clip sit under the waveform.
  * Pressing play while the turn is ready (or paused) calls `onStart` and starts the
  * song in the same tap (phones only let audio start from a tap), so the clock and
  * the music begin together.
  *
  * With `onPause` (Tune In), pausing stops the song and the clock together. Without
- * it (the music quizzes, which have no pause), the bar plays and pauses the song
- * only and the clock keeps going. "Replay song" starts the clip again from the top.
+ * it (the music quizzes, which have no pause), the record plays and pauses the song
+ * only and the clock keeps going. "Replay" starts the clip again from the top.
  * Reports how far into the clip it has got through `onHeard`.
  *
  * @param {{
@@ -96,32 +97,28 @@ export function ClipPlayer({ src, running, canStart, notStarted = !running, onSt
   const progress = Math.min(1, position / CLIP_SECONDS);
   const heard = Math.min(1, heardSeconds / CLIP_SECONDS);
   const showPause = clockLinked ? running : playing;
-  const label = running
-    ? clockLinked
-      ? "Pause"
-      : playing
-        ? "Pause song"
-        : "Play song"
+  const now = Math.min(CLIP_SECONDS, Math.floor(position));
+  const status = running
+    ? playing
+      ? "Listen…"
+      : ended
+        ? "That’s the clip"
+        : clockLinked
+          ? "Loading…"
+          : "Song paused"
     : notStarted
-      ? "Play"
-      : "Resume";
-  const caption = running
-    ? ended
-      ? "Song over · the clock is still running"
-      : !clockLinked
-        ? playing
-          ? "Playing · the clock keeps running"
-          : "Song paused · the clock keeps running"
-        : playing
-          ? "Playing · pause stops the clock too"
-          : "Loading the song…"
+      ? "Tap to play"
+      : "Paused";
+  const note = running
+    ? clockLinked && playing
+      ? "Tap the record to pause"
+      : "The clock is still running"
     : notStarted
-      ? "Tap to play · the clock starts with the song"
-      : "Paused · points frozen, you can still answer";
-  const ink = teamInk(color);
+      ? "The clock starts with the song"
+      : "Points are frozen. You can still guess";
 
   return (
-    <div className="w-full">
+    <div className="flex w-full items-center gap-4 sm:gap-6" style={{ "--disc": color, "--disc-ink": teamInk(color) }}>
       <audio
         ref={audioRef}
         src={src}
@@ -155,47 +152,70 @@ export function ClipPlayer({ src, running, canStart, notStarted = !running, onSt
               ? "Play the song and start the clock"
               : "Resume the song and the clock"
         }
-        className="press relative flex h-20 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-edge shadow-md disabled:opacity-50 sm:h-24 lg:h-28"
-        style={{ background: color, color: ink }}
+        className="disc"
+        data-playing={playing}
+        style={{ "--progress": `${progress * 100}%` }}
       >
-        {/* The clip so far: faint for earlier plays, solid for this one. */}
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-black/10" style={{ width: `${heard * 100}%` }} />
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-black/20 transition-[width] duration-300 ease-linear" style={{ width: `${progress * 100}%` }} />
-        {LISTEN_TIERS.filter(([upTo]) => Number.isFinite(upTo)).map(([upTo]) => (
-          <span key={upTo} aria-hidden="true" className="absolute bottom-0 h-2.5 w-0.5 rounded-t-full" style={{ left: `${(upTo / CLIP_SECONDS) * 100}%`, background: ink, opacity: 0.45 }} />
-        ))}
-        <span className="relative flex items-center gap-2.5 font-display text-xl font-bold sm:text-2xl">
-          {showPause ? <PauseIcon className="size-7 sm:size-8" strokeWidth={3} /> : <PlayIcon className="size-7 sm:size-8" />}
-          {label}
+        <span className="disc-vinyl" aria-hidden="true" />
+        <span className="disc-label" aria-hidden="true">
+          {showPause ? <PauseIcon size={24} strokeWidth={2.5} /> : <PlayIcon size={24} />}
         </span>
-        {playing ? (
-          <span aria-hidden="true" className="absolute right-3 top-1/2 flex h-5 -translate-y-1/2 items-end gap-0.5 sm:right-4">
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} className="eq-bar w-1 rounded-full" style={{ background: ink, animationDelay: `${i * 140}ms` }} />
-            ))}
-          </span>
-        ) : null}
       </button>
 
-      <div className="mt-2 flex items-center justify-between gap-2 text-xs tabular-nums text-subtle">
-        <span aria-live="polite">{caption}</span>
-        {running && (ended || position > 0) ? (
-          <button
-            type="button"
-            onClick={() => play(true)}
-            className="-my-2 flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2.5 font-semibold text-muted hover:bg-surface-strong hover:text-foreground"
-          >
-            <RefreshIcon size={13} /> Replay
-          </button>
-        ) : (
-          <span className="shrink-0">Heard {heardSeconds}s of {CLIP_SECONDS}s</span>
-        )}
-      </div>
-      {failed ? (
-        <p role="alert" className="mt-2 text-center text-sm text-miss">
-          The clip won’t play. Give up to move on to another song.
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-lg font-semibold leading-tight" aria-live="polite">
+          {status}
         </p>
-      ) : null}
+        <p className="text-sm text-muted">{note}</p>
+
+        <div className="wave mt-2" aria-hidden="true" data-playing={playing}>
+          {WAVE.map((height, i) => {
+            const at = (i + 0.5) / WAVE.length;
+            return <span key={i} data-on={at <= progress ? "played" : at <= heard ? "heard" : undefined} style={{ height: `${height}%`, animationDelay: `${(i % 5) * 90}ms` }} />;
+          })}
+        </div>
+
+        {/* Tune In: what a right answer is worth at each stretch of the clip. */}
+        {clockLinked ? (
+          <ol className="mt-1 flex text-xs tabular-nums" aria-label="Points by how much you've heard">
+            {LISTEN_TIERS.map(([upTo, points], i) => {
+              const from = i ? LISTEN_TIERS[i - 1][0] : -1;
+              const current = heardSeconds > from && heardSeconds <= upTo;
+              const start = Math.max(0, from);
+              return (
+                <li
+                  key={points}
+                  aria-current={current ? "true" : undefined}
+                  className={current ? "font-semibold text-foreground" : "text-subtle"}
+                  style={{ width: `${((Math.min(upTo, CLIP_SECONDS) - start) / CLIP_SECONDS) * 100}%` }}
+                >
+                  {points}
+                  {i === LISTEN_TIERS.length - 1 ? " points" : ""}
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
+
+        <div className="mt-1 flex min-h-6 items-center justify-between text-xs tabular-nums text-subtle">
+          <span>
+            {now}s of {CLIP_SECONDS}s
+          </span>
+          {running && (ended || position > 0) ? (
+            <button type="button" onClick={() => play(true)} className="-my-2.5 -mr-2 flex min-h-11 items-center gap-1 px-2 font-medium text-muted hover:text-foreground">
+              <RefreshIcon size={13} /> Replay
+            </button>
+          ) : null}
+        </div>
+        {failed ? (
+          <p role="alert" className="text-sm text-miss">
+            The clip won’t play. {clockLinked ? "Give up to move on to another song." : "Pick an answer to move on."}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
+
+/** Bar heights (%) for the waveform. Decorative: the same shape for every song. */
+const WAVE = Array.from({ length: 36 }, (_, i) => Math.round(38 + 34 * Math.sin(i * 0.9) * Math.cos(i * 0.37) + 26 * Math.abs(Math.sin(i * 2.3))));

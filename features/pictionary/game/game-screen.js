@@ -58,9 +58,9 @@ function NoGame() {
   return (
     <PageShell className="items-center justify-center text-center">
       <LogoMark className="size-16" />
-      <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight">No game on the table</h1>
+      <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight">No game on the table</h1>
       <p className="mt-2 max-w-sm text-ink-soft">There’s no saved game on this device. Set one up — it takes a minute.</p>
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <ButtonLink href="/games/pictionary/setup" size="lg" variant="sun">
           Set up a game
         </ButtonLink>

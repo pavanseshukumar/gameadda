@@ -46,19 +46,19 @@ function SongGuessForm({ team, onSubmit, onClose, hint }) {
       <div className="flex items-center gap-3">
         <span
           className="grid size-11 place-items-center rounded-2xl"
-          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "var(--btn-primary-fg, #fff)" }}
+          style={{ background: team?.color ?? "var(--accent)", color: team ? teamInk(team.color) : "#fff" }}
         >
           <MusicIcon size={22} />
         </span>
         <div>
-          <h2 ref={dialogStartRef} tabIndex={-1} id="song-guess-title" className="font-display text-2xl font-bold tracking-tight outline-none">
+          <h2 ref={dialogStartRef} tabIndex={-1} id="song-guess-title" className="font-display text-xl font-semibold tracking-tight outline-none">
             Name that song
           </h2>
           {team ? <p className="text-sm text-muted">{team.name} is guessing</p> : null}
         </div>
       </div>
 
-      <label htmlFor="song-title" className="mt-7 block text-sm font-medium text-muted">
+      <label htmlFor="song-title" className="mt-5 block text-sm font-medium text-muted">
         Song title
       </label>
       <input
@@ -71,11 +71,11 @@ function SongGuessForm({ team, onSubmit, onClose, hint }) {
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder="e.g. Vennela Vaana"
-        className="mt-2 h-14 w-full field px-4 text-lg font-medium"
+        className="mt-2 h-12 w-full field px-4 text-base font-medium"
       />
       <p className="mt-2.5 text-sm text-subtle">{hint}</p>
 
-      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button type="button" className="btn btn-secondary h-12 px-6" onClick={onClose}>
           Cancel
         </button>

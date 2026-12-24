@@ -1,16 +1,12 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#e8f1ea",
-};
+export const viewport = gameViewport("hi-lo");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
+  // overflow-x-clip: whatever a screen holds (fanned cards, a BUSTED stamp), the page never scrolls sideways.
   return (
-    // overflow-x-clip: whatever a screen holds (fanned cards, a BUSTED stamp), the page never scrolls sideways.
-    <div className="game-theme theme-felt flex min-h-dvh flex-1 flex-col overflow-x-clip">
-      <PageTheme name="felt" />
+    <GameTheme slug="hi-lo" className="overflow-x-clip">
       {children}
-    </div>
+    </GameTheme>
   );
 }

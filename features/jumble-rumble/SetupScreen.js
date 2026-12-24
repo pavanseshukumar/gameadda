@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { Segmented } from "@/components/ui/Controls";
 import {
   BASE_POINTS,
   DEFAULT_TURN_SECONDS,
   HINT_COST,
   TURN_SECONDS_OPTIONS,
 } from "@/lib/games/jumble-rumble/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Unscramble", body: "A Telugu movie title is jumbled into letter tiles. Tap them into the slots in order." },
@@ -29,7 +29,7 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, onStart }) {
       title={
         <>
           Jumble
-          <br />
+          {" "}
           <span className="text-accent-2">Rumble</span>
         </>
       }
@@ -38,20 +38,20 @@ export function SetupScreen({ initialTeams, initialSeconds, pool, onStart }) {
       initialTeams={initialTeams}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card rounded-[1.75rem] p-4 sm:p-6" aria-labelledby="timer-heading">
+      <section className="card rounded-2xl p-4 sm:p-6" aria-labelledby="timer-heading">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Turn timer
             </h2>
             <p className="text-sm text-muted">Seconds each team gets per try.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((seconds) => ({ value: seconds, label: `${seconds}s` }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
       </section>

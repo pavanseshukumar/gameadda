@@ -21,6 +21,7 @@ import {
   selectTeamSongNumber,
 } from "@/lib/games/hum-it/engine";
 import { SongCard } from "./SongCard";
+import { formatSeconds } from "@/lib/games/core/turnTime";
 
 /** @param {{ state: any, dispatch: Function }} props */
 export function PlayScreen({ state, dispatch }) {
@@ -67,7 +68,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">{songLabel}</span>
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">{songLabel}</span>
           <button type="button" className="btn btn-ghost h-10 px-2 text-sm sm:px-3" onClick={pause} disabled={!running} aria-label="Pause timer">
             <PauseIcon size={18} />
             <span className="hidden md:inline">Pause</span>
@@ -80,16 +81,16 @@ export function PlayScreen({ state, dispatch }) {
 
       {stage === STAGES.READY ? (
         <div className="grid flex-1 place-items-center py-4 sm:py-10">
-          <section className="card anim-pop w-full max-w-sm rounded-[2rem] px-5 pb-5 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8" aria-labelledby="ready-title">
+          <section className="card anim-pop w-full max-w-sm rounded-2xl px-5 pb-5 pt-6 text-center sm:px-8 sm:pb-8 sm:pt-8" aria-labelledby="ready-title">
             <TeamDot team={team} />
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: teamText(team.color) }}>
+            <p className="mt-4 text-xs font-medium" style={{ color: teamText(team.color) }}>
               {solo ? "Next hummer" : team.name}
             </p>
-            <h2 id="ready-title" className="mt-1 font-display text-[1.75rem] font-bold leading-tight tracking-tight">
+            <h2 id="ready-title" className="mt-1 font-display text-lg font-semibold leading-tight tracking-tight">
               Pass the phone to {solo ? "whoever hums next" : "your hummer"}
             </h2>
             <p className="mt-2 text-sm text-muted">Only the hummer looks at the next screen. Everyone else, eyes off!</p>
-            <button type="button" autoFocus className="btn btn-primary mt-6 h-14 w-full text-base" onClick={() => act(ACTIONS.REVEAL)}>
+            <button type="button" autoFocus className="btn btn-primary mt-6 h-12 w-full text-base" onClick={() => act(ACTIONS.REVEAL)}>
               <EyeIcon size={18} /> I&rsquo;m the hummer, show me
             </button>
           </section>
@@ -101,18 +102,18 @@ export function PlayScreen({ state, dispatch }) {
           </h2>
           <SongCard song={song} className="anim-pop w-full max-w-md" />
           <p className="mt-4 max-w-sm text-sm text-muted">Got the tune? Tap start, face the team, and hum. No words, no lyrics, no actions.</p>
-          <button type="button" autoFocus className="btn btn-primary mt-5 h-16 w-full max-w-md text-lg" onClick={start}>
-            Start humming · {state.settings.turnSeconds}s <ArrowRightIcon size={20} />
+          <button type="button" autoFocus className="btn btn-primary mt-5 h-12 w-full max-w-md text-base" onClick={start}>
+            Start humming · {formatSeconds(state.settings.turnSeconds)} <ArrowRightIcon size={20} />
           </button>
         </section>
       ) : humming ? (
         <section className="flex flex-1 flex-col items-center text-center" aria-label="Humming">
-          <div className="mt-8 flex items-center gap-4 sm:mt-14">
+          <div className="mt-6 flex items-center gap-4 sm:mt-6">
             <div className="scale-125 sm:scale-150">
               <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
             </div>
           </div>
-          <h2 className="mt-8 font-display text-[clamp(2.4rem,11vw,4rem)] font-extrabold leading-none tracking-tight">
+          <h2 className="mt-6 font-display text-title font-semibold">
             {running ? (
               <>
                 Hum <span className="text-accent-2">it!</span>
@@ -150,11 +151,11 @@ export function PlayScreen({ state, dispatch }) {
 
           <div className="mt-auto flex w-full max-w-md flex-col gap-3 pt-6">
             {running ? null : (
-              <button type="button" autoFocus className="btn btn-secondary h-14 w-full text-base" onClick={start}>
-                Resume · {Math.ceil(left / 1000)}s left
+              <button type="button" autoFocus className="btn btn-secondary h-12 w-full text-base" onClick={start}>
+                Resume · {formatSeconds(Math.ceil(left / 1000))} left
               </button>
             )}
-            <button type="button" className="btn btn-primary h-16 w-full text-lg" onClick={() => act(ACTIONS.GOT_IT, { now: Date.now() })}>
+            <button type="button" className="btn btn-primary h-12 w-full text-base" onClick={() => act(ACTIONS.GOT_IT, { now: Date.now() })}>
               They got it! +{GUESS_POINTS}
             </button>
             <button type="button" className="btn btn-ghost h-11 w-full text-sm text-muted" onClick={() => setConfirm("giveUp")}>
@@ -165,8 +166,8 @@ export function PlayScreen({ state, dispatch }) {
       ) : (
         // Steal: every other team gets one shout.
         <section className="flex flex-1 flex-col items-center text-center" aria-labelledby="steal-title">
-          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-subtle">Time&rsquo;s up</p>
-          <h2 id="steal-title" className="mt-2 font-display text-[clamp(2.2rem,10vw,3.5rem)] font-extrabold leading-none tracking-tight">
+          <p className="mt-6 text-xs font-semibold text-subtle">Time&rsquo;s up</p>
+          <h2 id="steal-title" className="mt-2 font-display text-title font-semibold">
             Steal <span className="text-accent-2">it!</span>
           </h2>
           <p className="mt-3 max-w-sm text-muted">
@@ -177,11 +178,11 @@ export function PlayScreen({ state, dispatch }) {
               <li key={t.id}>
                 <button
                   type="button"
-                  className="btn btn-secondary h-14 w-full justify-start gap-3 px-4 text-left"
+                  className="btn btn-secondary h-12 w-full justify-start gap-3 px-4 text-left"
                   onClick={() => act(ACTIONS.STEAL, { teamId: t.id })}
                 >
                   <span className="size-3.5 shrink-0 rounded-full" style={{ background: t.color }} aria-hidden="true" />
-                  <span className="truncate font-bold">{t.name} stole it</span>
+                  <span className="truncate font-semibold">{t.name} stole it</span>
                 </button>
               </li>
             ))}
@@ -228,7 +229,7 @@ export function PlayScreen({ state, dispatch }) {
 function TeamDot({ team }) {
   return (
     <span
-      className="clay-color mx-auto grid size-16 place-items-center rounded-full font-display text-2xl font-extrabold"
+      className="mx-auto grid size-14 place-items-center rounded-full font-display text-xl font-semibold"
       style={{ background: team.color, color: teamInk(team.color), "--tint": team.color }}
       aria-hidden="true"
     >

@@ -54,14 +54,14 @@ export function DiceRoller({ teamName, onRoll, onSettled }) {
         onClick={roll}
         disabled={rolling || result != null}
         aria-label="Roll the die"
-        className="rounded-[1.75rem] p-2 transition-transform enabled:hover:-rotate-6 focus-visible:outline-3 focus-visible:outline-sun"
+        className="rounded-2xl p-2 transition-transform enabled:hover:-rotate-6 focus-visible:outline-3 focus-visible:outline-sun"
       >
         <span key={rolling ? "rolling" : "still"} className={rolling ? "animate-die-tumble block" : "block"}>
           <Die value={face} size={112} />
         </span>
       </button>
       {result ? (
-        <p className="font-display text-3xl font-extrabold animate-pop-in" aria-live="polite">
+        <p className="font-display text-2xl font-semibold animate-pop-in" aria-live="polite">
           {result === 6 ? "A six!" : `Rolled a ${result}`}
         </p>
       ) : (

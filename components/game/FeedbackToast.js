@@ -19,7 +19,7 @@ export function FeedbackToast({ message }) {
           style={{ borderColor: tones[message.tone].dot }}
         >
           <span className="size-2.5 shrink-0 rounded-full" style={{ background: tones[message.tone].dot }} />
-          <span className="text-sm font-semibold">{message.title}</span>
+          <span className="text-sm font-medium">{message.title}</span>
           {message.detail ? <span className="truncate text-sm text-muted">{message.detail}</span> : null}
         </div>
       ) : null}

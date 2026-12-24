@@ -9,7 +9,7 @@ const COPY = {
   title: (
     <>
       Lost in
-      <br />
+      {" "}
       <span className="text-accent-2">Translation</span>
     </>
   ),

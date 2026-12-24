@@ -13,7 +13,7 @@ const CARDS = [
 export function HeroDoodles() {
   return (
     <div aria-hidden className="relative mx-auto aspect-[5/4] w-full max-w-lg select-none animate-pop-in">
-      <div className="absolute inset-[12%] rounded-[3rem] bg-sun/25" />
+      <div className="absolute inset-[12%] rounded-2xl bg-cream-deep" />
       <svg viewBox="0 0 400 320" className="absolute inset-0 size-full text-ink/25">
         <path
           d="M40 250 C 90 170, 150 300, 210 200 S 330 120, 360 60"
@@ -34,13 +34,13 @@ export function HeroDoodles() {
           >
             <div className="card-ink overflow-hidden">
               <div
-                className="flex items-center gap-2 px-4 py-2 font-display text-sm font-bold"
+                className="flex items-center gap-2 px-4 py-2 font-display text-sm font-semibold"
                 style={{ background: cat.color, color: cat.ink }}
               >
                 <CategoryIcon category={c.category} className="size-4" strokeWidth={2.5} />
                 {cat.label}
               </div>
-              <p className="px-4 py-4 font-display text-xl font-extrabold tracking-tight sm:text-2xl">{c.word}</p>
+              <p className="px-4 py-4 font-display text-lg font-semibold tracking-tight sm:text-xl">{c.word}</p>
             </div>
           </div>
         );

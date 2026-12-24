@@ -44,12 +44,12 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         : "No tap in time. No points this round.";
 
   return (
-    <GameShell teamColor={team?.color ?? "#64748b"}>
+    <GameShell teamColor={team?.color}>
       {solved ? <Confetti /> : null}
 
-      <section className="relative pt-6 text-center sm:pt-10">
-        <p className="anim-rise text-xs font-semibold uppercase tracking-[0.2em] text-subtle">Round {state.round} complete</p>
-        <h1 className="anim-rise mt-4 font-display text-[clamp(2.1rem,7vw,3.75rem)] font-extrabold leading-none tracking-[-0.03em]">
+      <section className="relative pt-6 text-center sm:pt-6">
+        <p className="anim-rise text-xs font-medium text-subtle">Round {state.round} complete</p>
+        <h1 className="anim-rise mt-4 font-display text-title font-semibold">
           {solved && state.teams.length > 1 ? (
             <>
               {team.name} <span style={{ color: teamText(team.color) }}>{linked ? "nailed it!" : "spotted it!"}</span>
@@ -61,10 +61,10 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         <p className="anim-rise mx-auto mt-3 max-w-md text-muted">{detail}</p>
       </section>
 
-      <section className="card anim-rise relative mt-8 rounded-[2rem] p-5 text-center sm:p-8" style={{ animationDelay: "120ms" }}>
+      <section className="card anim-rise relative mt-6 rounded-2xl p-5 text-center sm:p-6" style={{ animationDelay: "120ms" }}>
         <FilmGrid films={puzzle.films} oddId={puzzle.oddId} pickedId={result?.pickedId} />
-        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-subtle">The other three are all</p>
-        <p className="mt-2 font-display text-[clamp(1.5rem,5vw,2.25rem)] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">
+        <p className="mt-6 text-xs font-medium text-subtle">The other three are all</p>
+        <p className="mt-2 font-display text-title font-semibold [overflow-wrap:anywhere]">
           {linkPhrase(puzzle.link)}
         </p>
         {others.length ? <p className="mt-2 text-sm text-muted">Also shared: {others.map(linkPhrase).join(", ")}</p> : null}
@@ -81,8 +81,8 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         </section>
       ) : null}
 
-      <section className="relative mt-8" aria-labelledby="standings-heading">
-        <h2 id="standings-heading" className="mb-3 px-1 font-display text-xl font-bold tracking-tight">
+      <section className="relative mt-6" aria-labelledby="standings-heading">
+        <h2 id="standings-heading" className="mb-3 px-1 font-display text-lg font-semibold tracking-tight">
           Standings
         </h2>
         <Scoreboard variant="ranked" teams={state.teams} roundPoints={solved ? { [team.id]: result.points } : {}} />
@@ -94,11 +94,11 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         </p>
       ) : null}
 
-      <div className="relative mt-8 flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="button" autoFocus className="btn btn-primary h-14 text-base sm:h-16 sm:flex-1 sm:text-lg" onClick={onNextRound} disabled={loadingNext}>
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+        <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={onNextRound} disabled={loadingNext}>
           {loadingNext ? "Dealing four movies…" : "Next round"} <ArrowRightIcon size={20} />
         </button>
-        <button type="button" className="btn btn-secondary h-14 px-8 text-base sm:h-16" onClick={() => setConfirmEnd(true)}>
+        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
           <FlagIcon size={18} /> Finish game
         </button>
       </div>
@@ -121,8 +121,8 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
 function PointsCell({ label, value, tone }) {
   return (
     <div className="card rounded-2xl px-2 py-3">
-      <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-subtle">{label}</p>
-      <p className={`mt-1 font-display text-2xl font-bold tabular-nums ${tone === "miss" ? "text-miss" : tone === "accent" ? "text-accent-3" : ""}`}>{value}</p>
+      <p className="text-xs font-medium text-subtle">{label}</p>
+      <p className={`mt-1 font-display text-xl font-semibold tabular-nums ${tone === "miss" ? "text-miss" : tone === "accent" ? "text-accent-3" : ""}`}>{value}</p>
     </div>
   );
 }

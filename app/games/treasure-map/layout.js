@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#f3e9d2",
-};
+export const viewport = gameViewport("treasure-map");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-treasure flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="treasure" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="treasure-map">{children}</GameTheme>;
 }

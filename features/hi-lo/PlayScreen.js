@@ -101,7 +101,7 @@ export function PlayScreen({ state, dispatch }) {
       right={
         <>
           {playing || state.phase === PHASES.TURN_OVER ? (
-            <span className="chip mr-0.5 whitespace-nowrap px-3 py-1.5 text-sm font-semibold tabular-nums">
+            <span className="chip mr-0.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium tabular-nums">
               {hand.length} {hand.length === 1 ? "card" : "cards"} left
             </span>
           ) : null}
@@ -181,8 +181,8 @@ function SoloStats({ state }) {
 function Stat({ label, value, accent = false }) {
   return (
     <div className="card rounded-2xl px-3 py-2">
-      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-subtle">{label}</p>
-      <p key={value} className={`anim-pop font-display text-2xl font-bold tabular-nums leading-tight ${accent ? "text-accent" : ""}`}>
+      <p className="text-xs font-medium text-subtle">{label}</p>
+      <p key={value} className={`anim-pop font-display text-xl font-semibold tabular-nums leading-tight ${accent ? "text-accent" : ""}`}>
         {value}
       </p>
     </div>
@@ -227,7 +227,7 @@ function Table({ state, busy, onSwipe }) {
   return (
     <section
       aria-label="Table"
-      className="felt relative mt-3 touch-none select-none rounded-[1.75rem] px-4 pb-4 pt-5 sm:mt-5 sm:rounded-[2.25rem] sm:px-8 sm:py-8 lg:mt-0"
+      className="felt relative mt-3 touch-none select-none rounded-2xl px-4 pb-4 pt-5 sm:mt-5 sm:px-8 sm:py-6 lg:mt-0"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -250,7 +250,7 @@ function Table({ state, busy, onSwipe }) {
                 <PlayingCard card={yours} />
               </div>
             ) : (
-              <div className="felt-slot grid aspect-[5/7] place-items-center rounded-[9%/6.4%] p-3 text-center text-xs font-semibold">Pick a card from your hand</div>
+              <div className="felt-slot grid aspect-[5/7] place-items-center rounded-[9%/6.4%] p-3 text-center text-xs font-medium">Pick a card from your hand</div>
             )}
           </div>
         </div>
@@ -320,14 +320,14 @@ function Controls({ state, busy, onGuess }) {
   return (
     <div className="mt-4 lg:mt-0">
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn hilo-btn hilo-higher h-14 text-lg sm:h-16 sm:text-xl" onClick={() => onGuess("higher")} disabled={!ready}>
+        <button type="button" className="btn hilo-btn hilo-higher h-12 text-base sm:text-lg" onClick={() => onGuess("higher")} disabled={!ready}>
           <ChevronUpIcon size={26} strokeWidth={3} /> Higher
         </button>
-        <button type="button" className="btn hilo-btn hilo-lower h-14 text-lg sm:h-16 sm:text-xl" onClick={() => onGuess("lower")} disabled={!ready}>
+        <button type="button" className="btn hilo-btn hilo-lower h-12 text-base sm:text-lg" onClick={() => onGuess("lower")} disabled={!ready}>
           <ChevronDownIcon size={26} strokeWidth={3} /> Lower
         </button>
       </div>
-      <p className="mt-2 min-h-4 text-center text-xs font-semibold text-subtle tabular-nums">
+      <p className="mt-2 min-h-4 text-center text-xs font-medium text-subtle tabular-nums">
         {state.inRun && state.streak > 0 ? <span className="run-badge mr-1.5">Run of {state.streak}</span> : null}
         {!state.selected
           ? "Tap a card in your hand to play it"
@@ -345,7 +345,7 @@ function Controls({ state, busy, onGuess }) {
 function Hand({ cards, selected, locked, busy, onSelect }) {
   return (
     <section aria-label="Your hand" className={`mt-4 transition-opacity ${locked ? "opacity-50" : ""}`}>
-      <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-[0.16em] text-subtle">
+      <p className="mb-2 px-1 text-xs font-medium text-subtle">
         Your hand{locked ? " · waiting until you miss" : ""}
       </p>
       <ul className="flex justify-center gap-2 sm:gap-3">
@@ -379,18 +379,18 @@ function TurnSummary({ state, player, onNext }) {
   const won = state.calls.filter((c) => c.outcome === "won").length;
   const last = state.turnIndex + 1 >= state.teams.length;
   return (
-    <section className="card anim-rise mt-4 rounded-[1.75rem] p-4 text-center sm:p-6 lg:mt-0" aria-live="polite">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: solo ? undefined : teamText(player.color) }}>
+    <section className="card anim-rise mt-4 rounded-2xl p-4 text-center sm:p-6 lg:mt-0" aria-live="polite">
+      <p className="text-xs font-medium" style={{ color: solo ? undefined : teamText(player.color) }}>
         {solo ? "Hand played" : `${player.name}’s turn`}
       </p>
-      <h2 className="mt-1 font-display text-3xl font-bold tracking-tight">
+      <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">
         {solo ? "You" : player.name} won {won} {won === 1 ? "card" : "cards"}
       </h2>
       <p className="mt-1 text-sm text-muted">
         {state.calls.length} {state.calls.length === 1 ? "call" : "calls"}
         {state.bestStreak > 1 ? ` · longest run ${state.bestStreak}` : ""}
       </p>
-      <button type="button" autoFocus className="btn btn-primary mt-5 h-14 w-full text-lg" onClick={onNext}>
+      <button type="button" autoFocus className="btn btn-primary mt-5 h-12 w-full text-base" onClick={onNext}>
         {last ? (
           <>
             <TrophyIcon size={20} /> {solo ? "See result" : "Final standings"}

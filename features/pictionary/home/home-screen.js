@@ -28,16 +28,16 @@ export function HomeScreen() {
         <section className="min-w-0 animate-rise">
           <Link
             href="/"
-            className="-ml-2 mb-3 flex min-h-11 w-fit items-center gap-1 rounded-full px-2 font-semibold text-ink-soft transition hover:text-ink"
+            className="-ml-2 mb-3 flex min-h-11 w-fit items-center gap-1 rounded-full px-2 font-medium text-ink-soft transition hover:text-ink"
           >
             <ChevronLeft className="size-5" />
             All games
           </Link>
           <Logo size="lg" />
-          <h1 className="mt-5 max-w-xl font-display text-[clamp(2.1rem,10vw,2.6rem)] sm:mt-8 leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">
+          <h1 className="mt-5 max-w-xl font-display text-title sm:mt-6 font-semibold text-balance">
             Grab a pen. <span className="hand-underline">Draw badly.</span> Win anyway.
           </h1>
-          <p className="mt-3 max-w-md text-[0.9375rem] text-ink-soft text-pretty sm:mt-4 sm:text-lg">
+          <p className="mt-3 max-w-md text-sm text-ink-soft text-pretty sm:mt-4 sm:text-base">
             The board, dice, word cards, timer and scorekeeper for your drawing game night — on one shared phone. Paper
             and pens not included.
           </p>
@@ -65,7 +65,7 @@ export function HomeScreen() {
             </div>
           )}
 
-          <div className="mt-6 flex max-w-md flex-col gap-3 sm:mt-8 sm:gap-4">
+          <div className="mt-6 flex max-w-md flex-col gap-3 sm:mt-6 sm:gap-4">
             {ready && session && <SavedGameCard session={session} />}
             <Button size="xl" variant={inProgress ? "paper" : "ink"} block onClick={onNewGame}>
               <Plus className="size-6" strokeWidth={3} />
@@ -127,11 +127,11 @@ function SavedGameCard({ session }) {
         ))}
       </div>
       <div className="min-w-0 flex-1 basis-44">
-        <p className="text-xs font-bold tracking-wider text-ink-muted uppercase">
+        <p className="text-xs font-semibold text-ink-muted">
           Saved · {session.mode === "classic" ? "Classic Board" : "Quick Play"}
         </p>
         {/* Wraps to a second line on narrow phones rather than pushing the button off screen. */}
-        <p className="font-semibold leading-snug text-balance">{status}</p>
+        <p className="font-medium leading-snug text-balance">{status}</p>
       </div>
       <ButtonLink href="/games/pictionary/play" variant={finished ? "sun" : "success"} size="sm" className="w-full shrink-0 sm:w-auto">
         {finished ? <Trophy className="size-4" /> : <Play className="size-4" fill="currentColor" />}

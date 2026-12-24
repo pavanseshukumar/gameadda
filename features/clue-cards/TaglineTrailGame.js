@@ -9,7 +9,7 @@ const COPY = {
   title: (
     <>
       Tagline
-      <br />
+      {" "}
       <span className="text-accent-2">Trail</span>
     </>
   ),

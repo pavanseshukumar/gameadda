@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#e6ecf5",
-};
+export const viewport = gameViewport("tune-in");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-dial flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="dial" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="tune-in">{children}</GameTheme>;
 }

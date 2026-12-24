@@ -46,10 +46,10 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       soloNote="Just you and the deck. Win as many cards as you can."
       onStart={(drafts) => onStart(drafts, { handSize, showOdds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="hand-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="hand-heading" className="font-display text-lg font-semibold tracking-tight">
               Cards each
             </h2>
             <p className="text-sm text-muted">How many cards every player is dealt.</p>

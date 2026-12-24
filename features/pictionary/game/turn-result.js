@@ -45,17 +45,17 @@ export function TurnResult({ session }) {
         >
           {success ? <Check className="size-6" strokeWidth={4} /> : <X className="size-6" strokeWidth={4} />}
         </span>
-        <p className="min-w-0 flex-1 font-display text-lg leading-tight font-extrabold">{headline}</p>
+        <p className="min-w-0 flex-1 font-display text-base leading-tight font-semibold">{headline}</p>
         {success && turn.points > 0 && (
-          <span className="rounded-full bg-paper px-3 py-1 font-display text-lg font-extrabold text-ink animate-stamp [animation-delay:120ms]">
+          <span className="rounded-full bg-paper px-3 py-1 font-display text-base font-semibold text-ink animate-stamp [animation-delay:120ms]">
             +{turn.points}
           </span>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="min-w-0">
-          <p className="text-xs font-bold tracking-wider text-ink-muted uppercase">The word was</p>
-          <p className="font-display text-3xl font-extrabold tracking-tight break-words">{turn.word.text}</p>
+          <p className="text-xs font-semibold text-ink-muted">The word was</p>
+          <p className="font-display text-2xl font-semibold tracking-tight break-words">{turn.word.text}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <CategoryBadge category={turn.category} size="sm" />
@@ -71,7 +71,7 @@ export function TurnResult({ session }) {
             sfx.undo();
             gameActions.undoResult();
           }}
-          className="flex min-h-11 w-full items-center justify-center gap-2 border-t-2 border-dashed border-line text-sm font-semibold text-ink-soft transition hover:bg-cream-deep hover:text-ink"
+          className="flex min-h-11 w-full items-center justify-center gap-2 border-t-2 border-dashed border-line text-sm font-medium text-ink-soft transition hover:bg-cream-deep hover:text-ink"
         >
           <RotateCcw className="size-4" />
           Wrong button? Undo

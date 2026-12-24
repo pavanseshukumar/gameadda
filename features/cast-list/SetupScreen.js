@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
-import { Segmented } from "@/components/ui/Controls";
 import { CLUE_COST, DEFAULT_TURN_SECONDS, MOVIE_COUNT, NAME_WORTH, TURN_SECONDS_OPTIONS } from "@/lib/games/cast-list/engine";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   {
@@ -19,7 +19,7 @@ const RULES = [
 
 export function SetupScreen({ initialTeams, initialSeconds, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(
-    TURN_SECONDS_OPTIONS.includes(initialSeconds) ? initialSeconds : DEFAULT_TURN_SECONDS,
+    initialSeconds ?? DEFAULT_TURN_SECONDS,
   );
 
   return (
@@ -35,20 +35,20 @@ export function SetupScreen({ initialTeams, initialSeconds, onStart }) {
       initialTeams={initialTeams}
       onStart={(drafts) => onStart(drafts, { turnSeconds })}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="timer-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="timer-heading" className="font-display text-lg font-semibold tracking-tight">
               Turn timer
             </h2>
             <p className="text-sm text-muted">Time to name it, with or without more names.</p>
           </div>
-          <Segmented
+          <TimePicker
             labelledBy="timer-heading"
             value={turnSeconds}
             onChange={setTurnSeconds}
-            options={TURN_SECONDS_OPTIONS.map((seconds) => ({ value: seconds, label: `${seconds}s` }))}
-            className="w-full sm:w-auto sm:min-w-64"
+            options={TURN_SECONDS_OPTIONS}
+            className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
       </section>

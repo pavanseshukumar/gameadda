@@ -8,7 +8,7 @@ const COPY = {
   title: (
     <>
       Name the
-      <br />
+      {" "}
       <span className="text-accent-2">Singer</span>
     </>
   ),

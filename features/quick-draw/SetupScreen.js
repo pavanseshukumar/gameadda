@@ -38,10 +38,10 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       startLabel="Start game"
       onStart={(drafts) => onStart(drafts, { target, fakes })}
     >
-      <section className="card flex flex-col gap-6 rounded-[1.75rem] p-4 sm:p-6">
+      <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="target-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="target-heading" className="font-display text-lg font-semibold tracking-tight">
               First to
             </h2>
             <p className="text-sm text-muted">Points needed to win.</p>
@@ -56,7 +56,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
-            <h2 id="fakes-heading" className="font-display text-xl font-bold tracking-tight">
+            <h2 id="fakes-heading" className="font-display text-lg font-semibold tracking-tight">
               Fake-outs
             </h2>
             <p className="text-sm text-muted">Fake flashes and buzzes before green. Keep it gentle for kids.</p>

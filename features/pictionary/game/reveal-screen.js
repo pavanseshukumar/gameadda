@@ -46,11 +46,11 @@ export function RevealScreen({ session }) {
       style={teamStyle(team.color)}
     >
       <header className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1.5 text-sm font-bold">
+        <span className="inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1.5 text-sm font-semibold">
           <Lock className="size-4 text-sun" />
           {turn.drawerName} only
         </span>
-        <span className="inline-flex items-center gap-2 text-sm font-semibold text-cream/70">
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-cream/70">
           <span className="size-3 rounded-full bg-[var(--team)]" />
           {team.name}
         </span>
@@ -60,7 +60,7 @@ export function RevealScreen({ session }) {
         <>
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6">
             <div className="text-center">
-              <h1 className="font-display text-3xl font-extrabold tracking-tight">Before you see the word…</h1>
+              <h1 className="font-display text-2xl font-semibold tracking-tight">Before you see the word…</h1>
               <p className="mt-1 text-cream/70">Here’s how you’ll be drawing this turn.</p>
             </div>
             <ChallengeCard id={challengeId} />
@@ -77,13 +77,13 @@ export function RevealScreen({ session }) {
         <>
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6">
             <div className="text-center">
-              <h1 className="font-display text-3xl font-extrabold tracking-tight">
+              <h1 className="font-display text-2xl font-semibold tracking-tight">
                 {resuming ? "Here’s your new word" : "Your secret word"}
               </h1>
               <p className="mt-1 text-cream/70">Check nobody’s peeking over your shoulder.</p>
             </div>
 
-            <div className="overflow-hidden rounded-[2rem] border-2 border-cream/20 bg-paper text-ink clay-color [--tint:var(--team)] animate-pop-in">
+            <div className="overflow-hidden rounded-2xl border-2 border-cream/20 bg-paper text-ink animate-pop-in">
               <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-line px-5 py-3">
                 <CategoryBadge category={turn.category} />
                 <DifficultyPips difficulty={turn.word.difficulty} className="text-ink-soft" />
@@ -96,7 +96,7 @@ export function RevealScreen({ session }) {
               >
                 {visible ? (
                   <>
-                    <span className="font-display text-[2.75rem] leading-[1.02] font-extrabold tracking-tight text-balance break-words sm:text-6xl animate-pop-in">
+                    <span className="font-display text-hero font-semibold text-balance break-words animate-pop-in">
                       {turn.word.text}
                     </span>
                     {turn.word.category !== turn.category && (
@@ -104,7 +104,7 @@ export function RevealScreen({ session }) {
                         Borrowed from {getCategory(turn.word.category).label}
                       </span>
                     )}
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted">
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
                       <EyeOff className="size-4" /> Tap to hide
                     </span>
                   </>
@@ -115,7 +115,7 @@ export function RevealScreen({ session }) {
                         <span key={i} className="h-10 w-6 rounded-lg bg-cream-deep" />
                       ))}
                     </span>
-                    <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 font-display text-lg font-bold text-cream">
+                    <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 font-display text-base font-semibold text-cream">
                       <Eye className="size-5" /> Tap to reveal
                     </span>
                   </>
@@ -162,7 +162,7 @@ export function RevealScreen({ session }) {
                   gameActions.skipWord();
                 }}
                 className={cn(
-                  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl font-semibold text-cream/80 transition hover:bg-cream/10",
+                  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl font-medium text-cream/80 transition hover:bg-cream/10",
                   "disabled:opacity-40 disabled:hover:bg-transparent",
                 )}
               >

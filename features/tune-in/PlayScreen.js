@@ -8,7 +8,7 @@ import { FeedbackToast } from "@/components/game/FeedbackToast";
 import { GameShell } from "@/components/game/GameShell";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { EndGameButton } from "@/components/game/EndGameButton";
-import { BulbIcon, EyeIcon } from "@/components/ui/icons";
+import { BulbIcon } from "@/components/ui/icons";
 import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
 import { useClock } from "@/lib/games/core/useClock";
 import {
@@ -121,7 +121,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             <span className="min-[360px]:hidden" aria-hidden="true">R</span>
             {state.round}
@@ -140,102 +140,82 @@ export function PlayScreen({ state, dispatch }) {
         <TurnIndicator solo={state.teams.length === 1} team={team} hint={state.steal ? "Steal! Half time, half points" : "Play, listen, and guess the movie"} />
       </div>
       {state.steal ? (
-        <p className="mt-2 rounded-full bg-accent-3/10 px-3 py-1 text-center text-xs font-semibold text-accent-3 sm:hidden">
+        <p className="mt-2 rounded-full bg-accent-3/10 px-3 py-1 text-center text-xs font-medium text-accent-3 sm:hidden">
           {team.name} steal · half time, half points
         </p>
       ) : null}
 
-      <section aria-label="Song clip" className="card mt-3 rounded-[1.5rem] p-4 sm:mt-5 sm:rounded-[2rem] sm:p-8">
-        <div className="mx-auto max-w-3xl">
-          <div>
-            <ClipPlayer
-              // A steal starts the clip again from the top for the stealing team.
-              key={state.steal ? "steal" : "first"}
-              src={song.preview}
-              running={running}
-              canStart={!running && !held}
-              notStarted={notStarted}
-              onStart={startTurn}
-              onPause={pause}
-              toggleRef={toggleRef}
-              heardSeconds={state.heardSeconds}
-              color={team.color}
-              onHeard={(seconds) => act(ACTIONS.HEARD, { seconds })}
-            />
-          </div>
+      <section aria-label="Song clip" className="card mx-auto mt-3 w-full max-w-2xl p-4 sm:mt-5 sm:p-6">
+        <ClipPlayer
+          // A steal starts the clip again from the top for the stealing team.
+          key={state.steal ? "steal" : "first"}
+          src={song.preview}
+          running={running}
+          canStart={!running && !held}
+          notStarted={notStarted}
+          onStart={startTurn}
+          onPause={pause}
+          toggleRef={toggleRef}
+          heardSeconds={state.heardSeconds}
+          color={team.color}
+          onHeard={(seconds) => act(ACTIONS.HEARD, { seconds })}
+        />
 
-          <div className="mt-4 border-t border-[var(--line)] pt-4 sm:mt-6 sm:pt-6">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
-                <div className="min-w-0">
-                  <p className="whitespace-nowrap text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-subtle sm:text-xs">Worth now</p>
-                  <p className="font-display text-3xl font-extrabold leading-none tabular-nums text-accent-3 sm:text-4xl">{pointsNow(state)}</p>
-                  <p className="mt-0.5 whitespace-nowrap text-[0.7rem] tabular-nums text-subtle sm:text-xs">
-                    {dropIn == null ? "Lowest prize" : dropIn === 0 ? "Drops next second" : `Drops in ${dropIn}s`}
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                <button
-                  type="button"
-                  className="btn btn-secondary h-9 px-2.5 text-xs sm:px-3 sm:text-sm"
-                  onClick={() => act(ACTIONS.USE_CLUE)}
-                  disabled={!running || state.clueShown}
-                  aria-label={`Show clue, costs ${CLUE_COST} points`}
-                >
-                  <BulbIcon size={15} /> Clue <span className="text-miss">−{CLUE_COST}</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary h-9 px-2.5 text-xs hover:border-miss/60 hover:text-miss sm:px-3 sm:text-sm"
-                  onClick={() => openDialog("giveUp")}
-                  disabled={!running}
-                  aria-label="Give up this round and reveal the movie"
-                >
-                  <EyeIcon size={15} /> Give up
-                </button>
-              </div>
+        {/* Nothing to answer until the song starts, so the guess box waits for it. */}
+        {notStarted ? null : (
+          <div className="anim-rise mt-4 border-t border-line pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="min-w-0 leading-tight">
+                <span className="font-display text-2xl font-semibold tabular-nums text-accent-3">{pointsNow(state)}</span> <span className="text-sm font-medium">points</span>
+                <span className="block text-sm tabular-nums text-muted">
+                  {dropIn == null ? "The lowest it goes" : dropIn === 0 ? "Drops next second" : `Drops in ${dropIn}s of song`}
+                </span>
+              </p>
+              <Countdown remainingMs={left} totalMs={totalMs} color={team.color} paused={!running} />
             </div>
-
-            <p className="mt-3 min-h-5 text-sm text-muted" aria-live="polite">
-              {state.clueShown ? (
-                <>
-                  <BulbIcon size={14} className="mr-1 inline align-[-2px] text-accent-3" />
-                  {clue || "No clue for this one, sorry!"}
-                </>
-              ) : (
-                `${wordCount === 1 ? "One word" : `${wordCount} words`} in the movie title`
-              )}
-            </p>
 
             <GuessInput
               guess={guess}
               focusKey={event?.seq}
               id="tune-guess"
               label="Movie name"
-              className="mt-2"
+              className="mt-3"
               disabled={!canGuess}
-              placeholder={notStarted ? "Press play first" : "Name the movie"}
+              placeholder="Name the movie"
               shakeKey={wrongShake ? `miss-${event.seq}` : null}
             />
-            <p className="mt-1.5 px-1 text-xs text-subtle">Spelling is forgiving: Bahubali, Baahubali, both count.</p>
 
-            {state.guesses.length ? (
-              <ul aria-label="Wrong guesses" className="mt-3 flex flex-wrap gap-1.5">
-                {state.guesses.map((g, i) => (
-                  <li
-                    key={`${i}-${g.text}`}
-                    className="chip px-2.5 py-1 text-xs text-muted line-through decoration-miss/70"
-                    style={{ borderColor: selectTeam(state, g.teamId)?.color }}
-                  >
-                    {g.text}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="min-w-0 pl-1 text-sm text-muted" aria-live="polite">
+                {state.clueShown ? clue || "No clue for this one, sorry!" : `${wordCount === 1 ? "One word" : `${wordCount} words`}, any spelling`}
+              </p>
+              <div className="flex shrink-0">
+                {state.clueShown ? null : (
+                  <button type="button" className="btn btn-ghost h-11 px-2.5 text-sm" onClick={() => act(ACTIONS.USE_CLUE)} disabled={!running} aria-label={`Show clue, costs ${CLUE_COST} points`}>
+                    <BulbIcon size={16} /> Clue −{CLUE_COST}
+                  </button>
+                )}
+                <button type="button" className="btn btn-ghost h-11 px-2.5 text-sm" onClick={() => openDialog("giveUp")} disabled={!running} aria-label="Give up this round and reveal the movie">
+                  Give up
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {state.guesses.length ? (
+          <ul aria-label="Wrong guesses" className="mt-3 flex flex-wrap gap-1.5">
+            {state.guesses.map((g, i) => (
+              <li
+                key={`${i}-${g.text}`}
+                className="chip px-2.5 py-1 text-xs text-muted line-through decoration-miss/70"
+                style={{ borderColor: selectTeam(state, g.teamId)?.color }}
+              >
+                {g.text}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       <ConfirmDialog

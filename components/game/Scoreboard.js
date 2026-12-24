@@ -1,4 +1,4 @@
-import { rankTeams, teamInk } from "@/lib/games/core/teams";
+import { rankTeams, teamFill, teamInk } from "@/lib/games/core/teams";
 
 /**
  * Team scoreboard.
@@ -42,15 +42,13 @@ export function Scoreboard({ teams, activeTeamId = null, roundPoints = {}, varia
           <li
             key={team.id}
             aria-current={active ? "true" : undefined}
-            className={`clay clay-sm min-w-0 rounded-2xl px-2.5 py-1.5 transition-[background,outline-color] duration-500 sm:px-3.5 sm:py-3 ${active ? "clay-ring" : ""}`}
-            style={{
-              "--ring": team.color,
-              background: active ? `color-mix(in oklab, ${team.color} 16%, var(--panel))` : "var(--panel)",
-            }}
+            className={`min-w-0 rounded-xl px-2.5 py-1.5 transition-colors duration-300 sm:px-3.5 sm:py-3 ${active ? "" : "box bg-panel"}`}
+            // The team whose turn it is: a solid block of its colour.
+            style={active ? { background: teamFill(team.color), color: teamInk(team.color) } : undefined}
           >
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <span className="size-2 shrink-0 rounded-full sm:size-2.5" style={{ background: team.color }} />
-              <span className={`min-w-0 flex-1 truncate text-xs font-medium sm:text-sm ${active ? "text-foreground" : "text-muted"}`}>
+              <span className="size-2 shrink-0 rounded-full sm:size-2.5" style={{ background: active ? "currentColor" : team.color }} />
+              <span className={`min-w-0 flex-1 truncate text-xs sm:text-sm ${active ? "font-medium" : "font-medium text-muted"}`}>
                 {/* Phones: drop a leading "Team " so the distinctive part of the name fits. */}
                 <span className="sm:hidden" aria-hidden="true">
                   {team.name.replace(/^team\s+(?=\S)/i, "")}
@@ -59,19 +57,18 @@ export function Scoreboard({ teams, activeTeamId = null, roundPoints = {}, varia
               </span>
               {active ? (
                 <span
-                  className="hidden shrink-0 rounded-full px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider sm:inline"
-                  style={{ background: team.color, color: teamInk(team.color) }}
+                  className="hidden shrink-0 rounded-md border-2 border-current px-1.5 text-xs font-semibold sm:inline"
                 >
                   Turn
                 </span>
               ) : null}
             </div>
             <div className="mt-0.5 flex min-w-0 items-baseline justify-between gap-1.5 sm:mt-1">
-              <span key={team.score} className="anim-pop font-display text-lg font-bold tabular-nums tracking-tight sm:text-2xl">
+              <span key={team.score} className="anim-pop font-display text-base font-semibold tabular-nums tracking-tight sm:text-xl">
                 {team.score}
               </span>
               {gained > 0 ? (
-                <span className="truncate text-[0.65rem] font-semibold text-hit tabular-nums sm:text-xs" title="Letter points this round">
+                <span className={`truncate text-xs font-medium tabular-nums sm:text-xs ${active ? "" : "text-hit"}`} title="Letter points this round">
                   +{gained}
                 </span>
               ) : null}
@@ -103,11 +100,11 @@ function RankedScoreboard({ teams, roundPoints }) {
               className="absolute inset-y-0 left-0 transition-[width] duration-700"
               style={{
                 width: `${(team.score / top) * 100}%`,
-                background: `linear-gradient(90deg, color-mix(in oklab, ${team.color} 26%, transparent), transparent)`,
+                background: `color-mix(in oklab, ${team.color} 24%, transparent)`,
               }}
             />
             <div className="relative flex items-center gap-3">
-              <span className="w-6 text-center font-display text-lg font-bold text-subtle tabular-nums">
+              <span className="w-6 text-center font-display text-base font-semibold text-subtle tabular-nums">
                 {tiedWithPrevious ? "=" : index + 1}
               </span>
               <span className="size-3 shrink-0 rounded-full" style={{ background: team.color }} />
@@ -115,13 +112,13 @@ function RankedScoreboard({ teams, roundPoints }) {
               <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
                 <span className="min-w-0 truncate font-medium sm:flex-1">{team.name}</span>
                 {gained > 0 ? (
-                  <span className="text-xs font-semibold text-hit tabular-nums sm:rounded-full sm:bg-hit/15 sm:px-2 sm:py-0.5">
+                  <span className="text-xs font-medium text-hit tabular-nums sm:rounded-full sm:bg-hit/15 sm:px-2 sm:py-0.5">
                     +{gained}
                     <span className="sm:hidden"> this round</span>
                   </span>
                 ) : null}
               </span>
-              <span className="shrink-0 text-right font-display text-2xl font-bold tabular-nums">{team.score}</span>
+              <span className="shrink-0 text-right font-display text-xl font-semibold tabular-nums">{team.score}</span>
             </div>
           </li>
         );

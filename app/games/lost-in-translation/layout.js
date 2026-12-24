@@ -1,15 +1,7 @@
-import { PageTheme } from "@/components/game/PageTheme";
+import { GameTheme, gameViewport } from "@/components/game/GameTheme";
 
-export const viewport = {
-  themeColor: "#eef0f4",
-};
+export const viewport = gameViewport("lost-in-translation");
 
-/** Wraps every screen of the game in its theme (tokens live in app/game-themes.css). */
 export default function Layout({ children }) {
-  return (
-    <div className="game-theme theme-subtitle flex min-h-dvh flex-1 flex-col">
-      <PageTheme name="subtitle" />
-      {children}
-    </div>
-  );
+  return <GameTheme slug="lost-in-translation">{children}</GameTheme>;
 }

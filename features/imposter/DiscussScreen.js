@@ -38,22 +38,22 @@ export function DiscussScreen({ state, dispatch, onEnd }) {
     <RoundShell state={state} teamColor={first.color} onEnd={onEnd} step="Clue time">
       <section className="anim-rise text-center">
         <p className="text-muted">Going round, each player says one word about the secret.</p>
-        <h1 className="mt-2 font-display text-[clamp(1.9rem,7vw,3rem)] font-extrabold leading-tight tracking-tight">
+        <h1 className="mt-2 font-display text-title font-semibold">
           <span style={{ color: teamText(first.color) }}>{first.name}</span> goes first
         </h1>
       </section>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:items-start">
-        <section className="card rounded-[1.75rem] p-4 sm:p-6" aria-labelledby="order-heading">
-          <h2 id="order-heading" className="px-1 font-display text-lg font-bold tracking-tight">
+        <section className="card rounded-2xl p-4 sm:p-6" aria-labelledby="order-heading">
+          <h2 id="order-heading" className="px-1 font-display text-base font-semibold tracking-tight">
             Speaking order
           </h2>
           <ol className="mt-3 grid gap-2 sm:grid-cols-2">
             {order.map((player, i) => (
               <li key={player.id} className="flex items-center gap-3 rounded-2xl bg-surface-strong p-2 pr-3">
                 <TeamBadge color={player.color}>{i + 1}</TeamBadge>
-                <span className="min-w-0 flex-1 truncate font-semibold">{player.name}</span>
-                {i === 0 ? <span className="chip shrink-0 px-2 py-0.5 text-xs font-bold">Starts</span> : null}
+                <span className="min-w-0 flex-1 truncate font-medium">{player.name}</span>
+                {i === 0 ? <span className="chip shrink-0 px-2 py-0.5 text-xs font-semibold">Starts</span> : null}
               </li>
             ))}
           </ol>
@@ -62,7 +62,7 @@ export function DiscussScreen({ state, dispatch, onEnd }) {
           </p>
         </section>
 
-        <section className="card flex flex-col items-center gap-4 rounded-[1.75rem] p-5 text-center sm:p-6" aria-label="Discussion">
+        <section className="card flex flex-col items-center gap-4 rounded-2xl p-5 text-center sm:p-6" aria-label="Discussion">
           {timed ? (
             <>
               <Countdown
@@ -74,7 +74,7 @@ export function DiscussScreen({ state, dispatch, onEnd }) {
                 format="clock"
               />
               {timeUp ? (
-                <p className="font-display text-2xl font-extrabold text-accent-2" aria-live="polite">
+                <p className="font-display text-xl font-semibold text-accent-2" aria-live="polite">
                   Time’s up!
                 </p>
               ) : null}
@@ -102,14 +102,14 @@ export function DiscussScreen({ state, dispatch, onEnd }) {
           <button
             type="button"
             autoFocus={timeUp}
-            className="btn btn-primary h-14 w-full text-base"
+            className="btn btn-primary h-12 w-full text-base"
             onClick={() => dispatch({ type: ACTIONS.GO_TO_VOTE, now: Date.now() })}
           >
             Time to vote <ArrowRightIcon size={18} />
           </button>
           <button
             type="button"
-            className="flex items-center gap-1.5 text-sm font-semibold text-subtle underline-offset-4 hover:text-foreground hover:underline"
+            className="flex items-center gap-1.5 text-sm font-medium text-subtle underline-offset-4 hover:text-foreground hover:underline"
             onClick={() => setConfirmSkip(true)}
           >
             <RefreshIcon size={14} /> Nobody knows the word? Deal a new one

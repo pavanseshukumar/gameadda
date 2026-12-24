@@ -5,6 +5,7 @@ import { TeamSetup } from "@/components/game/TeamSetup";
 import { MultiSelect, Segmented } from "@/components/ui/Controls";
 import { ROUND_OPTIONS, TURN_SECONDS_OPTIONS } from "@/lib/games/dumb-charades/engine";
 import { CHARADES_MOVIES, ERAS, movieIdsIn } from "@/lib/games/dumb-charades/movies";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Only the actor looks", body: "Your team picks an actor. They take the phone, see a Telugu film from 2000 on, and hide the screen." },
@@ -33,22 +34,23 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       startDisabled={noEra}
       onStart={(drafts) => !noEra && onStart(drafts, settings)}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-3.5 sm:gap-6 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-3.5 sm:gap-6 sm:p-6">
         <div>
-          <h2 id="time-heading" className="px-1 font-display text-lg tracking-tight sm:text-xl">
+          <h2 id="time-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
             Time to act
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">How long each actor gets.</p>
-          <Segmented
+          <TimePicker
             labelledBy="time-heading"
             value={settings.turnSeconds}
             onChange={(value) => set("turnSeconds", value)}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: s % 60 ? `${s}s` : `${s / 60} min` }))}
+            options={TURN_SECONDS_OPTIONS}
+            format={(s) => (s % 60 ? `${s}s` : `${s / 60} min`)}
           />
         </div>
 
         <div>
-          <h2 id="rounds-heading" className="px-1 font-display text-lg tracking-tight sm:text-xl">
+          <h2 id="rounds-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
             Rounds
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">Every team acts once per round.</p>
@@ -61,7 +63,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
         </div>
 
         <div>
-          <h2 className="px-1 font-display text-lg tracking-tight sm:text-xl">Which years?</h2>
+          <h2 className="px-1 font-display text-base tracking-tight sm:text-lg">Which years?</h2>
           <p className="mb-3 px-1 text-sm text-muted">{noEra ? "Pick at least one." : `${pool} films in the mix.`}</p>
           <MultiSelect
             label="Which years"
@@ -71,7 +73,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
             className="grid-cols-1 sm:grid-cols-3"
           />
           {noEra ? (
-            <p role="alert" className="mt-2 px-1 text-sm font-semibold text-miss">
+            <p role="alert" className="mt-2 px-1 text-sm font-medium text-miss">
               Pick at least one.
             </p>
           ) : null}

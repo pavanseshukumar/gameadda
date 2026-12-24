@@ -6,6 +6,7 @@ import { MultiSelect, Segmented } from "@/components/ui/Controls";
 import { ROUND_OPTIONS, TURN_SECONDS_OPTIONS, WORDS_PER_TURN_OPTIONS } from "@/lib/games/head-rush/engine";
 import { HEAD_RUSH_CATEGORIES, HEAD_RUSH_WORDS, wordIdsIn } from "@/lib/games/head-rush/words";
 import { KIDS_CATEGORIES, KIDS_WORDS } from "@/lib/games/head-rush/kids-words";
+import { TimePicker } from "@/components/ui/TimePicker";
 
 const RULES = [
   { title: "Phone on your forehead", body: "One player per team holds the phone to their forehead, screen facing out, without peeking." },
@@ -50,22 +51,22 @@ export function SetupScreen({ kids = false, initialTeams, initialSettings, onSta
       startDisabled={noCategory}
       onStart={(drafts) => !noCategory && onStart(drafts, settings)}
     >
-      <section className="card flex flex-col gap-5 rounded-[1.75rem] p-3.5 sm:gap-6 sm:p-6">
+      <section className="card flex flex-col gap-5 rounded-2xl p-3.5 sm:gap-6 sm:p-6">
         <div>
-          <h2 id="time-heading" className="px-1 font-display text-lg tracking-tight sm:text-xl">
+          <h2 id="time-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
             Time per turn
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">How long each guesser gets.</p>
-          <Segmented
+          <TimePicker
             labelledBy="time-heading"
             value={settings.turnSeconds}
             onChange={(value) => set("turnSeconds", value)}
-            options={TURN_SECONDS_OPTIONS.map((s) => ({ value: s, label: `${s}s` }))}
+            options={TURN_SECONDS_OPTIONS}
           />
         </div>
 
         <div>
-          <h2 id="words-heading" className="px-1 font-display text-lg tracking-tight sm:text-xl">
+          <h2 id="words-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
             Words per turn
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">The turn ends early if a team gets through them all.</p>
@@ -78,7 +79,7 @@ export function SetupScreen({ kids = false, initialTeams, initialSettings, onSta
         </div>
 
         <div>
-          <h2 id="rounds-heading" className="px-1 font-display text-lg tracking-tight sm:text-xl">
+          <h2 id="rounds-heading" className="px-1 font-display text-base tracking-tight sm:text-lg">
             Rounds
           </h2>
           <p className="mb-3 px-1 text-sm text-muted">Every team plays one turn per round.</p>
@@ -91,7 +92,7 @@ export function SetupScreen({ kids = false, initialTeams, initialSettings, onSta
         </div>
 
         <div>
-          <h2 className="px-1 font-display text-lg tracking-tight sm:text-xl">Word categories</h2>
+          <h2 className="px-1 font-display text-base tracking-tight sm:text-lg">Word categories</h2>
           <p className="mb-3 px-1 text-sm text-muted">
             {noCategory ? "Pick at least one." : `${poolSize} words in the mix. The category shows above each word.`}
           </p>
@@ -103,7 +104,7 @@ export function SetupScreen({ kids = false, initialTeams, initialSettings, onSta
             className="grid-cols-2 sm:grid-cols-3"
           />
           {noCategory ? (
-            <p role="alert" className="mt-2 px-1 text-sm font-semibold text-miss">
+            <p role="alert" className="mt-2 px-1 text-sm font-medium text-miss">
               Pick at least one category.
             </p>
           ) : null}

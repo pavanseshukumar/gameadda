@@ -24,8 +24,8 @@ export function CountdownRing({ remainingMs, durationMs, paused }) {
       aria-label={done ? "Time’s up" : `${seconds} seconds left`}
     >
       <svg viewBox="0 0 200 200" className="size-full -rotate-90">
-        <circle cx="100" cy="100" r={r + 9} fill="#fffdf8" stroke="#1b2140" strokeWidth="3.5" />
-        <circle cx="100" cy="100" r={r} fill="none" stroke="#f3e9d6" strokeWidth="13" />
+        <circle cx="100" cy="100" r={r + 9} fill="#ffffff" stroke="#17132e" strokeWidth="3.5" />
+        <circle cx="100" cy="100" r={r} fill="none" stroke="#c3e6f9" strokeWidth="13" />
         <circle
           cx="100"
           cy="100"
@@ -41,7 +41,7 @@ export function CountdownRing({ remainingMs, durationMs, paused }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         {done ? (
-          <span className="text-center font-display text-[clamp(3rem,14vw,4.5rem)] leading-[0.9] font-extrabold tracking-tight text-coral-deep animate-pop-in">
+          <span className="text-center font-display text-[clamp(3rem,14vw,4.5rem)] leading-[0.9] font-semibold tracking-tight text-coral-deep animate-pop-in">
             Time’s
             <br />
             up!
@@ -51,14 +51,14 @@ export function CountdownRing({ remainingMs, durationMs, paused }) {
             <span
               key={urgent ? seconds : "steady"}
               className={cn(
-                "font-display leading-none font-extrabold tracking-tighter tabular-nums",
+                "font-display leading-none font-semibold tracking-tighter tabular-nums",
                 seconds >= 60 ? "text-[clamp(4.5rem,22vw,8rem)]" : "text-[clamp(6.5rem,34vw,12rem)]",
                 urgent && "text-coral-deep animate-pop-in",
               )}
             >
               {label}
             </span>
-            <span className="mt-1 text-sm font-bold tracking-[0.2em] text-ink-muted uppercase">
+            <span className="mt-1 text-sm font-semibold text-ink-muted">
               {paused ? "Paused" : urgent ? "Hurry!" : "Draw!"}
             </span>
           </>

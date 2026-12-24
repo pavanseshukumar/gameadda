@@ -77,13 +77,13 @@ export function MovieSearch({ pool, guessedIds, disabled, onPick, ref: inputRef 
         onKeyDown={onKeyDown}
         disabled={disabled || loading}
         placeholder={loading ? "Loading movies…" : "Type a Telugu movie…"}
-        className="h-12 w-full field px-4 text-base font-medium sm:h-14 sm:text-lg"
+        className="h-12 w-full field px-4 text-base font-medium"
       />
       {results.length ? (
         <ul
           id={listId}
           role="listbox"
-          className="sheet-panel absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl p-1.5 shadow-2xl"
+          className="sheet-panel absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl p-1.5"
         >
           {results.map((movie, i) => {
             const guessed = guessedIds.has(movie.id);

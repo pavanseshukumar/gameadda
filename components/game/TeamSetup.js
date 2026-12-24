@@ -77,23 +77,23 @@ export function TeamSetup({
   const setTeamCount = (count) => (count > drafts.length ? addTeam() : removeTeam(drafts[drafts.length - 1].id));
 
   return (
-    <GameShell teamColor={colorFor(0)}>
-      <section className="anim-rise pt-2 sm:pt-10">
-        <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-accent-2 sm:text-sm">{eyebrow}</p>
-        <h1 className="mt-1 font-display text-[clamp(2.1rem,10vw,4.75rem)] font-extrabold leading-[0.95] tracking-[-0.03em] sm:mt-2">
+    <GameShell gameBar teamColor={colorFor(0)}>
+      <section className="anim-rise pt-2 sm:pt-6">
+        <p className="font-display text-xs font-semibold text-accent-2 sm:text-sm">{eyebrow}</p>
+        <h1 className="mt-1 font-title text-title font-semibold sm:mt-2">
           {title}
         </h1>
-        <p className="mt-2 max-w-md text-[0.9375rem] leading-snug text-muted sm:mt-4 sm:text-lg">{intro}</p>
+        <p className="mt-2 max-w-md text-sm leading-snug text-muted sm:mt-4 sm:text-base">{intro}</p>
       </section>
 
       <form
-        className="mt-5 flex flex-1 flex-col gap-4 sm:mt-10 sm:gap-6"
+        className="mt-5 flex flex-1 flex-col gap-4 sm:mt-6 sm:gap-6"
         onSubmit={(event) => {
           event.preventDefault();
           onStart(solo ? [{ id: 1, name: soloName.trim() || SOLO_NAME }] : drafts);
         }}
       >
-        <section className="card rounded-[1.75rem] p-3.5 sm:p-6" aria-labelledby="teams-heading">
+        <section className="card rounded-2xl p-3.5 sm:p-6" aria-labelledby="teams-heading">
           {allowSolo ? (
             <Segmented
               label="Who's playing"
@@ -109,7 +109,7 @@ export function TeamSetup({
 
           {solo ? (
             <>
-              <h2 id="teams-heading" className="px-1 font-display text-lg font-bold tracking-tight sm:text-xl">
+              <h2 id="teams-heading" className="px-1 font-display text-base font-semibold tracking-tight sm:text-lg">
                 Player
               </h2>
               <p className="px-1 text-sm text-muted">{soloNote}</p>
@@ -125,14 +125,14 @@ export function TeamSetup({
                   autoComplete="off"
                   placeholder={SOLO_NAME}
                   onChange={(event) => setSoloName(event.target.value)}
-                  className="h-9 min-w-0 flex-1 bg-transparent text-base font-semibold sm:h-10 sm:text-lg outline-none placeholder:text-subtle"
+                  className="h-9 min-w-0 flex-1 bg-transparent text-base font-medium sm:h-10 outline-none placeholder:text-subtle"
                 />
               </div>
             </>
           ) : (
             <>
               <div className="flex items-center justify-between gap-4 px-1">
-                <h2 id="teams-heading" className="font-display text-lg font-bold tracking-tight sm:text-xl">
+                <h2 id="teams-heading" className="font-display text-base font-semibold tracking-tight sm:text-lg">
                   {words.title}
                 </h2>
                 <Stepper value={drafts.length} min={MIN_TEAMS} max={max} onChange={setTeamCount} label={`Number of ${words.many}`} unit={words.many} />
@@ -152,7 +152,7 @@ export function TeamSetup({
                       autoComplete="off"
                       placeholder={nameFor(index)}
                       onChange={(event) => rename(draft.id, event.target.value)}
-                      className="h-9 min-w-0 flex-1 bg-transparent text-base font-semibold sm:h-10 sm:text-lg outline-none placeholder:text-subtle"
+                      className="h-9 min-w-0 flex-1 bg-transparent text-base font-medium sm:h-10 outline-none placeholder:text-subtle"
                     />
                     <button
                       type="button"
@@ -171,7 +171,7 @@ export function TeamSetup({
                 <button
                   type="button"
                   onClick={addTeam}
-                  className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong font-display font-bold text-muted transition hover:border-accent hover:text-foreground sm:mt-2.5 sm:h-14"
+                  className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong font-display font-semibold text-muted transition hover:border-accent hover:text-foreground sm:mt-2.5"
                 >
                   <PlusIcon size={18} strokeWidth={3} /> Add {words.one}
                 </button>
@@ -185,18 +185,18 @@ export function TeamSetup({
         {typeof children === "function" ? children(solo) : children}
 
         {/* Phones: one compact card of numbered rules. Wider screens: three cards side by side. */}
-        <section aria-labelledby="rules-heading" className="rules card rounded-[1.75rem] p-3.5">
-          <h2 id="rules-heading" className="px-1 pb-1 font-display text-lg font-bold tracking-tight sm:sr-only">
+        <section aria-labelledby="rules-heading" className="rules card rounded-2xl p-3.5">
+          <h2 id="rules-heading" className="px-1 pb-1 font-display text-base font-semibold tracking-tight sm:sr-only">
             How to play
           </h2>
           <ol className="flex flex-col divide-y divide-line sm:grid sm:grid-cols-3 sm:gap-3 sm:divide-y-0">
             {(typeof rules === "function" ? rules(solo) : rules).map((rule, i) => (
               <li key={rule.title} className="rule-item flex gap-3 px-1 py-2.5">
-                <span className="clay-color clay-sm inline-grid size-7 shrink-0 place-items-center rounded-full bg-[var(--select-bg)] font-display text-sm font-bold text-[var(--select-fg)]" style={{ "--tint": "var(--select-bg)" }}>
+                <span className="inline-grid size-7 shrink-0 place-items-center rounded-full bg-[var(--select-bg)] font-display text-sm font-semibold text-[var(--select-fg)]" style={{ "--tint": "var(--select-bg)" }}>
                   {i + 1}
                 </span>
                 <div className="min-w-0">
-                  <p className="font-display font-bold leading-tight sm:mt-2">{rule.title}</p>
+                  <p className="font-display font-semibold leading-tight sm:mt-2">{rule.title}</p>
                   <p className="mt-0.5 text-sm leading-snug text-muted sm:mt-1 sm:leading-relaxed">{rule.body}</p>
                 </div>
               </li>
@@ -205,7 +205,7 @@ export function TeamSetup({
         </section>
 
         <div className="cta-bar mt-auto">
-          <button type="submit" className="btn btn-primary h-14 w-full text-base sm:h-16 sm:text-lg" disabled={startDisabled}>
+          <button type="submit" className="btn btn-primary h-12 w-full text-base" disabled={startDisabled}>
             {startLabel ?? "Start game"} <ArrowRightIcon size={20} />
           </button>
         </div>

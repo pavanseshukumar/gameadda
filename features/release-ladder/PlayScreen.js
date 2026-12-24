@@ -47,7 +47,7 @@ export function PlayScreen({ state, dispatch }) {
       teamColor={team.color}
       right={
         <>
-          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-semibold tabular-nums">
+          <span className="mr-0.5 whitespace-nowrap chip px-3 py-1.5 text-sm font-medium tabular-nums">
             <span className="hidden min-[360px]:inline">Round </span>
             {state.round}
           </span>
@@ -76,7 +76,7 @@ export function PlayScreen({ state, dispatch }) {
           <p className="mt-2 text-sm text-muted">
             {state.ladder.length} Telugu movies, all mixed up. Put them in release order, oldest at the top.
           </p>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-subtle">
+          <p className="mt-3 text-xs font-medium text-subtle">
             {SLOT_POINTS} a movie · +{PERFECT_BONUS} for a perfect ladder
           </p>
         </ReadyCard>
@@ -94,7 +94,7 @@ export function PlayScreen({ state, dispatch }) {
           </section>
 
           <div className="cta-bar mt-auto pt-5">
-            <button type="button" className="btn btn-primary h-14 w-full text-base sm:h-16 sm:text-lg" onClick={() => act(ACTIONS.LOCK_IN)}>
+            <button type="button" className="btn btn-primary h-12 w-full text-base" onClick={() => act(ACTIONS.LOCK_IN)}>
               Lock it in <ArrowRightIcon size={20} />
             </button>
           </div>
