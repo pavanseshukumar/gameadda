@@ -10,7 +10,8 @@
     "lint": "eslint",
     "tmdb": "node scripts/fetch-tmdb.mjs",
     "songs": "node scripts/fetch-itunes.mjs",
-    "cricket": "node scripts/fetch-cricsheet.mjs"
+    "cricket": "node scripts/fetch-cricsheet.mjs",
+    "previews": "node scripts/link-previews.mjs"
   },
   "dependencies": {
     "lucide-react": "1.61.0",
