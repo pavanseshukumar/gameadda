@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { TeamSetup } from "@/components/game/TeamSetup";
+import { useNight } from "@/lib/games/game-night/useNight";
 import { Segmented } from "@/components/ui/Controls";
-import { GUESS_POINTS, SONGS_PER_TEAM_OPTIONS, STEAL_POINTS, TURN_SECONDS_OPTIONS } from "@/lib/games/hum-it/engine";
+import { DEFAULT_SETTINGS, GUESS_POINTS, SONGS_PER_TEAM_OPTIONS, STEAL_POINTS, TURN_SECONDS_OPTIONS } from "@/lib/games/hum-it/engine";
 import { HUM_SONGS } from "@/lib/games/hum-it/songs";
 import { TimePicker } from "@/components/ui/TimePicker";
 
@@ -18,7 +19,8 @@ const RULES = [
 
 export function SetupScreen({ initialTeams, initialSettings, onStart }) {
   const [turnSeconds, setTurnSeconds] = useState(initialSettings.turnSeconds);
-  const [songsPerTeam, setSongsPerTeam] = useState(initialSettings.songsPerTeam);
+  const [songsPerTeam, setSongsPerTeam] = useState(SONGS_PER_TEAM_OPTIONS.includes(initialSettings.songsPerTeam) ? initialSettings.songsPerTeam : DEFAULT_SETTINGS.songsPerTeam);
+  const { turns } = useNight();
 
   return (
     <TeamSetup
@@ -32,7 +34,7 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
       rules={RULES}
       initialTeams={initialTeams}
       soloNote="One group: take turns humming and see how many you get."
-      onStart={(drafts) => onStart(drafts, { turnSeconds, songsPerTeam })}
+      onStart={(drafts) => onStart(drafts, { turnSeconds, songsPerTeam: turns ?? songsPerTeam })}
     >
       <section className="card flex flex-col gap-6 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
@@ -50,21 +52,23 @@ export function SetupScreen({ initialTeams, initialSettings, onStart }) {
             className="w-full sm:w-auto sm:min-w-80"
           />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-          <div>
-            <h2 id="songs-heading" className="font-display text-lg font-semibold tracking-tight">
-              Songs per team
-            </h2>
-            <p className="text-sm text-muted">Teams take turns; take turns humming inside the team too.</p>
+        {turns ? null : (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div>
+              <h2 id="songs-heading" className="font-display text-lg font-semibold tracking-tight">
+                Songs per team
+              </h2>
+              <p className="text-sm text-muted">Teams take turns; take turns humming inside the team too.</p>
+            </div>
+            <Segmented
+              labelledBy="songs-heading"
+              value={songsPerTeam}
+              onChange={setSongsPerTeam}
+              options={SONGS_PER_TEAM_OPTIONS.map((n) => ({ value: n, label: String(n) }))}
+              className="w-full sm:w-auto sm:min-w-64"
+            />
           </div>
-          <Segmented
-            labelledBy="songs-heading"
-            value={songsPerTeam}
-            onChange={setSongsPerTeam}
-            options={SONGS_PER_TEAM_OPTIONS.map((n) => ({ value: n, label: String(n) }))}
-            className="w-full sm:w-auto sm:min-w-64"
-          />
-        </div>
+        )}
       </section>
     </TeamSetup>
   );

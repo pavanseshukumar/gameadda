@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { Confetti } from "@/components/game/Confetti";
 import { GameShell } from "@/components/game/GameShell";
+import { RoundActions } from "@/components/game/RoundActions";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
 import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, STAGE_COUNT, selectTeam } from "@/lib/games/pixel-poster/engine";
 
@@ -95,20 +95,14 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound, loadingNext,
         </p>
       ) : null}
 
-      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-        <button
-          type="button"
-          autoFocus
-          className="btn btn-primary h-12 text-base sm:flex-1"
-          onClick={onNextRound}
-          disabled={loadingNext}
-        >
-          {loadingNext ? "Finding a poster…" : "Next round"} <ArrowRightIcon size={20} />
-        </button>
-        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
-          <FlagIcon size={18} /> Finish game
-        </button>
-      </div>
+      <RoundActions
+        state={state}
+        onNext={onNextRound}
+        loading={loadingNext}
+        loadingLabel="Finding a poster…"
+        onFinish={() => setConfirmEnd(true)}
+        onEnd={() => dispatch({ type: ACTIONS.END_GAME })}
+      />
 
       <ConfirmDialog
         open={confirmEnd}

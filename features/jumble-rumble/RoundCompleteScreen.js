@@ -5,8 +5,8 @@ import { Scoreboard } from "@/components/game/Scoreboard";
 import { AnswerSlots } from "@/components/game/AnswerSlots";
 import { Confetti } from "@/components/game/Confetti";
 import { GameShell } from "@/components/game/GameShell";
+import { RoundActions } from "@/components/game/RoundActions";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { ArrowRightIcon, FlagIcon } from "@/components/ui/icons";
 import { teamText } from "@/lib/games/core/teams";
 import { ACTIONS, BASE_POINTS, selectMovie, selectTeam } from "@/lib/games/jumble-rumble/engine";
 import { answerWords } from "@/lib/games/jumble-rumble/movies";
@@ -72,19 +72,12 @@ export function RoundCompleteScreen({ state, dispatch, onNextRound }) {
         <Scoreboard variant="ranked" teams={state.teams} roundPoints={solved ? { [winner.id]: result.points } : {}} />
       </section>
 
-      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row-reverse">
-        <button
-          type="button"
-          autoFocus
-          className="btn btn-primary h-12 text-base sm:flex-1"
-          onClick={onNextRound}
-        >
-          Next round <ArrowRightIcon size={20} />
-        </button>
-        <button type="button" className="btn btn-secondary h-12 px-8 text-base" onClick={() => setConfirmEnd(true)}>
-          <FlagIcon size={18} /> Finish game
-        </button>
-      </div>
+      <RoundActions
+        state={state}
+        onNext={onNextRound}
+        onFinish={() => setConfirmEnd(true)}
+        onEnd={() => dispatch({ type: ACTIONS.END_GAME })}
+      />
 
       <ConfirmDialog
         open={confirmEnd}

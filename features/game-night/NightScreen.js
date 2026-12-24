@@ -12,6 +12,7 @@ import { ArrowRightIcon, RefreshIcon, TrophyIcon } from "@/components/ui/icons";
 import { startFresh } from "@/lib/games/core/createPersistentStore";
 import { teamInk, teamText } from "@/lib/games/core/teams";
 import { ACTIONS, PHASES, currentSlug, isDouble, selectChampions, selectTotals } from "@/lib/games/game-night/engine";
+import { turnsFor, turnsText } from "@/lib/games/game-night/turns";
 import { findGame } from "@/lib/games/registry";
 import { GameTile } from "./GameTile";
 
@@ -67,7 +68,7 @@ export function NightScreen({ night, dispatch }) {
           <div className="flex items-center gap-4">
             <GameTile game={next} className="w-24 sm:w-32" />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-accent-3">{isDouble(night) ? "Last game, double points" : "Up next"}</p>
+              <p className="text-sm font-medium text-accent-3">{isDouble(night) ? "Last game, double points" : "Up next"} · {turnsText(slug, turnsFor(night.turns, slug))}</p>
               <h2 id="next-heading" className="font-display text-xl font-semibold leading-tight sm:text-2xl">
                 {next.title}
               </h2>
@@ -121,7 +122,7 @@ export function NightScreen({ night, dispatch }) {
                         <span className="text-subtle">Nobody scored</span>
                       )
                     ) : (
-                      <span className="text-subtle">{g === slug ? "Up next" : "To play"}</span>
+                      <span className="text-subtle">{turnsText(g, turnsFor(night.turns, g))}</span>
                     )}
                   </span>
                 </span>

@@ -18,7 +18,7 @@ export function GameNight() {
     );
   }
   if (night.phase === PHASES.SETUP) {
-    return <SetupScreen night={night} onStart={(teams, games, finale) => dispatch({ type: ACTIONS.START_NIGHT, teams, games, finale })} />;
+    return <SetupScreen night={night} onStart={(setup) => dispatch({ type: ACTIONS.START_NIGHT, ...setup })} />;
   }
   return <NightScreen night={night} dispatch={dispatch} />;
 }

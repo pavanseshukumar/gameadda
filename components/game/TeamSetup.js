@@ -8,6 +8,7 @@ import { useNight } from "@/lib/games/game-night/useNight";
 import { ArrowRightIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import { Segmented, Stepper } from "@/components/ui/Controls";
 import { GameShell } from "./GameShell";
+import { TurnsPicker } from "./TurnsPicker";
 import { TeamBadge } from "./TeamBadge";
 
 const SOLO_NAME = "You";
@@ -61,7 +62,7 @@ export function TeamSetup({
   const [drafts, setDrafts] = useState(() => namedDrafts(kind, { from: initialTeams, min: MIN_TEAMS, max, nameFor }));
   const [soloChoice, setSolo] = useState(initialTeams?.length === 1);
   // Part of a game night: the night's teams play, so there's nobody to set up here.
-  const { night, dispatch: nightDispatch, slug, current: atNight } = useNight();
+  const { night, dispatch: nightDispatch, slug, current: atNight, turns } = useNight();
   const solo = !atNight && allowSolo && soloChoice;
   const [soloName, setSoloName] = useState(
     () => namedDrafts("solo", { from: initialTeams?.length === 1 ? initialTeams : undefined, min: 1, max: 1, nameFor: soloNameFor })[0].name,
@@ -143,6 +144,9 @@ export function TeamSetup({
                   </li>
                 ))}
               </ul>
+              <div className="mt-4 px-1">
+                <TurnsPicker slug={slug} title="this game" value={turns} onChange={(n) => nightDispatch({ type: NIGHT.SET_TURNS, slug, turns: n })} />
+              </div>
             </>
           ) : solo ? (
             <>

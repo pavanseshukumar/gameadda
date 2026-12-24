@@ -19,6 +19,8 @@ import {
 import { drawQuestion } from "@/lib/games/music-quiz/pool";
 import { TeamSetup } from "@/components/game/TeamSetup";
 import { GameShell } from "@/components/game/GameShell";
+import { TurnsLeft } from "@/components/game/RoundActions";
+import { useTurnsLeft } from "@/lib/games/game-night/useNight";
 import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
 import { Countdown } from "@/components/game/Countdown";
@@ -157,6 +159,11 @@ function Play({ state, dispatch, copy, busy, error, onNext }) {
     setHeard(0);
   }
 
+  // Game night: a set number of turns, then the results.
+  const turnsToGo = useTurnsLeft((state.round - 1) * state.teams.length + state.turnInRound + 1, state.teams.length);
+  const last = turnsToGo === 0;
+  const moveOn = () => (last ? dispatch({ type: ACTIONS.END_GAME }) : onNext());
+
   const start = () => dispatch({ type: ACTIONS.START, now: Date.now() });
   const choose = (choice) => dispatch({ type: ACTIONS.CHOOSE, choice, now: Date.now() });
 
@@ -171,7 +178,7 @@ function Play({ state, dispatch, copy, busy, error, onNext }) {
     if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable], button")) return;
     if (state.phase === PHASES.READY && e.key === "Enter") startRef.current?.();
     else if (playing && /^[1-4]$/.test(e.key) && q.options[Number(e.key) - 1]) choose(q.options[Number(e.key) - 1]);
-    else if (answered && e.key === "Enter" && !busy) onNext();
+    else if (answered && e.key === "Enter" && !busy) moveOn();
   });
   useEffect(() => {
     const handler = (e) => onKeyDown(e);
@@ -281,14 +288,19 @@ function Play({ state, dispatch, copy, busy, error, onNext }) {
               {error}
             </p>
           ) : null}
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row-reverse">
-            <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={onNext} disabled={busy}>
-              <span className="min-w-0 truncate">{busy ? "Finding a song…" : next ? `Next: ${next.name}` : solo ? "Next song" : `Start round ${state.round + 1}`}</span>
+          <div className="mt-4">
+            <TurnsLeft left={turnsToGo} />
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row-reverse">
+            <button type="button" autoFocus className="btn btn-primary h-12 text-base sm:flex-1" onClick={moveOn} disabled={busy}>
+              <span className="min-w-0 truncate">{busy ? "Finding a song…" : last ? "See results" : next ? `Next: ${next.name}` : solo ? "Next song" : `Start round ${state.round + 1}`}</span>
               {busy ? null : <ArrowRightIcon size={20} />}
             </button>
-            <button type="button" className="btn btn-secondary h-12 px-6 text-base" onClick={() => setConfirmEnd(true)}>
-              <FlagIcon size={18} /> Finish game
-            </button>
+            {last ? null : (
+              <button type="button" className="btn btn-secondary h-12 px-6 text-base" onClick={() => setConfirmEnd(true)}>
+                <FlagIcon size={18} /> Finish game
+              </button>
+            )}
           </div>
         </section>
       ) : null}
