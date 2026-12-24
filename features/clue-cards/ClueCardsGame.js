@@ -13,6 +13,8 @@ import { Scoreboard } from "@/components/game/Scoreboard";
 import { TurnIndicator } from "@/components/game/TurnIndicator";
 import { ReadyCard } from "@/components/game/ReadyCard";
 import { Countdown } from "@/components/game/Countdown";
+import { FeedbackToast } from "@/components/game/FeedbackToast";
+import { GuessInput, useTypedGuess } from "@/components/game/TypedGuess";
 import { FinalResults } from "@/components/game/FinalResults";
 import { Confetti } from "@/components/game/Confetti";
 import { EndGameButton } from "@/components/game/EndGameButton";
@@ -33,6 +35,8 @@ import { TimePicker } from "@/components/ui/TimePicker";
  *     answerLabel: string,    "The song was", "The dialogue"
  *     cardIcon: string,       emoji on the card
  *     sayIt: string,          prompt while the clues are up
+ *     guessLabel?: string,    the answer box, when the game is typed (`game.typed`)
+ *     guessPlaceholder?: string,
  *     leadClue?: boolean,     show the first clue big, in quotes (Lost in Translation's translated title)
  *     deckTitle?: string,     heading and hint for the deck choice, when the game has `decks`
  *     deckHint?: string,
@@ -138,12 +142,21 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
     act(ACTIONS.JUDGE, { got: name === card.answer });
   };
 
+  // Typed games: the answer box, until the last clue's names replace it.
+  const typing = game.typed && playing && !choices;
+  const guess = useTypedGuess({
+    enabled: typing,
+    resetKey: `${state.round}-${state.activeTeamIndex}-${state.cardId}`,
+    onSubmit: (text) => act(ACTIONS.GUESS, { text, now: Date.now() }),
+  });
+  const event = state.lastEvent;
+
   const timedOut = timed && left <= 0;
   useEffect(() => {
     if (timedOut) dispatch({ type: ACTIONS.TIME_UP, now: Date.now() });
   }, [timedOut, dispatch]);
 
-  // Laptop keys: Enter starts / shows the answer / moves on; C for another clue; 1–4 picks a name; Y / N to judge.
+  // Laptop keys: Enter starts / shows the answer (not in typed games) / moves on; C for another clue; 1–4 picks a name; Y / N to judge.
   const onKeyDown = useEffectEvent((e) => {
     if (confirmEnd || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable], button")) return;
@@ -152,7 +165,7 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
     else if (playing && k === "c") act(ACTIONS.MORE_CLUE);
     else if (choices) {
       if (choices[Number(k) - 1]) choose(choices[Number(k) - 1]);
-    } else if (playing && k === "enter") act(ACTIONS.SHOW_ANSWER);
+    } else if (playing && !game.typed && k === "enter") act(ACTIONS.SHOW_ANSWER);
     else if (state.phase === PHASES.JUDGING && (k === "y" || k === "n")) act(ACTIONS.JUDGE, { got: k === "y" });
     else if (state.phase === PHASES.RESULT && k === "enter") act(turnsToGo === 0 ? ACTIONS.END_GAME : ACTIONS.NEXT_TURN, { seed: Math.random() });
   });
@@ -177,6 +190,8 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
         </>
       }
     >
+      {game.typed ? <FeedbackToast message={guessFeedback(event)} /> : null}
+
       <Scoreboard teams={state.teams} activeTeamId={state.phase === PHASES.RESULT ? null : team.id} roundPoints={roundPoints} />
 
       {state.phase === PHASES.READY ? (
@@ -269,6 +284,35 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
                 </li>
               ))}
             </ul>
+          ) : typing ? (
+            <div className="mt-4">
+              <GuessInput
+                guess={guess}
+                focusKey={`${event?.seq}-${state.cluesShown}`}
+                id="clue-card-guess"
+                label={copy.guessLabel}
+                placeholder={copy.guessPlaceholder}
+                shakeKey={event?.type === "wrong" ? `miss-${event.seq}` : null}
+                className="max-w-none!"
+              />
+              {state.guesses.length ? (
+                <ul aria-label="Wrong guesses" className="mt-3 flex flex-wrap gap-1.5">
+                  {state.guesses.map((text, i) => (
+                    <li key={`${i}-${text}`} className="chip max-w-full truncate px-2.5 py-1 text-xs text-muted line-through decoration-miss/70">
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => act(ACTIONS.MORE_CLUE)}>
+                  {copy.nextStep ?? "Next clue"} · {CLUE_POINTS[state.cluesShown]}
+                </button>
+                <button type="button" className="btn btn-secondary h-12 text-base" onClick={() => act(ACTIONS.GIVE_UP)}>
+                  <EyeIcon size={18} /> Give up
+                </button>
+              </div>
+            </div>
           ) : playing ? (
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button
@@ -317,6 +361,13 @@ function Play({ state, dispatch, game, copy, Media, ReadyNote }) {
 }
 
 /* ------------------------------------------------------------------ */
+
+/** The toast after a typed guess that didn't settle the card. */
+function guessFeedback(event) {
+  if (event?.type === "wrong") return { id: event.seq, tone: "miss", title: `Not “${event.guess}”`, detail: "Keep guessing!" };
+  if (event?.type === "unclear") return { id: event.seq, tone: "info", title: `Which “${event.guess}”?`, detail: "Type the full name" };
+  return null;
+}
 
 /** Teams' turns done, counting the one on screen. */
 const turnsPlayed = (state) => (state.round - 1) * state.teams.length + state.turnInRound + 1;

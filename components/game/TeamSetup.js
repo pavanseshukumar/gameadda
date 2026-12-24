@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { MAX_TEAMS, MIN_TEAMS, defaultTeamName, teamColor } from "@/lib/games/core/teams";
 import { addDraft, fillNames, namedDrafts, saveNames } from "@/lib/games/core/names";
 import { ACTIONS as NIGHT } from "@/lib/games/game-night/engine";
@@ -22,6 +22,10 @@ const TEAM_WORDS = { one: "team", many: "teams", title: "Teams", full: "Six team
  * player name in solo), rules and an optional game-specific settings section (`children`).
  * In solo, `onStart` gets a single draft. Names people type are remembered on this
  * device and open every other game too (lib/games/core/names.js).
+ *
+ * On a game night there's nothing left to choose once Play is tapped on the night's screen,
+ * so the game starts by itself, with its last settings. The screen only shows if that fails
+ * (no internet for a poster), or when it's opened for the rules and settings.
  *
  * @param {{
  *   eyebrow: string,
@@ -93,6 +97,34 @@ export function TeamSetup({
     saveNames(kind, named, nameFor);
     onStart(named);
   };
+
+  const [openFailed, setOpenFailed] = useState(false);
+  const opening = atNight && night.started && !openFailed;
+  const opened = useRef(false);
+  const open = useEffectEvent(async () => {
+    if (opened.current) return;
+    opened.current = true;
+    try {
+      await start();
+    } finally {
+      // A game that did start has replaced this screen by now.
+      setOpenFailed(true);
+    }
+  });
+  useEffect(() => {
+    if (opening && !startDisabled) open();
+  }, [opening, startDisabled]);
+
+  if (opening) {
+    return (
+      <GameShell gameBar teamColor={colorFor(0)}>
+        <div className="grid flex-1 place-items-center" role="status">
+          <span className="sr-only">Starting the game…</span>
+          <span className="size-10 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
+        </div>
+      </GameShell>
+    );
+  }
 
   // The stepper adds or removes the last team, one at a time.
   const setTeamCount = (count) => (count > drafts.length ? addTeam() : removeTeam(drafts[drafts.length - 1].id));

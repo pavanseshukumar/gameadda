@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Confetti } from "@/components/game/Confetti";
@@ -20,6 +20,9 @@ import { GameTile } from "./GameTile";
 export function NightScreen({ night, dispatch }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(null);
+  // Play was tapped and the game's page is loading. Next keeps this page mounted but hidden: hiding clears it.
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => () => setLeaving(false), []);
   const finished = night.phase === PHASES.FINISHED;
   const totals = selectTotals(night);
   const champions = finished ? selectChampions(night) : [];
@@ -28,9 +31,19 @@ export function NightScreen({ night, dispatch }) {
   const next = slug ? findGame(slug) : null;
   const last = night.results.at(-1);
 
-  const play = () => {
+  const resuming = night.started && !leaving;
+
+  /** `setup`: stop at the game's own setup screen, for its rules and settings, instead of starting it. */
+  const play = ({ setup = false } = {}) => {
     // A game left half-played before the night starts over; one already begun tonight resumes.
-    if (!night.started) startFresh(`gameadda:${slug}`);
+    if (!night.started) {
+      startFresh(`gameadda:${slug}`);
+      // The game's setup screen (TeamSetup) sees this and starts by itself.
+      if (!setup) {
+        setLeaving(true);
+        dispatch({ type: ACTIONS.START_GAME, slug });
+      }
+    }
     router.push(next.href);
   };
 
@@ -76,13 +89,18 @@ export function NightScreen({ night, dispatch }) {
             </div>
           </div>
           <div className="flex gap-3">
-            <button type="button" autoFocus className="btn btn-primary h-12 flex-1 text-base" onClick={play}>
-              {night.started ? "Back to the game" : "Play"} <ArrowRightIcon size={20} />
+            <button type="button" autoFocus className="btn btn-primary h-12 flex-1 text-base" onClick={() => play()}>
+              {resuming ? "Back to the game" : "Play"} <ArrowRightIcon size={20} />
             </button>
             <button type="button" className="btn btn-secondary h-12 px-5 text-base" onClick={() => setConfirm("skip")}>
               Skip
             </button>
           </div>
+          {resuming ? null : (
+            <button type="button" className="btn btn-ghost -my-2 h-11 self-center px-4 text-sm" disabled={leaving} onClick={() => play({ setup: true })}>
+              Rules and settings
+            </button>
+          )}
         </section>
       ) : null}
 
