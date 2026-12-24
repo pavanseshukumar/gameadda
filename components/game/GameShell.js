@@ -1,3 +1,4 @@
+import { ModeButton } from "@/components/app/ModeButton";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { BackLink } from "./NightActions";
 import { teamFill, teamInk } from "@/lib/games/core/teams";
@@ -5,7 +6,8 @@ import { teamFill, teamInk } from "@/lib/games/core/teams";
 /**
  * Shared page frame: themed page, top bar with back link, and content column.
  * The bar is a solid band in the current team's colour, so whose turn it is shows at a glance.
- * Setup screens pass `gameBar`: nobody's turn yet, so it wears the game's own colour.
+ * Setup screens pass `gameBar`: nobody's turn yet, so it wears the game's own colour, and
+ * has room for the light / dark button.
  * Mobile first: a slim bar that respects the notch, and a content column that
  * fills the screen so play screens can dock their input (`.dock`) at the bottom.
  */
@@ -18,7 +20,10 @@ export function GameShell({ teamColor, right, children, wide = false, gameBar = 
           <BackLink>
             <ChevronLeftIcon size={20} strokeWidth={2.5} />
           </BackLink>
-          <div className="flex min-w-0 items-center gap-1">{right}</div>
+          <div className="flex min-w-0 items-center gap-1">
+            {right}
+            {gameBar ? <ModeButton /> : null}
+          </div>
         </div>
       </header>
       <main

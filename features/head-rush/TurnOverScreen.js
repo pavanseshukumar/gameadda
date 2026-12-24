@@ -53,7 +53,7 @@ export function TurnOverScreen({ state, dispatch }) {
                   aria-pressed={correct}
                   onClick={() => dispatch({ type: ACTIONS.TOGGLE_RESULT, index: i })}
                   className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition active:scale-95 ${
-                    correct ? "text-white" : "box-well text-muted line-through decoration-2"
+                    correct ? "text-mark-ink" : "box-well text-muted line-through decoration-2"
                   }`}
                   style={correct ? { background: "var(--hit)", "--tint": "var(--hit-deep)" } : undefined}
                   aria-label={`${word?.text}: ${correct ? "got it" : "passed"}. Tap to change.`}

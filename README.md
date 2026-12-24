@@ -18,6 +18,13 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
+## Light and dark mode
+
+The site follows the device until someone taps the sun / moon button (home page, setup
+screens and game night); that device then remembers their choice. `components/app/mode.js`
+sets `data-mode` on `<html>` and `app/dark-mode.css` swaps the colour tokens, so a new game
+gets a dark side by using the tokens. The top of that file says which to use for text on a fill.
+
 ## Movie data (TMDB)
 
 The movie games (Poster Puzzle, Scene Stealer, Hot & Cold, Star Trio, Director's Cut,

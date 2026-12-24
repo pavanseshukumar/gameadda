@@ -72,7 +72,7 @@ export function TeamEditor({ team, index, onChange }) {
                 <li
                   key={p.key}
                   className="inline-flex items-center gap-1 rounded-full py-1 pr-1 pl-3 font-medium animate-pop-in"
-                  style={{ background: color.soft, color: color.deep }}
+                  style={{ background: "var(--team-soft)", color: "var(--team-deep)" }}
                 >
                   {p.name}
                   <button

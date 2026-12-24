@@ -81,7 +81,7 @@ export function HandoffScreen({ session }) {
       )}
 
       <section className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-ink/30 p-5 animate-rise [animation-delay:120ms]">
-        <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-sun">
+        <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl ink-panel bg-ink text-sun">
           <ArrowRightLeft className="size-7" />
         </span>
         <p className="text-ink-soft">

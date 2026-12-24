@@ -45,7 +45,7 @@
   --btn-primary-fg: var(--hue-ink);
   --btn-primary-depth: color-mix(in oklab, var(--hue) 72%, black);
 
-  --key-bg: color-mix(in oklab, var(--pop) 24%, white);
+  --key-bg: color-mix(in oklab, var(--pop) 24%, var(--panel));
   --key-fg: #17132e;
   --tile-revealed: #ffffff;
   --tile-revealed-fg: #17132e;
@@ -173,7 +173,7 @@
   border: 2px solid color-mix(in srgb, var(--shade) 22%, transparent);
 }
 .theme-billing .billing-screen {
-  background: color-mix(in oklab, var(--pop) 28%, white);
+  background: color-mix(in oklab, var(--pop) 28%, var(--panel));
   border-color: var(--pop);
 }
 .theme-clapper .billing-screen {
@@ -228,7 +228,7 @@
 }
 .link-ticket {
   position: relative;
-  background: #ffffff;
+  background: var(--panel);
   box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
 }
 .link-board .link-ticket:nth-child(odd) { transform: rotate(-0.6deg); }
@@ -332,7 +332,7 @@
 /* The gist: a page from a script, typed in Courier with a ruled margin. */
 .theme-script .script-page {
   position: relative;
-  background: #ffffff;
+  background: var(--panel);
   box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
   font-family: var(--font-script), "Courier New", monospace;
 }
@@ -355,7 +355,7 @@
 .theme-callsheet .call-sheet,
 .call-sheet {
   position: relative;
-  background: #ffffff;
+  background: var(--panel);
   box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
 }
 .theme-callsheet .call-sheet::before {
@@ -384,14 +384,14 @@
 }
 /* A print: white border, a soft drop shadow, lifts when you can tap it. */
 .odd-print {
-  background: #fff;
-  border: 6px solid #fff;
+  background: var(--panel);
+  border: 6px solid var(--panel);
   outline: 1px solid var(--line-strong);
-  box-shadow: 0 3px 0 color-mix(in oklab, var(--shade) 45%, white);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--shade) var(--rim), var(--panel));
   transition: translate 150ms ease, box-shadow 150ms ease;
 }
 .odd-print-button { cursor: pointer; }
-.odd-print-button:not(:disabled):hover { translate: 0 -3px; box-shadow: 0 6px 0 color-mix(in oklab, var(--shade) 45%, white); }
+.odd-print-button:not(:disabled):hover { translate: 0 -3px; box-shadow: 0 6px 0 color-mix(in oklab, var(--shade) var(--rim), var(--panel)); }
 .odd-print-button:not(:disabled):active { translate: 0 1px; }
 .odd-print-button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
 .odd-print-back {
@@ -445,7 +445,7 @@
   aspect-ratio: 1;
   border-radius: 999px;
   background: #ffffff;
-  color: var(--foreground);
+  color: #17132e;
   font-size: clamp(2.6rem, 13vw, 3.9rem);
   line-height: 1;
 }
@@ -457,7 +457,7 @@
   height: 2.3rem;
   border-radius: 999px;
   background: color-mix(in oklab, var(--pop) 45%, white);
-  color: var(--foreground);
+  color: #17132e;
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -480,7 +480,7 @@
   font-variant-numeric: tabular-nums;
 }
 .housie-board-cell.is-called { background: var(--hue); color: var(--hue-ink); }
-.housie-board-cell.is-last { background: var(--pop); color: var(--pop-ink); box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--pop-deep); }
+.housie-board-cell.is-last { background: var(--pop); color: var(--pop-ink); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--pop-deep); }
 
 .housie-prize {
   border-radius: 0.9rem;
@@ -489,7 +489,7 @@
   color: var(--fg-muted);
 }
 button.housie-prize { cursor: pointer; }
-.housie-prize.is-won { background: #fff; color: var(--foreground); box-shadow: inset 0 0 0 2px var(--pop); }
+.housie-prize.is-won { background: var(--panel); color: var(--foreground); box-shadow: inset 0 0 0 2px var(--pop); }
 
 /* ── Pass the Bomb ── */
 .theme-fuse {
@@ -612,7 +612,7 @@ button.housie-prize { cursor: pointer; }
 }
 .draw-hub-go {
   width: 66%; aspect-ratio: 1; border-radius: 9999px;
-  background: var(--accent); color: #fff;
+  background: var(--accent); color: var(--mark-ink);
   font-weight: 600; font-size: clamp(0.8rem, 3.6vw, 1rem); line-height: 1.05;
   box-shadow: 0 4px 0 color-mix(in oklab, var(--accent) 60%, #000);
 }
@@ -633,7 +633,7 @@ button.housie-prize { cursor: pointer; }
   box-shadow: 0 0 0 6px var(--hue);
 }
 .watch-digits { font-family: var(--font-arcade), ui-monospace, monospace; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.watch-twist { background: var(--accent); color: #fff; vertical-align: 0.15em; }
+.watch-twist { background: var(--accent); color: var(--mark-ink); vertical-align: 0.15em; }
 .watch-mark { background: var(--accent); border-radius: 2px; }
 .watch-dot { box-shadow: 0 0 0 3px var(--panel); }
 

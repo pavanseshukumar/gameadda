@@ -51,8 +51,8 @@ export function DrawingScreen({ session }) {
       style={teamStyle(team.color)}
       className={cn(
         "flex flex-1 flex-col border-t-[10px] border-[var(--team)] transition-colors duration-700",
-        urgent && "bg-[#fde7df]",
-        expired && "bg-[#fbd6c9]",
+        urgent && "bg-alarm",
+        expired && "bg-alarm-deep",
       )}
     >
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">

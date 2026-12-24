@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, BookOpen, ChevronLeft, Play, Plus, Settings, Trophy, X } from "lucide-react";
+import { ModeButton } from "@/components/app/ModeButton";
 import { getTeamColor } from "@/lib/games/pictionary/data/team-colors";
 import { activeTeam } from "@/lib/games/pictionary/game-engine/engine";
 import { gameActions, useGame } from "@/lib/games/pictionary/store/game-store";
@@ -26,13 +27,16 @@ export function HomeScreen() {
       {/* minmax(0, …): columns never grow past the screen, whatever a card's text wants. */}
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 py-1 sm:gap-10 sm:py-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
         <section className="min-w-0 animate-rise">
-          <Link
-            href="/"
-            className="-ml-2 mb-3 flex min-h-11 w-fit items-center gap-1 rounded-full px-2 font-medium text-ink-soft transition hover:text-ink"
-          >
-            <ChevronLeft className="size-5" />
-            All games
-          </Link>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="-ml-2 flex min-h-11 w-fit items-center gap-1 rounded-full px-2 font-medium text-ink-soft transition hover:text-ink"
+            >
+              <ChevronLeft className="size-5" />
+              All games
+            </Link>
+            <ModeButton className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-ink-soft transition hover:text-ink" />
+          </div>
           <Logo size="lg" />
           <h1 className="mt-5 max-w-xl font-display text-title sm:mt-6 font-semibold text-balance">
             Grab a pen. <span className="hand-underline">Draw badly.</span> Win anyway.
@@ -47,7 +51,7 @@ export function HomeScreen() {
               role="status"
               className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-sun bg-sun-soft p-4 text-sm"
             >
-              <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[#a86f00]" />
+              <AlertTriangle className="mt-0.5 size-5 shrink-0 text-sun-deep" />
               <p className="flex-1">
                 {restoreProblem === "outdated"
                   ? "Your last saved game was from an older version and couldn’t be restored."

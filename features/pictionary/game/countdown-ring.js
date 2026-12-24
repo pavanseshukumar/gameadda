@@ -24,8 +24,8 @@ export function CountdownRing({ remainingMs, durationMs, paused }) {
       aria-label={done ? "Time’s up" : `${seconds} seconds left`}
     >
       <svg viewBox="0 0 200 200" className="size-full -rotate-90">
-        <circle cx="100" cy="100" r={r + 9} fill="#ffffff" stroke="#17132e" strokeWidth="3.5" />
-        <circle cx="100" cy="100" r={r} fill="none" stroke="#c3e6f9" strokeWidth="13" />
+        <circle cx="100" cy="100" r={r + 9} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="3.5" />
+        <circle cx="100" cy="100" r={r} fill="none" stroke="var(--color-cream-deep)" strokeWidth="13" />
         <circle
           cx="100"
           cy="100"

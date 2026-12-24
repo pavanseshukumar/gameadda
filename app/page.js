@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/games/registry";
 import { InstallButton } from "@/components/app/InstallButton";
+import { ModeButton } from "@/components/app/ModeButton";
 import { GameArt } from "@/components/hub/GameArt";
 import { NightBanner } from "@/components/hub/NightBanner";
 import { GameGrid } from "@/components/hub/GameGrid";
@@ -12,7 +13,10 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-4 pb-6 pt-4 sm:px-6 sm:pb-10 sm:pt-8">
           <div className="flex h-6 items-center justify-between gap-4">
             <p className="font-display text-base font-semibold tracking-tight">GameAdda</p>
-            <InstallButton />
+            <div className="flex items-center gap-2.5">
+              <InstallButton />
+              <ModeButton className="hub-mode" size={18} />
+            </div>
           </div>
           <h1 className="mt-3 font-display text-title font-semibold sm:mt-6">
             One screen.

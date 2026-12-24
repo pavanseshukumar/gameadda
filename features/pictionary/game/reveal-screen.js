@@ -42,7 +42,7 @@ export function RevealScreen({ session }) {
 
   return (
     <div
-      className="flex flex-1 flex-col gap-6 bg-ink px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-cream sm:px-6"
+      className="ink-panel flex flex-1 flex-col gap-6 bg-ink px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-cream sm:px-6"
       style={teamStyle(team.color)}
     >
       <header className="flex items-center justify-between gap-3">

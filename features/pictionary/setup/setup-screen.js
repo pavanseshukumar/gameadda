@@ -361,7 +361,7 @@ function ModeCard({ selected, onSelect, icon: Icon, title, body }) {
       <span
         className={cn(
           "inline-flex size-12 items-center justify-center rounded-2xl",
-          selected ? "bg-sun text-ink" : "bg-cream-deep text-ink",
+          selected ? "bg-sun text-on-sun" : "bg-cream-deep text-ink",
         )}
       >
         <Icon className="size-6" strokeWidth={2.5} />

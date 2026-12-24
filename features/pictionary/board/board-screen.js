@@ -87,7 +87,7 @@ export function BoardScreen({ session }) {
             className="card-ink flex flex-col items-center gap-3 p-6 text-center animate-pop-in"
             style={teamStyle(winner.color)}
           >
-            <span className="inline-flex size-14 items-center justify-center rounded-full border-2 border-transparent bg-sun">
+            <span className="inline-flex size-14 items-center justify-center rounded-full border-2 border-transparent bg-sun text-on-sun">
               <Trophy className="size-8" />
             </span>
             <p className="font-display text-2xl font-semibold tracking-tight">{winner.name} made it!</p>

@@ -1,0 +1,126 @@
+/*
+ * Dark mode. `data-mode` on <html> is "light" or "dark": components/app/mode.js decides it.
+ *
+ * Only tokens change here, so a new game gets a dark side without doing anything. In
+ * component styles use a token wherever a colour meets text:
+ *
+ *   --panel      for paper (white in light mode)
+ *   --mark-ink   for text on --accent, --hit and --miss, which are pale in dark mode
+ *   --scrim      behind dialogs
+ *
+ * Things that look the same day and night (playing cards, a team's colour, the balls in
+ * Housie) keep fixed colours, for the fill and for the text on it.
+ *
+ * Text tokens are ≥ 4.5:1 on the page, panels and wells for every colour.
+ */
+
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --background: #120f20;
+  --foreground: #f4f1ff;
+  --panel: #1f1c31;
+  --well: #0c0a16;
+  --shade: #c1baff;
+  --scrim: rgb(0 0 0 / 0.65);
+
+  --fg-muted: #c9c3dc;
+  --fg-subtle: #aea7c6;
+
+  --accent: #c1baff;
+  --accent-2: #ffafd1;
+  --accent-2-ink: #17132e;
+  --accent-3: #ffb866;
+  --accent-3-ink: #17132e;
+  --hit: #5fd991;
+  --hit-deep: #2f8f59;
+  --miss: #ff8c99;
+  --miss-deep: #b34856;
+  --mark-ink: #17132e;
+
+  --select-mark: #c1baff;
+  --key-bg: #2f2a4a;
+  --key-fg: #f4f1ff;
+  --tile-revealed: #3a3558;
+  --tile-revealed-fg: #f4f1ff;
+  --team-text-mix: 58%;
+  --rim: 28%;
+  --key-rim: 78%;
+
+  --scroll-thumb-hover: #c1baff;
+}
+
+/* Each colour's dark page, its pale version for text, and, for the four deep ones, a fill
+   light enough to stand off the page. Keep `--page` in step with lib/games/core/tints.js. */
+[data-mode="dark"] .hue-mango, html[data-mode="dark"][data-hue="mango"] { --page: #281f23; --deep: #ffca76; }
+[data-mode="dark"] .hue-lime, html[data-mode="dark"][data-hue="lime"] { --page: #222425; --deep: #d4f083; }
+[data-mode="dark"] .hue-mint, html[data-mode="dark"][data-hue="mint"] { --page: #1a222a; --deep: #8ee4bd; }
+[data-mode="dark"] .hue-sky, html[data-mode="dark"][data-hue="sky"] { --page: #1c2032; --deep: #9edafc; }
+[data-mode="dark"] .hue-lilac, html[data-mode="dark"][data-hue="lilac"] { --page: #221d33; --deep: #d3c4ff; }
+[data-mode="dark"] .hue-pink, html[data-mode="dark"][data-hue="pink"] { --page: #281b2d; --deep: #ffafd1; }
+[data-mode="dark"] .hue-coral, html[data-mode="dark"][data-hue="coral"] { --page: #291923; --deep: #ff9a81; }
+[data-mode="dark"] .hue-violet, html[data-mode="dark"][data-hue="violet"] { --hue: #7a50f2; --page: #1b1532; --deep: #c1baff; }
+[data-mode="dark"] .hue-cobalt, html[data-mode="dark"][data-hue="cobalt"] { --hue: #3566ee; --page: #151731; --deep: #a6c2fd; }
+[data-mode="dark"] .hue-pine, html[data-mode="dark"][data-hue="pine"] { --hue: #0f6d56; --page: #131923; --deep: #a3c5b9; }
+[data-mode="dark"] .hue-plum, html[data-mode="dark"][data-hue="plum"] { --hue: #a02a6d; --page: #201124; --deep: #dda7bf; }
+
+[data-mode="dark"] .pop-mango { --pop-deep: #ffca76; }
+[data-mode="dark"] .pop-lime { --pop-deep: #d4f083; }
+[data-mode="dark"] .pop-mint { --pop-deep: #8ee4bd; }
+[data-mode="dark"] .pop-sky { --pop-deep: #9edafc; }
+[data-mode="dark"] .pop-lilac { --pop-deep: #d3c4ff; }
+[data-mode="dark"] .pop-pink { --pop-deep: #ffafd1; }
+[data-mode="dark"] .pop-coral { --pop-deep: #ff9a81; }
+[data-mode="dark"] .pop-violet { --pop: #7a50f2; --pop-deep: #c1baff; }
+[data-mode="dark"] .pop-cobalt { --pop: #3566ee; --pop-deep: #a6c2fd; }
+[data-mode="dark"] .pop-pine { --pop: #0f6d56; --pop-deep: #a3c5b9; }
+[data-mode="dark"] .pop-plum { --pop: #a02a6d; --pop-deep: #dda7bf; }
+
+[data-mode="dark"] .game-theme {
+  --foreground: #f4f1ff;
+  --night: #07050e;
+  --panel: color-mix(in oklab, var(--deep) 9%, var(--page));
+  --well: color-mix(in oklab, black 24%, var(--page));
+  --fg-muted: #c9c3dc;
+  --fg-subtle: #aea7c6;
+
+  --accent-2-ink: #17132e;
+  --accent-3: #ffb866;
+  --accent-3-ink: #17132e;
+  --hit: #5fd991;
+  --hit-deep: #2f8f59;
+  --miss: #ff8c99;
+  --miss-deep: #b34856;
+
+  --key-bg: color-mix(in oklab, var(--pop) 24%, #241f38);
+  --key-fg: #f4f1ff;
+  --tile-revealed: color-mix(in oklab, var(--deep) 24%, var(--page));
+  --tile-revealed-fg: #f4f1ff;
+  --team-text-mix: 58%;
+}
+
+/* ── The hub ── */
+/* A whole band of yellow glares in the dark: the yellow moves to the words. */
+[data-mode="dark"] .hub-banner {
+  background: #241d42;
+  color: #ffd21f;
+}
+[data-mode="dark"] :is(.hub-install, .hub-mode) {
+  background: #ffd21f;
+  color: #17132e;
+}
+[data-mode="dark"] .hub-install:focus-visible { outline-color: #ffd21f; }
+[data-mode="dark"] .night-banner { background: #2b2450; }
+
+/* ── Props that were near-black on a pale page ── */
+[data-mode="dark"] .bomb { --night: #453d63; }
+[data-mode="dark"] :is(.scene-frame, .watch-face, .clue-line:first-child) { --night: #0b0915; }
+
+/* ── Washes of a bright colour: strong enough on white, too strong behind pale text ── */
+[data-mode="dark"] .clue-answer { background: color-mix(in oklab, var(--btn-primary-bg) 7%, var(--panel)); }
+[data-mode="dark"] .theme-billing .billing-screen { background: color-mix(in oklab, var(--pop) 7%, var(--well)); }
+[data-mode="dark"] .clue-locked .clue-num { background: var(--surface-strong); }
+
+/* ── The light / dark button shows what a tap gives you ── */
+.mode-sun { display: none; }
+[data-mode="dark"] .mode-sun { display: block; }
+[data-mode="dark"] .mode-moon { display: none; }

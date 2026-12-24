@@ -41,7 +41,7 @@ export default function Page() {
       <PageHeader eyebrow="The rules" title="How to play" />
 
       <div className="flex flex-col gap-8 pb-6">
-        <section className="flex items-start gap-4 rounded-2xl bg-ink p-5 text-cream">
+        <section className="flex items-start gap-4 ink-panel rounded-2xl bg-ink p-5 text-cream">
           <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-coral">
             <Ban className="size-6" />
           </span>
@@ -60,7 +60,7 @@ export default function Page() {
             <li key={title} className="card-ink flex gap-4 p-5">
               <span className="relative inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sun-soft">
                 <Icon className="size-6" />
-                <span className="absolute -top-2 -left-2 inline-flex size-6 items-center justify-center rounded-full bg-ink font-display text-xs font-semibold text-sun">
+                <span className="absolute -top-2 -left-2 inline-flex size-6 items-center justify-center rounded-full ink-panel bg-ink font-display text-xs font-semibold text-sun">
                   {i + 1}
                 </span>
               </span>
@@ -100,7 +100,7 @@ export default function Page() {
 
         <section className="card-ink p-5">
           <div className="flex items-center gap-3">
-            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-ink text-sun">
+            <span className="inline-flex size-10 items-center justify-center rounded-xl ink-panel bg-ink text-sun">
               <Users className="size-5" />
             </span>
             <h2 className="font-display text-lg font-semibold">All Play</h2>
