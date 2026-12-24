@@ -35,7 +35,15 @@ const felt = Playfair_Display({ variable: "--font-felt", subsets: ["latin"], pre
 const script = Courier_Prime({ variable: "--font-script", subsets: ["latin"], weight: ["400", "700"], preload: false });
 const gameFonts = [tabletop, marquee, thermal, dial, hideout, chalkboard, listings, frost, arcade, carnival, playroom, boxoffice, felt, script];
 
+/**
+ * Where this build will live: link previews need full addresses. Netlify gives both; a
+ * deploy preview points at itself, so its links can be tried before merging.
+ */
+const SITE = (process.env.CONTEXT === "production" ? process.env.URL : process.env.DEPLOY_PRIME_URL) ?? process.env.URL ?? "http://localhost:3000";
+
 export const metadata = {
+  metadataBase: new URL(SITE),
+  openGraph: { siteName: "GameAdda", type: "website" },
   title: {
     default: "GameAdda · Party games for one screen",
     template: "%s · GameAdda",
