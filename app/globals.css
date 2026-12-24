@@ -2065,6 +2065,27 @@ html[data-offline] .hub-card-online {
 .clue-missed { --btn-bg: var(--miss); --tint: var(--miss-deep); }
 
 /* ------------------------------------------------------------------ */
+/* Suggestions under a typed guess (components/game/TypedGuess.js)     */
+/* ------------------------------------------------------------------ */
+
+.guess-list {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--shade) 24%, transparent);
+}
+.guess-option {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.guess-option:is(:hover, [aria-selected="true"]) { background: var(--surface-strong); }
+.guess-option[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--team, var(--accent)); }
+
+/* ------------------------------------------------------------------ */
 /* Music quizzes: the four options                                     */
 /* ------------------------------------------------------------------ */
 

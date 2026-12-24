@@ -19,7 +19,9 @@ const COPY = {
   thing: "movie",
   answerLabel: "The movie",
   cardIcon: "🎥",
-  sayIt: "Say the movie out loud, then show the answer",
+  sayIt: "Guess as often as you like",
+  guessLabel: "Movie name",
+  guessPlaceholder: "Type the movie name",
   step: "Shot",
   nextStep: "Zoom out",
   readyHint: `The scene starts zoomed right in and pulls back with each clue. Name it up close for ${CLUE_POINTS[0]}, then ${CLUE_POINTS.slice(1).join(", then ")}.`,
@@ -27,7 +29,7 @@ const COPY = {
   rules: [
     { title: "Up close", body: `Each card is a still from a film, zoomed right in on one spot. Name the movie from that for ${CLUE_POINTS[0]}.` },
     { title: "Zoom out for clues", body: `Half way out with the year for ${CLUE_POINTS[1]}. The whole scene and its stars for ${CLUE_POINTS[2]}.` },
-    { title: "Say it, then show", body: "Say the title out loud, show the answer, and mark it Got it or Missed. Close enough counts!" },
+    { title: "Type your guess", body: "Start typing and pick the movie from the list, or type it all: small spelling slips are fine. Wrong guesses cost only time." },
   ],
 };
 
@@ -101,7 +103,7 @@ function SceneStill({ card, step, revealed }) {
         </span>
       ) : status === "failed" ? (
         <figcaption className="absolute inset-0 grid place-items-center px-6 text-center text-sm font-medium text-white">
-          This scene didn’t load. Show the answer and mark it Missed, or end the turn.
+          This scene didn’t load. Zoom out for the year and the stars, or give up.
         </figcaption>
       ) : null}
       {/* Viewfinder corners and the zoom readout. */}
