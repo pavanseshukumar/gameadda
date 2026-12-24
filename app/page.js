@@ -39,6 +39,7 @@ function previewText(game, tile) {
   if (game.preview.style === "hum") return null;
   if (game.preview.style === "draw") return tile === "g" ? "GO" : null;
   if (game.preview.style === "lcd") return tile;
+  if (game.preview.style === "scoreboard") return tile || null;
   if (game.preview.style === "marble") return null;
   if (game.preview.style === "map") return tile || null;
   if (game.preview.style === "cards") return tile ? `${tile.slice(0, -1)}${{ S: "♠", H: "♥", D: "♦", C: "♣" }[tile.slice(-1)]}\uFE0E` : null;
@@ -158,6 +159,19 @@ function previewStyle(game, tile, i) {
       fontWeight: 700,
       fontSize: "clamp(0.8rem,3.4vw,1.2rem)",
       boxShadow: "inset 0 0 0 1.5px #3c4a43",
+    };
+  }
+  if (game.preview.style === "scoreboard") {
+    // A cricket scoreboard: white figures on green, labels in yellow, the "?" still to call.
+    if (!tile) return { background: "transparent", boxShadow: "none" };
+    const label = /^[A-Z▲▼]$/.test(tile);
+    return {
+      background: "#1f4d2e",
+      color: tile === "?" ? "#f4c430" : label ? "#f4c430" : "#f5f7f0",
+      fontFamily: "var(--font-arcade), ui-monospace, monospace",
+      fontWeight: 700,
+      fontSize: tile.length > 3 ? "clamp(0.45rem,1.9vw,0.7rem)" : "clamp(0.7rem,3vw,1.05rem)",
+      boxShadow: "inset 0 0 0 1.5px #2f6b43",
     };
   }
   if (game.preview.style === "hum") {

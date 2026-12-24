@@ -69,6 +69,22 @@ iTunes while people play.
 - `node scripts/fetch-itunes.mjs --refilter` re-applies the script's matching rules to the
   snapshot on disk without searching again, after changing them.
 
+## Cricket data (Cricsheet)
+
+The cricket games (Scorecard, Stat Duel) read IPL career stats from
+`lib/games/cricket/ipl-players.json`: every player with 30+ IPL matches, built from
+[Cricsheet](https://cricsheet.org)'s ball-by-ball data of every IPL match. Cricsheet's
+data is under the Open Data Commons Attribution License (ODC-By); both games credit it
+on their setup screen.
+
+- `npm run cricket` rebuilds it (`scripts/fetch-cricsheet.mjs`): it downloads
+  `ipl_json.zip` (about 5 MB) and the register's `names.csv`, and takes a few seconds.
+  Run it after an IPL season; it isn't part of the build.
+- `node scripts/fetch-cricsheet.mjs --from=<folder>` uses files already downloaded (the
+  unzipped matches in `<folder>/ipl/` and `<folder>/names.csv`).
+- Names come from the register (`names.csv`: "V Kohli" → "Virat Kohli"). The few it has no
+  full name for are in the script's `FULL_NAMES`.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More
