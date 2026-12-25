@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/games/registry";
 import { InstallButton } from "@/components/app/InstallButton";
+import { Logo } from "@/components/app/Logo";
 import { ModeButton } from "@/components/app/ModeButton";
 import { GameArt } from "@/components/hub/GameArt";
 import { NightBanner } from "@/components/hub/NightBanner";
@@ -11,8 +12,8 @@ export default function Home() {
     <div className="flex min-h-dvh flex-col">
       <header className="hub-banner pt-[env(safe-area-inset-top)]">
         <div className="mx-auto w-full max-w-6xl px-4 pb-6 pt-4 sm:px-6 sm:pb-10 sm:pt-8">
-          <div className="flex h-6 items-center justify-between gap-4">
-            <p className="font-display text-base font-semibold tracking-tight">PlayGarage</p>
+          <div className="flex h-9 items-center justify-between gap-4 sm:h-11">
+            <Logo />
             <div className="flex items-center gap-2.5">
               <InstallButton />
               <ModeButton className="hub-mode" size={18} />
