@@ -16,7 +16,7 @@ export function InstallButton() {
       </button>
       <Dialog open={steps} onClose={() => setSteps(false)} labelledBy="install-title">
         <h2 id="install-title" className="font-display text-xl font-semibold tracking-tight">
-          Put GameAdda on your home screen
+          Put PlayGarage on your home screen
         </h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5">
           <li>

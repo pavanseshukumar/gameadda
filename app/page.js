@@ -12,7 +12,7 @@ export default function Home() {
       <header className="hub-banner pt-[env(safe-area-inset-top)]">
         <div className="mx-auto w-full max-w-6xl px-4 pb-6 pt-4 sm:px-6 sm:pb-10 sm:pt-8">
           <div className="flex h-6 items-center justify-between gap-4">
-            <p className="font-display text-base font-semibold tracking-tight">GameAdda</p>
+            <p className="font-display text-base font-semibold tracking-tight">PlayGarage</p>
             <div className="flex items-center gap-2.5">
               <InstallButton />
               <ModeButton className="hub-mode" size={18} />

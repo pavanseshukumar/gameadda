@@ -3,7 +3,7 @@
  * Imported from app/globals.css so Tailwind generates its utilities; everything
  * that would change page-wide styles is scoped to `.pictionary` (the wrapper in
  * app/games/pictionary/layout.js). Keyframes are prefixed `pic-` so they don't
- * clash with GameAdda's own `rise`, `pulse-ring` and `confetti-fall`.
+ * clash with PlayGarage's own `rise`, `pulse-ring` and `confetti-fall`.
  */
 
 /* `static` so the colours exist as CSS variables even where only var() uses them. */
@@ -41,11 +41,11 @@
   --animate-float: float 4s ease-in-out infinite;
 }
 
-/* Tokens GameAdda also defines (`line`, body font) are re-pointed inside the game only.
-   The display face (Bricolage Grotesque) is already GameAdda's, so it is shared. */
+/* Tokens PlayGarage also defines (`line`, body font) are re-pointed inside the game only.
+   The display face (Bricolage Grotesque) is already PlayGarage's, so it is shared. */
 .pictionary {
   --line: #b5daee;
-  /* Deep sky tint for GameAdda's shared outlines and edges (app/globals.css). */
+  /* Deep sky tint for PlayGarage's shared outlines and edges (app/globals.css). */
   --shade: var(--deep);
   /* For the shared time picker. */
   --well: var(--color-cream);

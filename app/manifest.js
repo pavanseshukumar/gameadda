@@ -1,9 +1,9 @@
-/** What a phone or laptop needs to install GameAdda: name, icons, and to open without browser bars. */
+/** What a phone or laptop needs to install PlayGarage: name, icons, and to open without browser bars. */
 export default function manifest() {
   return {
     id: "/",
-    name: "GameAdda",
-    short_name: "GameAdda",
+    name: "PlayGarage",
+    short_name: "PlayGarage",
     description: "Party games for one screen. Gather round one device and play together.",
     start_url: "/",
     scope: "/",

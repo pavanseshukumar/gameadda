@@ -1,5 +1,5 @@
 /*
- * GameAdda's service worker: keeps a copy of the whole app on the device, so the games
+ * PlayGarage's service worker: keeps a copy of the whole app on the device, so the games
  * open without internet.
  *
  *  - Saving happens in the background when a page asks for it ("save", see
