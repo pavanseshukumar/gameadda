@@ -1249,15 +1249,9 @@ html[data-hue] body {
    The end of the name is drawn past its box, which the margin makes room for. */
 .logo {
   --side: #6a3df0;
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
+  margin-right: 0.9em;
   font-size: 1.25rem;
   line-height: 1;
-}
-.logo .garage { display: none; width: 1.35em; flex: none; }
-.logo-name {
-  margin-right: 0.9em;
   font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
   font-weight: 800;
   letter-spacing: 0.015em;
@@ -1273,24 +1267,68 @@ html[data-hue] body {
 @media (width >= 22rem) {
   .logo { font-size: 1.5rem; }
 }
-/* Beside "Install app" there's only room for the name on a narrower phone. */
-@media (width >= 24rem) {
-  .logo .garage { display: block; }
-}
 @media (width >= 40rem) {
   .logo { font-size: 2rem; }
 }
 
-/* The garage of the icon, also on the "we've moved" screen. */
-.garage { --wall: #6a3df0; --wall-side: #17132e; display: block; height: auto; }
-.garage-wall { fill: var(--wall); stroke: var(--wall); }
-.garage-depth { fill: var(--wall-side); stroke: var(--wall-side); }
-.garage-slats { stroke: var(--wall); }
-@media (prefers-reduced-motion: no-preference) {
-  .garage-opening .garage-door { animation: garage-open var(--opening) cubic-bezier(0.6, 0, 0.3, 1) both; }
+/* Moving day (components/app/Runner.js): the runner and the end of the bar's fill cross the
+   screen together, in `--run-time`. With reduced motion only the bar moves, a step a second:
+   `--left` is the share of the countdown still to go. */
+.run {
+  --runner: #17132e;
+  --track: #e0ae00;
+  --fill: #6a3df0;
+  --person: 7rem;
+  position: relative;
+  width: min(100%, 30rem);
+  padding-top: 0.75rem;
 }
-@keyframes garage-open {
-  from { transform: translateY(164px); }
+.run-lane {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - var(--person));
+}
+.run-person { display: block; width: var(--person); height: auto; overflow: visible; }
+.run-flag { position: absolute; right: 0; bottom: 0.875rem; width: 2.25rem; height: auto; }
+.run-track { height: 0.875rem; overflow: hidden; border-radius: 999px; background: var(--track); }
+.run-fill { height: 100%; border-radius: inherit; background: var(--fill); transform: translateX(calc(var(--left) * -88%)); }
+.run-far { opacity: 0.6; }
+.run-thigh, .run-shin, .run-body, .run-things { transform-box: view-box; }
+.run-thigh { transform-origin: 46px 78px; }
+.run-shin { transform-origin: 46px 100px; }
+/* Standing still, one foot forward. */
+.run-first { transform: rotate(-14deg); }
+.run-second { transform: rotate(14deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .run { --stride: 560ms; }
+  .run-lane { animation: run-across var(--run-time) linear both; }
+  .run-fill { animation: run-fill var(--run-time) linear both; }
+  .run-body { animation: run-bob calc(var(--stride) / 2) ease-in-out infinite; }
+  .run-things { animation: run-hop calc(var(--stride) / 2) ease-in-out infinite; }
+  .run-thigh { animation: run-thigh var(--stride) linear infinite; }
+  .run-shin { animation: run-shin var(--stride) linear infinite; }
+  /* The other leg is half a stride behind. */
+  .run-second, .run-second .run-shin { animation-delay: calc(var(--stride) / -2); }
+}
+@keyframes run-across { to { transform: translateX(100%); } }
+@keyframes run-fill { from { transform: translateX(-88%); } to { transform: none; } }
+@keyframes run-bob { 50% { transform: translateY(-5px); } }
+@keyframes run-hop { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-5px); } }
+/* Foot lands in front, passes under, pushes off behind, then swings through bent. */
+@keyframes run-thigh {
+  0%, 100% { transform: rotate(-38deg); }
+  25% { transform: rotate(-4deg); }
+  50% { transform: rotate(32deg); }
+  70% { transform: rotate(4deg); }
+  88% { transform: rotate(-48deg); }
+}
+@keyframes run-shin {
+  0%, 100% { transform: rotate(16deg); }
+  25% { transform: rotate(16deg); }
+  50% { transform: rotate(28deg); }
+  70% { transform: rotate(98deg); }
+  88% { transform: rotate(62deg); }
 }
 
 /* The old address (components/app/MovedScreen.js): nothing but the way to the new one. */
@@ -1302,6 +1340,7 @@ html[data-moved] { background: #ffd21f; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  overflow-x: clip; /* the runner's empty lane leaves the screen */
   padding: 2rem 1.5rem;
   text-align: center;
 }
