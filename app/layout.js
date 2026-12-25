@@ -1,6 +1,8 @@
 import { Baloo_2, Courier_Prime, Playfair_Display, Bricolage_Grotesque, Geist, Geist_Mono, Oswald, Chakra_Petch, Kalam, Lilita_One, Nunito, Righteous,Space_Grotesk, Fredoka, Space_Mono, Unbounded, Zilla_Slab } from "next/font/google";
 import { AppSetup } from "@/components/app/AppSetup";
 import { MODE_SCRIPT } from "@/components/app/mode";
+import { MOVED_SCRIPT } from "@/components/app/moved";
+import { MovedScreen } from "@/components/app/MovedScreen";
 import { HUB_TINT } from "@/lib/games/core/tints";
 import "./globals.css";
 
@@ -64,16 +66,18 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      // The script below adds data-mode before React starts.
+      // The scripts below add data-mode and data-moved before React starts.
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${gameFonts.map((font) => font.variable).join(" ")} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: MOVED_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         {children}
         <AppSetup />
+        <MovedScreen />
       </body>
     </html>
   );

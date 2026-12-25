@@ -1244,6 +1244,72 @@ html[data-hue] body {
   color: #17132e;
 }
 
+/* The logo: solid letters that rise and come nearer to the right, tilted like the app's icon.
+   The shadows are the letters' sides, so they go the way the turn shows them: right and down.
+   The end of the name is drawn past its box, which the margin makes room for. */
+.logo {
+  --side: #6a3df0;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.logo .garage { display: none; width: 1.35em; flex: none; }
+.logo-name {
+  margin-right: 0.9em;
+  font-family: var(--font-display-face), var(--font-geist-sans), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  transform: rotate(-3deg) perspective(8em) rotateY(-15deg);
+  transform-origin: left 60%;
+  text-shadow:
+    0.013em 0.018em 0 var(--side),
+    0.026em 0.036em 0 var(--side),
+    0.039em 0.054em 0 var(--side),
+    0.052em 0.072em 0 var(--side),
+    0.065em 0.09em 0 var(--side);
+}
+@media (width >= 22rem) {
+  .logo { font-size: 1.5rem; }
+}
+/* Beside "Install app" there's only room for the name on a narrower phone. */
+@media (width >= 24rem) {
+  .logo .garage { display: block; }
+}
+@media (width >= 40rem) {
+  .logo { font-size: 2rem; }
+}
+
+/* The garage of the icon, also on the "we've moved" screen. */
+.garage { --wall: #6a3df0; --wall-side: #17132e; display: block; height: auto; }
+.garage-wall { fill: var(--wall); stroke: var(--wall); }
+.garage-depth { fill: var(--wall-side); stroke: var(--wall-side); }
+.garage-slats { stroke: var(--wall); }
+@media (prefers-reduced-motion: no-preference) {
+  .garage-opening .garage-door { animation: garage-open var(--opening) cubic-bezier(0.6, 0, 0.3, 1) both; }
+}
+@keyframes garage-open {
+  from { transform: translateY(164px); }
+}
+
+/* The old address (components/app/MovedScreen.js): nothing but the way to the new one. */
+html[data-moved] body > :not(.moved) { display: none; }
+html[data-moved] { background: #ffd21f; }
+.moved {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+.moved-installed { display: none; }
+@media (display-mode: standalone) {
+  .moved-installed { display: block; }
+}
+
 /* "Install app" on the yellow banner: 44px to tap, without making the banner taller. */
 .hub-install {
   position: relative;

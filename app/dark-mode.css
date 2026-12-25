@@ -104,6 +104,9 @@ html[data-mode="dark"] {
   background: #241d42;
   color: #ffd21f;
 }
+html[data-mode="dark"][data-moved] { background: #241d42; }
+[data-mode="dark"] .logo { --side: #7a50f2; }
+[data-mode="dark"] .garage { --wall: #7a50f2; --wall-side: #4a2bb0; }
 [data-mode="dark"] :is(.hub-install, .hub-mode) {
   background: #ffd21f;
   color: #17132e;
