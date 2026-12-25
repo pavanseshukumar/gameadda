@@ -10,19 +10,19 @@ const sans = Figtree({
 
 export const metadata = {
   title: {
-    default: "Pictionary Party",
-    template: "%s · Pictionary Party",
+    default: "Doodle Derby",
+    template: "%s · Doodle Derby",
   },
   description: "The board, dice, cards, timer and scorekeeper for your in-person drawing game night.",
 };
 
 export const viewport = {
-  ...gameViewport("pictionary"),
+  ...gameViewport("doodle-derby"),
   viewportFit: "cover",
 };
 
-/** Pictionary Party has its own components, in its hub card's sky blue; styles live in features/pictionary/pictionary.css. */
-export default function PictionaryLayout({ children }) {
+/** Doodle Derby has its own components, in its hub card's sky blue; styles live in features/pictionary/pictionary.css. */
+export default function DoodleDerbyLayout({ children }) {
   return (
     <div className={`pictionary hue-sky ${sans.variable} flex min-h-dvh flex-1 flex-col`}>
       <PageTheme name="pictionary" hue="sky" />

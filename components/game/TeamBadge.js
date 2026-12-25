@@ -1,6 +1,6 @@
 import { teamInk } from "@/lib/games/core/teams";
 
-/** Round team/player badge in their colour, outlined like Pictionary's team number. */
+/** Round team/player badge in their colour, outlined like Doodle Derby's team number. */
 export function TeamBadge({ color, children, className = "size-9 text-sm" }) {
   return (
     <span

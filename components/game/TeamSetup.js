@@ -8,6 +8,7 @@ import { useNight } from "@/lib/games/game-night/useNight";
 import { ArrowRightIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import { Segmented, Stepper } from "@/components/ui/Controls";
 import { GameShell } from "./GameShell";
+import { GuideLink } from "./GuideLink";
 import { PlayedReset } from "./PlayedReset";
 import { TurnsPicker } from "./TurnsPicker";
 import { TeamBadge } from "./TeamBadge";
@@ -278,6 +279,7 @@ export function TeamSetup({
               </li>
             ))}
           </ol>
+          {slug ? <GuideLink slug={slug} /> : null}
         </section>
 
         <div className="cta-bar mt-auto">

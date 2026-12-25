@@ -99,7 +99,7 @@ async function draw({ name, slug, theme }) {
     box.style.background = night ? "#17132e" : "#ffd21f";
     box.style.color = night ? "#ffffff" : "#17132e";
     pictures.style.cssText = "display:flex;gap:22px;align-items:center";
-    for (const [i, s] of (night ? ["tune-in", "jumble-rumble", "dumb-charades"] : ["jumble-rumble", "hi-lo", "tune-in"]).entries()) {
+    for (const [i, s] of (night ? ["hum-it", "jumble-rumble", "dumb-charades"] : ["jumble-rumble", "hi-lo", "hum-it"]).entries()) {
       const tile = document.createElement("div");
       tile.className = [...document.querySelector(`.hub-card[href="/games/${s}"]`).classList].find((c) => c.startsWith("hue-"));
       tile.style.cssText = `background:var(--hue);border-radius:26px;padding:16px;transform:rotate(${[-5, 0, 5][i]}deg)`;

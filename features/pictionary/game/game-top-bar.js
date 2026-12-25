@@ -22,7 +22,7 @@ export function GameTopBar({ session }) {
   return (
     <header className="flex items-center justify-between gap-3 pt-1">
       <Link
-        href="/games/pictionary"
+        href="/games/doodle-derby"
         aria-label="Home (your game is saved)"
         title="Home — your game is saved"
         className="inline-flex size-11 items-center justify-center rounded-full border-2 border-transparent bg-paper transition hover:bg-cream-deep active:scale-95"
@@ -45,7 +45,7 @@ export function GameTopBar({ session }) {
       ) : session.phase === "lobby" ? (
         // Nothing to end yet; editing the setup is the useful action here.
         <Link
-          href="/games/pictionary/setup"
+          href="/games/doodle-derby/setup"
           aria-label="Change setup"
           title="Change setup"
           className="inline-flex size-11 items-center justify-center rounded-full border-2 border-transparent bg-paper transition hover:bg-cream-deep active:scale-95"

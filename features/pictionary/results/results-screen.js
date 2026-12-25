@@ -101,11 +101,11 @@ export function ResultsScreen({ session }) {
           <RotateCcw className="size-5" strokeWidth={2.75} />
           Play again
         </Button>
-        <ButtonLink href="/games/pictionary/setup" size="lg" variant="paper" className="flex-1">
+        <ButtonLink href="/games/doodle-derby/setup" size="lg" variant="paper" className="flex-1">
           <Settings2 className="size-5" />
           Change setup
         </ButtonLink>
-        <ButtonLink href="/games/pictionary" size="lg" variant="paper" className="flex-1">
+        <ButtonLink href="/games/doodle-derby" size="lg" variant="paper" className="flex-1">
           <House className="size-5" />
           Home
         </ButtonLink>

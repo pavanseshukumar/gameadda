@@ -262,7 +262,7 @@ const ART = {
       <rect x="4" y="2" width="112" height="10" rx="4" fill={INK} />
     </>
   ),
-  pictionary: (
+  "doodle-derby": (
     <>
       <rect x="8" y="10" width="82" height="70" rx="6" fill={WHITE} />
       <circle cx="34" cy="34" r="10" fill={SUN} />

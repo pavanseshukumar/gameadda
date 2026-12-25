@@ -1533,6 +1533,29 @@ html[data-offline] .hub-card-online {
   100% { transform: rotate(0deg); }
 }
 
+/* ------------------------------------------------------------------ */
+/* Written pages (components/info/InfoPage.js, app/how-to-play)         */
+/* ------------------------------------------------------------------ */
+
+.info-text {
+  max-width: 42rem;
+  line-height: 1.65;
+}
+.info-text > * + * { margin-top: 0.75rem; }
+.info-text :is(ul, ol) {
+  padding-left: 1.35rem;
+  list-style: disc;
+}
+.info-text ol { list-style: decimal; }
+.info-text li + li { margin-top: 0.4rem; }
+.info-text li::marker { color: var(--fg-subtle); }
+.info-text a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Hub filters and the random pick (components/hub/GameGrid.js), kept at the top of the
    screen while the shelves scroll beneath. It bleeds to the page's edges, so no card
    shows beside it. */
