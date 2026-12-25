@@ -1,5 +1,5 @@
 /**
- * Can GameAdda be installed from here, and how?
+ * Can PlayGarage be installed from here, and how?
  *  - "prompt": the browser offered its own install window (Chrome, Edge, Samsung…)
  *  - "ios": iPhone or iPad, where it's done by hand from the Share menu
  *  - null: already installed, or the browser can't

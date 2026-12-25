@@ -45,13 +45,13 @@ const SITE = (process.env.CONTEXT === "production" ? process.env.URL : process.e
 
 export const metadata = {
   metadataBase: new URL(SITE),
-  openGraph: { siteName: "GameAdda", type: "website" },
+  openGraph: { siteName: "PlayGarage", type: "website" },
   title: {
-    default: "GameAdda · Party games for one screen",
-    template: "%s · GameAdda",
+    default: "PlayGarage · Party games for one screen",
+    template: "%s · PlayGarage",
   },
   description: "Local multiplayer party games. Gather round one device and play together.",
-  appleWebApp: { capable: true, title: "GameAdda", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "PlayGarage", statusBarStyle: "default" },
 };
 
 export const viewport = {

@@ -39,6 +39,8 @@ const browser = spawn(browserPath, ["--headless=new", "--disable-gpu", `--remote
 try {
   const page = await openPage();
   await page.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
+  // The light colours, also when this computer is in dark mode.
+  await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
   await page.send("Page.navigate", { url: SITE });
   for (let i = 0; !(await page.run(`document.querySelectorAll(".hub-card").length > 0 && document.readyState === "complete"`)); i++) {
     if (i > 150) throw new Error("The hub didn't load.");
@@ -47,8 +49,8 @@ try {
 
   const themes = Object.fromEntries((await import("../lib/games/registry.js")).GAMES.map((g) => [g.slug, g.theme]));
   const pictures = [
-    { name: "hub", file: "app/opengraph-image.png", alt: "GameAdda: party games for one screen" },
-    { name: "game-night", file: "app/game-night/opengraph-image.png", alt: "Game Night on GameAdda" },
+    { name: "hub", file: "app/opengraph-image.png", alt: "PlayGarage: party games for one screen" },
+    { name: "game-night", file: "app/game-night/opengraph-image.png", alt: "Game Night on PlayGarage" },
     ...Object.entries(themes).map(([slug, theme]) => ({ name: slug, slug, theme, file: `app/games/${slug}/opengraph-image.png` })),
   ].filter((p) => !only.length || only.includes(p.name));
 
@@ -56,7 +58,7 @@ try {
     const title = await page.run(`(${draw})(${JSON.stringify(picture)})`);
     const { data } = await page.send("Page.captureScreenshot", { format: "png" });
     writeFileSync(picture.file, Buffer.from(data, "base64"));
-    writeFileSync(picture.file.replace(/\.png$/, ".alt.txt"), picture.alt ?? `${title}, a party game on GameAdda`);
+    writeFileSync(picture.file.replace(/\.png$/, ".alt.txt"), picture.alt ?? `${title}, a party game on PlayGarage`);
     console.log(picture.file);
   }
 } finally {
@@ -111,7 +113,7 @@ async function draw({ name, slug, theme }) {
   const brand = document.createElement("div");
   brand.className = "font-display";
   brand.style.cssText = "margin-top:20px;font-size:34px;font-weight:500";
-  brand.textContent = name === "hub" ? "Party games on GameAdda" : "Play on GameAdda";
+  brand.textContent = name === "hub" ? "Party games on PlayGarage" : "Play on PlayGarage";
 
   heading.style.marginTop = slug ? "14px" : "44px";
   box.append(pictures, heading, brand);
