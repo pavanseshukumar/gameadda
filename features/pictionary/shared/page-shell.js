@@ -18,7 +18,7 @@ export function PageShell({ children, className, wide }) {
 }
 
 /** Back link + title row for secondary screens. */
-export function PageHeader({ title, eyebrow, backHref = "/games/pictionary", backLabel = "Home", action }) {
+export function PageHeader({ title, eyebrow, backHref = "/games/doodle-derby", backLabel = "Home", action }) {
   return (
     <header className="mb-4 pt-1 sm:mb-6 sm:pt-2">
       <div className="flex items-center justify-between gap-3">

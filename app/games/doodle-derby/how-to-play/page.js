@@ -160,7 +160,7 @@ export default function Page() {
           </p>
         </section>
 
-        <ButtonLink href="/games/pictionary/setup" size="xl" variant="sun" block>
+        <ButtonLink href="/games/doodle-derby/setup" size="xl" variant="sun" block>
           Start a game
         </ButtonLink>
       </div>

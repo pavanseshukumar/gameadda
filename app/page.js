@@ -3,6 +3,7 @@ import { GAMES } from "@/lib/games/registry";
 import { InstallButton } from "@/components/app/InstallButton";
 import { Logo } from "@/components/app/Logo";
 import { ModeButton } from "@/components/app/ModeButton";
+import { SiteFooter } from "@/components/app/SiteFooter";
 import { GameArt } from "@/components/hub/GameArt";
 import { NightBanner } from "@/components/hub/NightBanner";
 import { GameGrid } from "@/components/hub/GameGrid";
@@ -59,14 +60,7 @@ export default function Home() {
           }))}
         />
 
-        {/* TMDB's terms ask for their logo and this notice wherever their data is used. */}
-        <footer className="mt-14 flex flex-col items-center gap-2 text-center text-xs text-subtle">
-          <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer" aria-label="The Movie Database (TMDB)">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/tmdb-logo.svg" alt="" width={110} height={14} className="h-3.5 w-auto opacity-80" />
-          </a>
-          <p className="max-w-sm">Movie data and posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-        </footer>
+        <SiteFooter />
       </main>
     </div>
   );

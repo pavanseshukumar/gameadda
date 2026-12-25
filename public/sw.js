@@ -16,7 +16,7 @@ const FILES = "gameadda-files-v1";
 const OFFLINE = "/offline";
 const DATA = ["/api/hot-and-cold/movies"];
 /** Pages no other page's HTML links to. */
-const EXTRA_PAGES = [OFFLINE, "/game-night", "/games/pictionary/how-to-play", "/games/pictionary/play", "/games/pictionary/settings", "/games/pictionary/setup"];
+const EXTRA_PAGES = [OFFLINE, "/about", "/contact", "/copyright", "/game-night", "/how-to-play", "/privacy", "/games/doodle-derby/how-to-play", "/games/doodle-derby/play", "/games/doodle-derby/settings", "/games/doodle-derby/setup"];
 /** The home page as it was when everything was last saved in full. */
 const SAVED = "/__saved";
 const SLOW_MS = 4000;
@@ -91,11 +91,17 @@ async function saveEverything() {
   if ((await (await files.match(SAVED))?.text()) === home) return;
 
   const links = [...home.matchAll(/href="(\/games\/[^"?#]+)"/g)].map((m) => m[1]);
+  const guides = links.map((path) => path.replace("/games/", "/how-to-play/"));
   const used = new Set([SAVED, ...DATA]);
-  await inTurn([...new Set([...links, ...EXTRA_PAGES, "/"])], async (path) => (await savePage(path)).forEach((f) => used.add(f)));
+  const paths = [...new Set([...links, ...guides, ...EXTRA_PAGES, "/"])];
+  await inTurn(paths, async (path) => (await savePage(path)).forEach((f) => used.add(f)));
   await inTurn(DATA, async (path) => files.put(path, await get(path)));
 
   // Everything is in: drop what only the previous release used.
+  const pages = await caches.open(PAGES);
+  for (const request of await pages.keys()) {
+    if (!paths.includes(new URL(request.url).pathname)) await pages.delete(request);
+  }
   for (const request of await files.keys()) {
     if (!used.has(new URL(request.url).pathname)) await files.delete(request);
   }

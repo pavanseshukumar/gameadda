@@ -61,10 +61,10 @@ function NoGame() {
       <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight">No game on the table</h1>
       <p className="mt-2 max-w-sm text-ink-soft">There’s no saved game on this device. Set one up — it takes a minute.</p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <ButtonLink href="/games/pictionary/setup" size="lg" variant="sun">
+        <ButtonLink href="/games/doodle-derby/setup" size="lg" variant="sun">
           Set up a game
         </ButtonLink>
-        <ButtonLink href="/games/pictionary" size="lg" variant="paper">
+        <ButtonLink href="/games/doodle-derby" size="lg" variant="paper">
           Home
         </ButtonLink>
       </div>

@@ -79,6 +79,10 @@ all come up again in a new order. A new game gets this by passing `played` to
 
 ## Song data (iTunes)
 
+Tune In, Music Director and Name the Singer are hidden (`hidden: true` in `lib/games/registry.js`):
+Apple's terms don't allow song previews to be used for entertainment. While they are, their pages and
+`/api/songs/details` answer 404. Hum It uses only the song names.
+
 The song games (Tune In, Music Director, Name the Singer, Hum It) share one list, a
 snapshot of iTunes soundtracks: `lib/games/songs/itunes-songs.json` (read by
 `lib/games/songs/songs.js`). The clips, singers and cover art are in

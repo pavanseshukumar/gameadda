@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { GameShell } from "@/components/game/GameShell";
+import { GuideLink } from "@/components/game/GuideLink";
 import { PlayedReset } from "@/components/game/PlayedReset";
 import { TeamBadge } from "@/components/game/TeamBadge";
 import { MultiSelect, Segmented, Stepper, Toggle } from "@/components/ui/Controls";
@@ -253,6 +254,7 @@ export function SetupScreen({ initialPlayers, initialSettings, onStart }) {
             </li>
           ))}
         </ol>
+        <GuideLink slug="imposter" />
 
         <div className="cta-bar mt-auto">
           <button type="submit" className="btn btn-primary h-12 w-full text-base" disabled={noCategory}>

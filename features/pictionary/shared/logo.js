@@ -29,8 +29,8 @@ export function Logo({ className, size = "md" }) {
     <span className={cn("inline-flex items-center gap-3", className)}>
       <LogoMark className={big ? "size-16 sm:size-20" : "size-10"} />
       <span className="font-display leading-[0.85] font-semibold tracking-tight">
-        <span className={cn("block", big ? "text-3xl" : "text-lg")}>Pictionary</span>
-        <span className={cn("block text-coral", big ? "text-3xl" : "text-lg")}>Party</span>
+        <span className={cn("block", big ? "text-3xl" : "text-lg")}>Doodle</span>
+        <span className={cn("block text-coral", big ? "text-3xl" : "text-lg")}>Derby</span>
       </span>
     </span>
   );

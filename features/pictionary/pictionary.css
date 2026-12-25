@@ -1,8 +1,8 @@
 /*
- * Pictionary Party: its own components, in its hub card's sky blue.
+ * Doodle Derby: its own components, in its hub card's sky blue.
  * Imported from app/globals.css so Tailwind generates its utilities; everything
  * that would change page-wide styles is scoped to `.pictionary` (the wrapper in
- * app/games/pictionary/layout.js). Keyframes are prefixed `pic-` so they don't
+ * app/games/doodle-derby/layout.js). Keyframes are prefixed `pic-` so they don't
  * clash with PlayGarage's own `rise`, `pulse-ring` and `confetti-fall`.
  */
 
@@ -58,7 +58,7 @@
   font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
-/* Pictionary's boxes reserve a transparent border for their selected state, so the
+/* Doodle Derby's boxes reserve a transparent border for their selected state, so the
    shared outline goes on that border instead of inside it. */
 .pictionary .box {
   border-color: color-mix(in oklab, var(--shade) 28%, transparent);

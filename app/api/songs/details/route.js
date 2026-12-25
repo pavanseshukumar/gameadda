@@ -1,7 +1,13 @@
+import { findGame } from "@/lib/games/registry";
 import { fetchSongDetails } from "@/lib/games/songs/itunes";
+
+/** The games that play song clips. With all of them hidden, the clips aren't given out either. */
+const CLIP_GAMES = ["tune-in", "music-director", "name-the-singer"];
 
 /** GET /api/songs/details?id=<songId> → `{ source: "itunes", details: SongDetails }` */
 export async function GET(request) {
+  if (CLIP_GAMES.every((slug) => findGame(slug).hidden)) return Response.json({ error: "Song clips are off" }, { status: 404 });
+
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return Response.json({ error: "Missing song id" }, { status: 400 });
 

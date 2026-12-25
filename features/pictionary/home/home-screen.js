@@ -20,7 +20,7 @@ export function HomeScreen() {
   const [confirmNew, setConfirmNew] = useState(false);
   const inProgress = session && session.phase !== "finished";
 
-  const onNewGame = () => (inProgress ? setConfirmNew(true) : router.push("/games/pictionary/setup"));
+  const onNewGame = () => (inProgress ? setConfirmNew(true) : router.push("/games/doodle-derby/setup"));
 
   return (
     <PageShell wide className="sm:justify-center">
@@ -76,11 +76,11 @@ export function HomeScreen() {
               New game
             </Button>
             <div className="grid grid-cols-2 gap-3">
-              <ButtonLink href="/games/pictionary/how-to-play" variant="paper" size="lg" className="whitespace-nowrap px-3 sm:px-4">
+              <ButtonLink href="/games/doodle-derby/how-to-play" variant="paper" size="lg" className="whitespace-nowrap px-3 sm:px-4">
                 <BookOpen className="size-5 shrink-0" />
                 How to play
               </ButtonLink>
-              <ButtonLink href="/games/pictionary/settings" variant="paper" size="lg" className="whitespace-nowrap px-3 sm:px-4">
+              <ButtonLink href="/games/doodle-derby/settings" variant="paper" size="lg" className="whitespace-nowrap px-3 sm:px-4">
                 <Settings className="size-5 shrink-0" />
                 Settings
               </ButtonLink>
@@ -100,7 +100,7 @@ export function HomeScreen() {
         onCancel={() => setConfirmNew(false)}
         onConfirm={() => {
           setConfirmNew(false);
-          router.push("/games/pictionary/setup");
+          router.push("/games/doodle-derby/setup");
         }}
       />
     </PageShell>
@@ -137,7 +137,7 @@ function SavedGameCard({ session }) {
         {/* Wraps to a second line on narrow phones rather than pushing the button off screen. */}
         <p className="font-medium leading-snug text-balance">{status}</p>
       </div>
-      <ButtonLink href="/games/pictionary/play" variant={finished ? "sun" : "success"} size="sm" className="w-full shrink-0 sm:w-auto">
+      <ButtonLink href="/games/doodle-derby/play" variant={finished ? "sun" : "success"} size="sm" className="w-full shrink-0 sm:w-auto">
         {finished ? <Trophy className="size-4" /> : <Play className="size-4" fill="currentColor" />}
         {finished ? "Results" : "Continue"}
       </ButtonLink>

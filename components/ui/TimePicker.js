@@ -22,7 +22,7 @@ const CUSTOM = "custom";
  *   label?: string,
  *   labelledBy?: string,
  *   className?: string,
- *   choices?: React.ComponentType,  segmented control to use (Pictionary has its own)
+ *   choices?: React.ComponentType,  segmented control to use (Doodle Derby has its own)
  * }} props
  */
 export function TimePicker({ value, onChange, options, limits = TURN_LIMITS, format = (s) => `${s}s`, offLabel = "Off", label, labelledBy, className = "", choices: Choices = Segmented }) {

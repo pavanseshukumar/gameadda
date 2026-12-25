@@ -119,7 +119,7 @@ function SetupForm() {
     };
     saveSetup(config);
     gameActions.create(config, customWords);
-    router.push("/games/pictionary/play");
+    router.push("/games/doodle-derby/play");
   };
 
   const onStart = () => (session && session.phase !== "finished" ? setConfirmReplace(true) : start());
