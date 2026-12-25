@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { GarageMark } from "./Logo";
 import { isMoved, NEW_HOST, newAddress } from "./moved";
+import { Runner } from "./Runner";
 
 const SECONDS = 6;
 const never = () => () => {};
@@ -28,9 +28,9 @@ function Moved() {
   }, [left]);
 
   return (
-    <main className="moved hub-banner" style={{ "--opening": `${SECONDS}s` }}>
-      <GarageMark opening className="w-36 sm:w-44" />
-      <h1 className="mt-6 text-balance font-display text-title font-semibold">We’ve moved to {NEW_HOST}</h1>
+    <main className="moved hub-banner" style={{ "--run-time": `${SECONDS}s`, "--left": left / SECONDS }}>
+      <Runner />
+      <h1 className="mt-8 text-balance font-display text-title font-semibold">We’ve moved to {NEW_HOST}</h1>
       <p className="mt-3 max-w-sm text-balance text-base">GameAdda is now PlayGarage. Same games, new name and address.</p>
       <a href={newAddress()} className="btn btn-primary mt-7 h-12 px-8 text-base">
         Go to {NEW_HOST}
